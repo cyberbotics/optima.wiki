@@ -1,14 +1,14 @@
 1. On the remote computer, load the GCC, libGLU and libjpeg-turbo modules:
-module load GCC
-module load libGLU
-module load libjpeg-turbo
+`module load GCC libGLU libjpeg-turbo`
 
 2. Clone the webots repository:
-git clone --recurse-submodules https://github.com/cyberbotics/webots.git
-cd webots
-
+    ```
+    git clone --recurse-submodules https://github.com/cyberbotics/webots.git
+    cd webots
+    ```
 3. To only compile Webots without the demo projects, open the Makefile and comment the lines 124
 and 125:
+
 
 4.
 IMPORTANT: THE FOLLOWING MAY NOT WORK ON JUMAX, ESPECIALLY THE
