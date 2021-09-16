@@ -13,6 +13,8 @@ the username that is given to you in a second email
 now.
 
 7. Click on _Manage SSH-keys_
+    <img src="https://github.com/cyberbotics/optima/blob/main/images/wiki1.png" alt="Manage_SSH-Keys" width="1000"/>
+
 
 8. Open a new terminal and enter the following command:
 `ssh-keygen -a 100 -t ed25519 -f ~/.ssh/id_ed25519`
@@ -21,19 +23,21 @@ now.
 security. The generated private key is in the `~/.ssh/id_ed25519` file. The generated public key is in
 the `~/.ssh/id_ed25519.epub` file.
 
-9. In the _Your public key and options string_ field (<span style="color:red">1</span>) of the website you opened at step 7, write the
-following:
+9. Back to your web browser, in the _Your public key and options string_ field (<span style="color:red">1</span>) of the page you opened at step 7, write the following:
 
     `from="your_ip_adress,*.zam.kfa-juelich.de,jumax" ssh-ed25519 AAAAC3N...`
 
     _your_ip_address_ (<span style="color:red">2</span>) is shown in the blue field. Also edit the end of the line so that it contains your own
 public key. Finally validate your choice with the _Start upload of SSH-Keys_ button.
 
+    <img src="https://github.com/cyberbotics/optima/blob/main/images/wiki2.png" alt="Manage_SSH-Keys" width="700"/>
+
+
 10. The upload of the key can take up to 15 minutes. It is possible that you can’t connect to jumax
 directly even if you see the key on your account. For further information on the use and necessity of
 SSH keys, go to : https://apps.fz-juelich.de/jsc/hps/juwels/access.html#key-upload-key-restriction
 
-11. Now open your `~/.ssh/ folder`. There may be a _config _file. If yes open it, if not create it as an
+11. Now open your `~/.ssh/ folder`. There may be a _config_ file. If yes open it, if not create it as an
 empty text file. Add the following lines to the file:
     
     _Host jumax<br/>_
