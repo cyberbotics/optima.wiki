@@ -1,3 +1,5 @@
+The following procedure explains how to join the optima project and remotely connect to the Jumax system deployed by [Maxeler](https://www.maxeler.com/) at [Jülich Supercomputing Centre](https://www.fz-juelich.de/ias/jsc/DE/Home/home_node.html).
+
 1. Register on https://judoor.fz-juelich.de/register with your email address
 
 2. A Confirmation email gives you the link to the account registration
