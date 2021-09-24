@@ -1,0 +1,4 @@
+Webots needs a X11 connection to a X-server to run. So there are 2 options to start Webots:
+* **GUI on your local display**: In the [jumax access tutorial](https://github.com/cyberbotics/optima/wiki/Access-Jumax), at step 11, you added the _ForwardX11 yes_ line in your SSH config file. This allows to forward your X display to the remote computer. This way, Webots will get a X11 connection to a X-server running on your local machine. You can launch Webots in the `$WEBOTS_HOME` directory with the following command: `./webots`. Webots will start with the GUI.
+
+* **Headless (without GUI)**: The other option is to run Webots headless. The best tool for that is _xvfb_, but it is not installed on Jumax. The alternative is to use a VNC server.
