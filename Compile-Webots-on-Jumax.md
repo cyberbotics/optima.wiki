@@ -31,10 +31,10 @@ Replace user1 by your username
     export CPLUS_INCLUDE_PATH=${HOME}/python-headers:${CPLUS_INCLUDE_PATH}
     export C_INCLUDE_PATH=${HOME}/python-headers:${C_INCLUDE_PATH}
     ```
-5. Launch Webots using: `./webots`
-
-8. Add the 2 following lines to your `~/.bash_profile` file so you don’t have to load the modules each
+6. Add the 2 following lines to your `~/.bash_profile` file so you don’t have to load the modules each
 time you connect to jumax:
 
     export WEBOTS_HOME=$HOME/webots<br>
     module load GCC libGLU libjpeg-turbo
+7. To launch Webots, head to the following page: [How to Start Webots](https://github.com/cyberbotics/optima/wiki/Start Webots)
+
