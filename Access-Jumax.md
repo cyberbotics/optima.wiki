@@ -57,3 +57,5 @@ empty text file. Add the following lines to the file:
 
 12. Open a terminal and connect to jumax by executing the following command
 `ssh jumaxbuild1`
+
+To install Webots, head to: [compile Webots on Jumax](https://github.com/cyberbotics/optima/wiki/Compile-Webots-on-Jumax)
