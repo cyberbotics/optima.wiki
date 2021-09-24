@@ -36,5 +36,5 @@ time you connect to jumax:
 
     export WEBOTS_HOME=$HOME/webots<br>
     module load GCC libGLU libjpeg-turbo
-7. To launch Webots, head to the following page: [How to Start Webots](https://github.com/cyberbotics/optima/wiki/Start Webots)
+7. To launch Webots, head to the following page: [How to Start Webots](https://github.com/cyberbotics/optima/wiki/Start-Webots)
 
