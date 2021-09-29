@@ -14,4 +14,4 @@ Webots needs a X11 connection to a X-server to run. So there are 2 options to st
     5. The logs generated are saved in `.vnc/jumaxbuild1:DISPLAY#.log`
     6. To see the list of existing displays, use the following: `vncserver -list`. To kill an existing display: `vncserver -kill :DISPLAY#`
 
-Redirecting the GUI to the local computer has some performance impact compared to running headless. For more information, see this page: [Difference in performances by running headless and with GUI](https://github.com/cyberbotics/optima/wiki/Performance-Difference-GUI-Headless).
+Redirecting the GUI to the local computer has some performance impact compared to running headless. For more information, see this page: [Difference in performances by running headless and with GUI](https://github.com/cyberbotics/optima/wiki/Performance-Improvement-When-Running-Webots-Headless).
