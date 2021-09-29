@@ -39,7 +39,7 @@ public key. Finally validate your choice with the _Start upload of SSH-Keys_ but
 directly even if you see the key on your account. For further information on the use and necessity of
 SSH keys, go to : https://apps.fz-juelich.de/jsc/hps/juwels/access.html#key-upload-key-restriction
 
-11. Now open your `~/.ssh/ folder`. There may be a _config_ file. If yes open it, if not create it as an
+11. Now open your `~/.ssh/` folder. There may be a _config_ file. If yes open it, if not create it as an
 empty text file. Add the following lines to the file:
     
     _Host jumax<br/>_
