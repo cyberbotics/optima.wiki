@@ -8,8 +8,8 @@ The following pages explain how to access to the JUMAX machine, how to compile a
 
 ## MaxIDE and MaxCompiler 
 The following pages explain how to start the Maxeler IDE to code DFE applications (MaxIDE), the basics of accelerated applications and how to compile them using MaxCompiler.
+* [Basics of DFE applications](https://github.com/cyberbotics/optima/wiki/Basics-of-DFE-Applications) 
 * [Start MaxIDE](https://github.com/cyberbotics/optima/wiki/Start-MaxIDE)
-* [Basics of DFE applications](https://github.com/cyberbotics/optima/wiki/Basics-of-DFE-Applications)
 * [Compile with MaxCompiler](https://github.com/cyberbotics/optima/wiki/Compile-with-MaxCompiler)
 
 ## Machine Learning Applications
