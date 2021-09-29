@@ -1,0 +1,1 @@
+To build and run applications for DFE in MaxIDE, MaxCompiler is used.
