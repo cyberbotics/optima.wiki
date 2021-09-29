@@ -13,7 +13,7 @@ Finally, CPU programs can call functions running on DFEs defined in .max files. 
 
 Sliccompile is a SLiC tool bundled with MaxCompiler allowing to execute DFE functions from any supported language by generating SliC Skins. They consist of all class, function or script files needed to call the kernel functions from Matlab, Python, etc. CPU applications. A _simutils_ folder is created to make the link to related .max files.
 
-A detailed overview of the DFE architecture can be found [here](https://indico-jsc.fz-juelich.de/event/78/session/0/contribution/1/material/slides/0.pdf).
+A more detailed overview of the DFE architecture can be found [here](https://indico-jsc.fz-juelich.de/event/78/session/0/contribution/1/material/slides/0.pdf).
 
 ## Programming a DFE application
 
