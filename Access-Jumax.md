@@ -29,7 +29,7 @@ the `~/.ssh/id_ed25519.epub` file.
 
     `from="your_ip_adress,*.zam.kfa-juelich.de,jumax" ssh-ed25519 AAAAC3N...`
 
-    _your_ip_address_ (<span style="color:red">2</span>) is shown in the blue field. Also edit the end of the line so that it contains your own
+    Replace _your_ip_address_ by yours shown in the blue field (<span style="color:red">2</span>). Also edit the end of the line so that it contains your own
 public key. Finally validate your choice with the _Start upload of SSH-Keys_ button.
 
     <img src="https://github.com/cyberbotics/optima/blob/main/images/wiki2.png" alt="Manage_SSH-Keys" width="700"/>
