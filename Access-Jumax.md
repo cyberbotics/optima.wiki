@@ -22,7 +22,7 @@ now.
 `ssh-keygen -a 100 -t ed25519 -f ~/.ssh/id_ed25519`
 
     This will generate a secure key. When keygen asks for a passphrase, you should enter one to improve
-security. The generated private key is in the `~/.ssh/id_ed25519` file. The generated public key is in
+security. The generated private key is in the `~/.ssh/id_ed25519` file. The generated <ins>public</ins> key is in
 the `~/.ssh/id_ed25519.epub` file.
 
 9. Back to your web browser, in the _Your public key and options string_ field (<span style="color:red">1</span>) of the page you opened at step 7, write the following:
