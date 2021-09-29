@@ -9,6 +9,7 @@ Webots needs a X11 connection to a X-server to run. So there are 2 options to st
     
         _/home/jusers/user1/jumax/webots/webots --no-rendering --batch /path/to/your/world/file.wbt_  
         Don't forget to replace _user1_ by our username.
+        You can also add _--stdout_ and _--stderr_ options to redirect the webots logs to the VNC log file (see step v.).
 
     4. Then, you can start a new virtual display using `vncserver` command. It will start Webots headless at the same time.
     5. The logs generated are saved in `.vnc/jumaxbuild1:DISPLAY#.log`
