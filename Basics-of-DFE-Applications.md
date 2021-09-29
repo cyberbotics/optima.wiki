@@ -13,6 +13,8 @@ Finally, CPU programs can call functions running on DFEs defined in .max files. 
 
 Sliccompile is a SLiC tool bundled with MaxCompiler allowing to execute DFE functions from any supported language by generating SliC Skins. They consist of all class, function or script files needed to call the kernel functions from Matlab, Python, etc. CPU applications. A _simutils_ folder is created to make the link to related .max files.
 
+A detailed overview of the DFE architecture can be found [here](https://indico-jsc.fz-juelich.de/event/78/session/0/contribution/1/material/slides/0.pdf).
+
 ## Programming a DFE application
 
 So how are DFE applications programmed? It is not that hard: they are made of kernels (.maxj files), a manager (.maxj file) and a CPU application code (in C for example).
@@ -21,7 +23,8 @@ The kernels define functions that will run on DFEs. Programming kernels is very 
 The Manager defines kernels and connects kernel variables to CPU and memory.<br>
 The CPU program can call kernel functions (dataflow implementations) directly as soon as the corresponding .max file is linked.
 
-A more detailed overview of the DFE architecture and programming files can be found in this [MaxCompiler tutorial](http://home.etf.rs/~vm/os/vlsi/razno/maxcompiler-tutorial%20(3).pdf).
+A more detailed overview of the programming process can be found in this [MaxCompiler tutorial](http://home.etf.rs/~vm/os/vlsi/razno/maxcompiler-tutorial%20(3).pdf).
 
+## Getting started on Jumax
 To start creating DFE applications, you can start MaxIDE on Jumax using this page: [Start MaxIDE](https://github.com/cyberbotics/optima/wiki/Start-MaxIDE)
 
