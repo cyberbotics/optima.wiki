@@ -1,29 +1,27 @@
 ## What are DFEs 
-DFEs (DataFlow Engines) are processing systems developed by [Maxeler](https://www.maxeler.com) and allow accelerated execution of CPU programs. They are based on FPGAs (Field Programmable Gate Arrays) and allow [Dataflow Computing](https://www.maxeler.com/technology/dataflow-computing/). In opposition to CPU control flow computing, where instructions of the program are more or less sequentially executed, dataflow computing allows to parallelize operations on big data. DFEs are composed of thousands of dataflow cores that can be re-programmed for each application to allow the biggest optimization possible. DFEs cores are very simple and each of them executes a very simple operation, but programming an application in space instead of in control is also really more complex. Hopefully Maxeler provides a set of [tools](https://www.maxeler.com/products/software/maxcompiler/) to make it really easier. 
+DFEs (DataFlow Engines) are processing systems developed by [Maxeler](https://www.maxeler.com) and allow accelerated execution of CPU programs. They are based on FPGAs (Field Programmable Gate Arrays) and allow [Dataflow Computing](https://www.maxeler.com/technology/dataflow-computing/). In opposition to CPU control flow computing, where instructions of the program are more or less sequentially executed, dataflow computing allows to parallelize operations on big data. DFEs are composed of thousands of dataflow cores that can be re-programmed for each application to allow the biggest optimization possible. DFEs cores are very simple and each of them executes a very simple operation, but programming an application in space instead of in control is also really more complex. Fortunately, Maxeler provides a set of [tools](https://www.maxeler.com/products/software/maxcompiler/) to make it really easier. 
 
 ## DFE Architecture
-There are 4 main elements to understand the architecture of applications running on DFEs.
+Normally FPGAs are programmed using HDL (Hardware Description Language). But this language is not a programming language and may not be intuitive to everybody, so Maxeler developed [MaxCompiler](https://www.maxeler.com/products/software/maxcompiler/) to ease the process.
 
-### MaxCompiler
-MaxCompiler allows to compile [.maxj files](https://github.com/cyberbotics/optima/wiki/Basics-of-DFE-Applications#components-of-a-dfe-application)
+Thanks to MaxCompiler, DFEs can be programmed using .maxj files (a java based language). MaxCompiler compiles this dataflow program into a java executable which produces the corresponding HDL files. In function of the vendor of the FPGA in the DFE, MaxCompiler generates .max files from the HDL files. For a more illustrated view of the process you can go to: [From Graphs to Hardware](https://indico-jsc.fz-juelich.de/event/78/session/0/contribution/1/material/slides/0.pdf#page=46)
 
-### .max files
-### MaxelerOS
-### SLiC
+The .max files are essential. They configure the DFEs and contain the functions to run on FPGA. At runtime, the CPU program loads them to the DFEs, using [MaxelerOS](https://www.maxeler.com/products/software/maxeleros/). MaxelerOS is running within Linux
+and DFEs and is responsible to make the link between CPU and DFE by loading, executing and unloading compiled max files.
 
+Finally, CPU programs can call functions running on DFEs defined in .max files. To do that, .max files must be linked to the CPU application. The dataflow implementations can then be called using the SLiC (Simple Live CPU) interface. 
 
-## Components of a DFE application
+Sliccompile is a SLiC tool bundled with MaxCompiler allowing to execute DFE functions from any supported language by generating SliC Skins. They consist of all class, function or script files needed to call the kernel functions from Matlab, Python, etc. CPU applications. A _simutils_ folder is created to make the link to related .max files.
 
-DFE applications are made of kernels, a manager and a CPU code.
+## Programming a DFE application
 
-Multiple Kernels: define functions to run on DFE → use DFE variables and structure
-1 Manager : define kernels and connect CPU to kernels
+So how are DFE applications programmed? It is not that hard: they are made of kernels (.maxj files), a manager (.maxj file) and a CPU application code (in C for example).
 
-MaxCompiler : compiles Kernels and Manager → into software functions from each SliC interface which are put in the .max files. These interfaces can be called from CPU program to run a given func (SliC skins interface).
+The kernels define functions that will run on DFEs. Programming kernels is very close to java but they use DFE specific variables. In kernels basic arithmetic functions can be used, as well as loops or conditionals.<br>
+The Manager defines kernels and connects kernel variables to CPU and memory.<br>
+The CPU program can call kernel functions (dataflow implementations) directly as soon as the corresponding .max file is linked.
 
-MaxelerOS is responsible to make the link between CPU and DFE with compiled max files from kernels and manager (load, execute, unload).
-
-Sliccompile allows to call max files from any supported language by generating SliC skins. It creates all needed classes / functions /script files to call our kernel functions from matlab, python, etc. A simutils folder is created to make the link to max files.
+A more detailed overview of the DFE architecture and programming files can be found in this [MaxCompiler tutorial](http://home.etf.rs/~vm/os/vlsi/razno/maxcompiler-tutorial%20(3).pdf).
 
 To start creating DFE applications, you can start MaxIDE on Jumax using this page: [Start MaxIDE](https://github.com/cyberbotics/optima/wiki/Start-MaxIDE)
 
