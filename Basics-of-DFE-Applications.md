@@ -1,0 +1,1 @@
+DFE applications are made of kernels, a manager and a CPU code.
