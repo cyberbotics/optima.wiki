@@ -11,7 +11,7 @@ the username that is given to you in a second email
 
 5. Wait for the administrator to accept your demand
 
-6. Now the project should appear on your account page. In the _Systems _section you should see _jumax_
+6. Now the project should appear on your account page. In the _Systems_ section you should see _jumax_
 now.
 
 7. Click on _Manage SSH-keys_
