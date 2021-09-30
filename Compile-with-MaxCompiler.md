@@ -38,7 +38,7 @@ Running the program compiles the CPU application using gcc. On the Jumax machine
 
 ## Resulting files 
 MaxCompiler generates a few interesting files when building a project. They are mainly located in `/Tutorial-chap04-example02-simplekernel-DFE/builds/Tutorial/Simple_MAX5C_DFE_SIM/results`.
-* **Simple.max** is the .max file created from the kernel and manager. For more information on its use see the following page: [Basics of DFE Applications](https://github.com/cyberbotics/optima/wiki/Basics-of-DFE-Applications#dfe-architecture)
+* **Simple.max** is the .max file created from the kernel and manager. For more information on its utility, see the following page: [Basics of DFE Applications](https://github.com/cyberbotics/optima/wiki/Basics-of-DFE-Applications#dfe-architecture)
 * **Simple.h** is the header file of the corresponding .max file.
 * **Simple-SimpleKernel-original.pxg** shows you the graph of your kernel implementation. It gives you an illustrative view of the dataflow through the DFE.
 * **Simple-SimpleKernel-final-simulation.pxg** shows you the graph of your kernel implementation but after optimization and scheduling by MaxCompiler. 
