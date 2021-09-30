@@ -18,14 +18,27 @@ Now that the projects are imported, you can open the important files, namely the
 This application is creating an array of size 1024 and computing the result of x*x+x operation on each element in the DFE by calling the Simple function defined in the kernel. See also that _Simple.h_ (header of the corresponding .max file) and _MaxSLiCInterface.h_ are linked to the C code.
 
 ## Build and Run
-To run this application, the DFE part must first be built. There is 2 ways to do it. It can be built for simulation or for hardware DFE. Here are the main differences:
-* Simulation: Building for simulation is very fast. It allows to test if our kernel and manager implementations work well. But it runs much slower than real hardware DFE, so it should be tested with small data.
-* Hardware DFE: Building for DFE is **very** slow. The simple kernel program can take up to 2 hours to build. This is why it is important to first test the program in simulation. But running on DFE is very fast, and it should be done on big data to see a clear difference with CPU execution.
+### Build
+To run the application, the DFE part must first be built. There are 2 build types. It can be built for simulation or for hardware DFE. Here are the main differences:
+* **Simulation**: Building for simulation is very fast. It allows to test if our kernel and manager implementations work well. But it runs much slower than real hardware DFE, so it should be tested with small data.
+* **Hardware DFE**: Building for DFE is **very** slow. The simple kernel program can take up to 2 hours to build. This is why it is important to first test the program in simulation. But running on DFE is very fast, so it should be done on big data to see a clear difference with CPU execution.
 
-2 differents ways
-Remark on data size
-Makefile problem
+To build the DFE part, simply select the DFE folder in the left panel and click on the _Build_ button in the toolbar. You can use the little arrow to choose to either build in SIM or in DFE mode.
+
+### Run
+Once the build is complete, you can run the program by selecting the CPU folder in the left panel and clicking on the _Run_ button in the toolbar. Again, using the little arrow, you can choose to run either in SIM or DFE mode.
+
+Running the program compiles the CPU application using gcc. On the Jumax machine, gcc 11 is used and requires the libstdc++.so library in version 29. But this library is not up-to-date in the path given by the Makefile. To solve this problem, the Makefile can be edited the following way: 
+* Open the Makefile in the _Tutorial-chap04-example02-simplekernel-CPU_ folder.
+* At line 87, there is the definition of the LD_LIBRARY_PATH for run_dfe. This should be changed to <br>
+    `run_dfe: export LD_LIBRARY_PATH := $(MAXELEROSDIR)/lib:$(LD_LIBRARY_PATH)`
+* At line 89, there is the definition of the LD_LIBRARY_PATH for run_sim. This should be changed to <br>
+    `run_sim: export LD_LIBRARY_PATH := $(MAXCOMPILERDIR)/lib/maxeleros-sim/lib:$(LD_LIBRARY_PATH)`
+* This way we just append the maxcompiler path to LD_LIBRARY_PATH instead of overwriting it.
 
 ## Resulting files 
-
-To build and run applications for DFE in MaxIDE, MaxCompiler is used.
+MaxCompiler generates a few interesting files when building a project. They are mainly located in `/Tutorial-chap04-example02-simplekernel-DFE/builds/Tutorial/Simple_MAX5C_DFE_SIM/results`.
+* **Simple.max** is the .max file created from the kernel and manager. For more information on its use see the following page: [Basics of DFE Applications](https://github.com/cyberbotics/optima/wiki/Basics-of-DFE-Applications#dfe-architecture)
+* **Simple.h** is the header file of the corresponding .max file.
+* **Simple-SimpleKernel-original.pxg** shows you the graph of your kernel implementation. It gives you an illustrative view of the dataflow through the DFE.
+* **Simple-SimpleKernel-final-simulation.pxg** shows you the graph of your kernel implementation but after optimization and scheduling by MaxCompiler. 
