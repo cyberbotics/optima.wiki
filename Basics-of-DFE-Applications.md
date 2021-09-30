@@ -11,7 +11,7 @@ Thanks to MaxCompiler, DFEs can be programmed using .maxj files (a java based la
 The .max files are essential. They configure the DFEs and contain the functions to run on FPGA. At runtime, the CPU program loads them to the DFEs, using [MaxelerOS](https://www.maxeler.com/products/software/maxeleros/). MaxelerOS is running within Linux
 and DFEs and is responsible to make the link between CPU and DFE by loading, executing and unloading compiled .max files.
 
-Finally, CPU programs can call functions running on DFEs defined in .max files. To do that, .max files must be linked to the CPU application using standard GNU methods. The dataflow implementations can then be called using the SLiC (Simple Live CPU) interface. 
+Finally, CPU programs can call functions running on DFEs defined in .max files. To do that, .max files must be linked to the CPU application using standard GCC linker. The dataflow implementations can then be called using the SLiC (Simple Live CPU) interface. 
 
 A synthesized illustration of what is going on is accessible here: [MaxCompiler Architecture](https://indico-jsc.fz-juelich.de/event/78/session/0/contribution/1/material/slides/0.pdf#page=47)
 
