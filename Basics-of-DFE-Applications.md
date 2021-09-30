@@ -4,7 +4,7 @@ DFEs (DataFlow Engines) are processing systems developed by [Maxeler](https://ww
 Jumax has 8 DFEs of MAX5 generation, each containing a Virtex UltraScale VU9P FPGA from Xilinx. Head to this page for a more detailed configuration of Jumax: [JuMax DFEs (MAX5 gen)](https://indico-jsc.fz-juelich.de/event/78/session/0/contribution/1/material/slides/0.pdf#page=43).
 
 ## DFE Architecture
-Normally FPGAs are programmed using HDL (Hardware Description Language). But this language is not a programming language and may not be intuitive to everybody, so Maxeler developed [MaxCompiler](https://www.maxeler.com/products/software/maxcompiler/) to ease the process.
+In general, FPGAs are programmed using HDL (Hardware Description Language). But this language is not a programming language and may not be intuitive to everybody, so Maxeler developed [MaxCompiler](https://www.maxeler.com/products/software/maxcompiler/) to ease the process.
 
 Thanks to MaxCompiler, DFEs can be programmed using .maxj files (a java based language). MaxCompiler compiles this dataflow program into a java executable which produces the corresponding HDL files. In function of the vendor of the FPGA in the DFE, MaxCompiler generates .max files from the HDL files. For a more illustrated view of the process you can go to: [From Graphs to Hardware](https://indico-jsc.fz-juelich.de/event/78/session/0/contribution/1/material/slides/0.pdf#page=46)
 
