@@ -13,6 +13,8 @@ and DFEs and is responsible to make the link between CPU and DFE by loading, exe
 
 Finally, CPU programs can call functions running on DFEs defined in .max files. To do that, .max files must be linked to the CPU application using standard GNU methods. The dataflow implementations can then be called using the SLiC (Simple Live CPU) interface. 
 
+A synthesized illustration of what is going on is accessible here: [MaxCompiler Architecture](https://indico-jsc.fz-juelich.de/event/78/session/0/contribution/1/material/slides/0.pdf#page=47)
+
 It is also possible to call DFE functions from programs coded in a language other than C. Sliccompile is a SLiC tool bundled with MaxCompiler allowing to execute DFE functions from any supported language by generating SliC Skins. They consist of all class, function or script files needed to call the kernel functions from Matlab, Python, and other CPU applications. A _simutils_ folder is created to make the link to related .max files.
 
 A more detailed overview of the DFE architecture can be found in this presentation: [Using, Understanding and 
@@ -20,11 +22,11 @@ Programming Data Flow Engines](https://indico-jsc.fz-juelich.de/event/78/session
 
 ## Programming a DFE application
 
-So how are DFE applications programmed? It is not that hard: they are made of kernels (.maxj files), a manager (.maxj file) and a CPU application code (in C for example).
+So how are DFE applications programmed? In fact, it is not that hard: they are made of kernels (.maxj files), a manager (.maxj file) and a CPU application code (in C for example).
 
 The kernels define functions that will run on DFEs. Programming kernels is very close to java but they use DFE specific variables. In kernels, basic arithmetic functions can be used, as well as loops or conditionals. For an example of kernel, head to this page: [A Basic Kernel](http://home.etf.rs/~vm/os/vlsi/razno/maxcompiler-tutorial%20(3).pdf#page=50).<br>
 The Manager constructs the kernels and connects kernel variables to CPU and memory. For an example of manager, head to this page: [Configuring a Manager](http://home.etf.rs/~vm/os/vlsi/razno/maxcompiler-tutorial%20(3).pdf#page=51).<br>
-The CPU program can call kernel functions (dataflow implementations) directly in case the corresponding .max files are linked. For an example of a CPU application in C, go to this page: [Simple CPU application](http://home.etf.rs/~vm/os/vlsi/razno/maxcompiler-tutorial%20(3).pdf#page=60)
+The CPU program can directly call kernel functions (dataflow implementations) in case the corresponding .max files are linked. For an example of a CPU application in C, go to this page: [Simple CPU application](http://home.etf.rs/~vm/os/vlsi/razno/maxcompiler-tutorial%20(3).pdf#page=60)
 
 A more detailed overview of the programming process can be found in this [MaxCompiler tutorial](http://home.etf.rs/~vm/os/vlsi/razno/maxcompiler-tutorial%20(3).pdf).
 
