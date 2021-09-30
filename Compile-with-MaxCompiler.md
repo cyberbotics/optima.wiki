@@ -15,7 +15,13 @@ Now that the projects are imported, you can open the important files, namely the
 * The location of the kernel code is `/Tutorial-chap04-example02-simplekernel-DFE/src/simple/SimpleKernel.maxj`
 * The location of the manager code is `/Tutorial-chap04-example02-simplekernel-DFE/src/simple/SimpleMAX5CManager.maxj`
 
+This application is creating an array of size 1024 and computing the result of x*x+x operation on each element in the DFE by calling the Simple function defined in the kernel. See also that _Simple.h_ (header of the corresponding .max file) and _MaxSLiCInterface.h_ are linked to the C code.
+
 ## Build and Run
+To run this application, the DFE part must first be built. There is 2 ways to do it. It can be built for simulation or for hardware DFE. Here are the main differences:
+* Simulation: Building for simulation is very fast. It allows to test if our kernel and manager implementations work well. But it runs much slower than real hardware DFE, so it should be tested with small data.
+* Hardware DFE: Building for DFE is **very** slow. The simple kernel program can take up to 2 hours to build. This is why it is important to first test the program in simulation. But running on DFE is very fast, and it should be done on big data to see a clear difference with CPU execution.
+
 2 differents ways
 Remark on data size
 Makefile problem
