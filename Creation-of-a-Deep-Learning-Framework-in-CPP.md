@@ -28,7 +28,7 @@ For each layer, the activation is computed using weights, biases and an activati
 
 <div align="center">
 
-![equation](http://www.sciweavers.org/tex2img.php?eq=s%5Ek%20%3D%20%5Csum_i%20%28w%5Ek%5Bi%5D%2Ax%5Bi%5D%29%20%2B%20b%5Ek&bc=White&fc=Black&im=jpg&fs=12&ff=arev&edit=0) 
+![test](https://bit.ly/3mvOexK) 
 </div>
 
 Each activation of the previous layer is multiplied by the corresponding weight, summed and added to a bias value. This is done for each neuron of a layer.
@@ -37,8 +37,7 @@ This result is passed through an activation function to introduce non-linearity.
 
 <div align="center">
 
-![equation](
-http://www.sciweavers.org/tex2img.php?eq=x%5Ek%20%3D%20%20%5Csigma%20%28s%5Ek%29&bc=White&fc=Black&im=jpg&fs=12&ff=arev&edit=0) 
+![equation](https://bit.ly/3lbNIFz) 
 </div>
 
 Finally the output activation corresponds to the prediction.
