@@ -15,10 +15,39 @@ To create a Net object, the number of layers must be specified, as well as a vec
 The weights and biases of each neurons are automatically initialized using a normal distribution around zero with a small standard deviation. This way, the activations don't explode or vanish during training. It becomes particularly important for deeper networks (see [Results](https://github.com/cyberbotics/optima/wiki/Creation-of-a-Deep-Learning-Framework-in-CPP#results)).
 
 ### Loading Dataset
+The MNIST dataset is used to evaluate the performance of the networks. It consists of hand-written digits (28x28 images) associated with their respective labels (zero to nine). 
+
+The dataset is loaded with an external library: [Simple C++ reader for MNIST dataset](https://github.com/wichtounet/mnist). To compare labels with the output of the network, they must be converted to one hot labels. For example, a label 7 must be converted to [0,0,0,0,0,0,0,1,0,0]. 
+
+For this framework, each image is represented as a 1-dimensional vector. 
 
 ### Forward Propagation
+The forward propagation consists in passing an image as input and calculating the output of the network, representing the probability for the digit to be one of the 10 numbers. In general, the digit with the biggest probability is called the predicted output.
+
+For each layer, the activation is computed using weights, biases and an activation function. The formula for a neuron k with N previous neurons is the following: <br>
+
+<div align="center">
+
+![equation](http://www.sciweavers.org/tex2img.php?eq=s%5Ek%20%3D%20%5Csum_i%20%28w%5Ek%5Bi%5D%2Ax%5Bi%5D%29%20%2B%20b%5Ek%0A%0A&bc=White&fc=Black&im=jpg&fs=18&ff=txfonts&edit=0) 
+</div>
+
+Each activation of the previous layer is multiplied by the corresponding weight, summed and added to a bias value. This is done for each neuron of a layer.
+
+This result is passed through an activation function to introduce non-linearity. In this framework, tanh is the activation function.
+
+<div align="center">
+
+![equation](
+http://www.sciweavers.org/tex2img.php?eq=x%5Ek%20%3D%20%20%5Csigma%20%28s%5Ek%29&bc=White&fc=Black&im=jpg&fs=12&ff=arev&edit=0) 
+</div>
+
+Finally the output activation corresponds to the prediction.
 
 ### Backward Propagation
+Once the output is known, the goal is to change the weights of the network to get as close as possible to the desired target label. In other words, the should be maximal at the target digit and as small as possible for others.
+
+Backward propagation allows to compute by how much each weight and bias should be tuned to get closer to the target output. These variations are called gradients.
+
 
 ### Training
 
