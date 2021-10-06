@@ -28,16 +28,16 @@ For each layer, the activation is computed using weights, biases and an activati
 
 <div align="center">
 
-![test](https://bit.ly/3mvOexK) 
+![Equation1](https://bit.ly/3mvOexK)
 </div>
 
 Each activation of the previous layer is multiplied by the corresponding weight, summed and added to a bias value. This is done for each neuron of a layer.
 
-This result is passed through an activation function to introduce non-linearity. In this framework, tanh is the activation function.
+This result is passed through an activation function to introduce non-linearity. In this framework, the tanh function is the activation function.
 
 <div align="center">
 
-![equation](https://bit.ly/3lbNIFz) 
+![Equation2](https://bit.ly/3lbNIFz) 
 </div>
 
 Finally the output activation corresponds to the prediction.
