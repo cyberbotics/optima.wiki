@@ -43,11 +43,11 @@ This result is passed through an activation function to introduce non-linearity.
 Finally the output activation corresponds to the prediction.
 
 ### Backward Propagation
-Once the output is known, the goal is to change the weights of the network to get as close as possible to the desired target label. In other words, the should be maximal at the target digit and as small as possible for others.
+Once the output is known, the goal is to change the weights of the network to get as close as possible to the desired target label. In other words, the output should be maximal at the target digit and as small as possible for others.
 
-Backward propagation allows to compute by how much each weight and bias should be tuned to get closer to the target output. These variations are called gradients. The output error can be back-propagated to compute these gradients.
+Backward propagation allows to compute by how much each weight and bias should be tuned to get closer to the target output. These variations are called gradients. The output error can be back-propagated to compute these gradients. The error is also called loss. In this framework, the loss is the Mean Square Error between the output vector and the target one.
 
-First, one calculates the gradient of the output loss with respect to the output. In this framework, the loss is the Mean Square Error between the output vector and the target one. Therefor the gradient equals:
+First, one calculates the gradient of the output loss with respect to the output. To do this we take the derivative of the MSE loss. Therefor the gradient equals:
 
 <div align="center">
 
@@ -61,7 +61,25 @@ Then, to continue the back-propagation, the gradient is calculated before the ac
 <img src="https://github.com/cyberbotics/optima/blob/main/images/dactivation.png "> 
 </div>
 
- 
+From this value, the gradient with respect to the bias and the weights can be computed. The previously calculated gradient is added to the bias one. For the weights gradient, the value is multiplied by the activations of the previous layer.
+
+<div align="center">
+
+<img src="https://github.com/cyberbotics/optima/blob/main/images/dbias.png"> <br>
+<img src="https://github.com/cyberbotics/optima/blob/main/images/dw.png "> 
+</div>
+
+One important point is that the gradients are accumulated. This is because many images will go through the network at training, therefore accumulating their gradients. Once ALL images have gone through the network, the weights and biases are updated and all images are once again going through the network. The process of passing all images, performing forward and backward propagation and updating the weights is called an epoch.
+
+For previous hidden layers the calculation is almost the same. The only difference is in the gradient with respect to the activations. For the last layer, it was simply the derivative of the loss. For hidden layers it is the multiplication of the weights of the next layer times the gradient before the activation function. 
+
+<div align="center">
+
+<img src="https://github.com/cyberbotics/optima/blob/main/images/dactivationhidden.png">
+</div>
+
+
+
 
 ### Training
 
