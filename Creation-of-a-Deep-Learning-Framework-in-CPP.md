@@ -47,8 +47,21 @@ Once the output is known, the goal is to change the weights of the network to ge
 
 Backward propagation allows to compute by how much each weight and bias should be tuned to get closer to the target output. These variations are called gradients. The output error can be back-propagated to compute these gradients.
 
-First, one calculates the gradient of the output loss. In this framework, the loss is the Mean Square Error between the output vector and the target one.
+First, one calculates the gradient of the output loss with respect to the output. In this framework, the loss is the Mean Square Error between the output vector and the target one. Therefor the gradient equals:
 
+<div align="center">
+
+<img src="https://github.com/cyberbotics/optima/blob/main/images/outputgradient.png"> 
+</div>
+
+Then, to continue the back-propagation, the gradient is calculated before the activation function (tanh in this case). For a layer k this is equal to:
+
+<div align="center">
+
+<img src="https://github.com/cyberbotics/optima/blob/main/images/dactivation.png "> 
+</div>
+
+ 
 
 ### Training
 
