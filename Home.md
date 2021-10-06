@@ -14,7 +14,7 @@ The following pages explain the basics of accelerated applications, how to start
 
 ## Machine Learning Applications
 To test the efficiency of the FPGAs on Jumax, the following workflow is applied:
-* [Creation of a Deep Learning Framework in C++](https://github.com/cyberbotics/optima/wiki/Creation-of-a-Deep-Learning-Framework-in-C++)
+* [Creation of a Deep Learning Framework in C++](https://github.com/cyberbotics/optima/wiki/Creation-of-a-Deep-Learning-Framework-in-CPP)
 * [Adapting the Framework for FPGAs](https://github.com/cyberbotics/optima/wiki/Adapting-the-Framework-for-FPGAs)
 * [Creation of a Deep Learning Simulation in Webots](https://github.com/cyberbotics/optima/wiki/Creation-of-a-Deep-Learning-Simulation-in-Webots)
  
