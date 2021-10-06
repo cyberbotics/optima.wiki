@@ -28,7 +28,7 @@ For each layer, the activation is computed using weights, biases and an activati
 
 <div align="center">
 
-![Equation1](https://bit.ly/3mvOexK)
+<img src="https://github.com/cyberbotics/optima/blob/main/images/forward.png">
 </div>
 
 Each activation of the previous layer is multiplied by the corresponding weight, summed and added to a bias value. This is done for each neuron of a layer.
@@ -37,7 +37,7 @@ This result is passed through an activation function to introduce non-linearity.
 
 <div align="center">
 
-![Equation2](https://bit.ly/3lbNIFz) 
+<img src="https://github.com/cyberbotics/optima/blob/main/images/activation.png"> 
 </div>
 
 Finally the output activation corresponds to the prediction.
