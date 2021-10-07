@@ -49,7 +49,7 @@ The implementation of the forward propagation can be found in the forward_prop()
 ### Backward Propagation
 Once the output is known, the goal is to change the weights of the network to get as close as possible to the desired target label. In other words, the output should be maximal at the target digit and as small as possible for others.
 
-Backward propagation allows to compute by how much each weight and bias should be tuned to get closer to the target output. These variations are called gradients. The output error can be back-propagated to compute these gradients. The error is also called loss. In this framework, the loss is the Mean Square Error between the output vector and the target one.
+Backward propagation allows to compute by how much each weight and bias should be tuned to get closer to the target output. These variations are called gradients. The output error can be back-propagated to compute these gradients. The error is also called loss. In this framework, the loss is the Mean Square Error (MSE) between the output vector and the target one.
 
 First, one calculates the gradient of the output loss with respect to the output. To do this we take the derivative of the MSE loss. Therefor the gradient equals:
 
