@@ -26,16 +26,16 @@ One important step of input processing is the normalization. Images are made of 
 ### Forward Propagation
 The forward propagation consists in passing an image as input and calculating the output of the network, representing the probability for the digit to be one of the 10 numbers. In general, the digit with the biggest probability is called the predicted output.
 
-For each layer, the activation is computed using weights, biases and an activation function. The formula for a neuron k with N previous neurons is the following: 
+For each layer, the activation x is computed using weights, biases and an activation function. The formula for a neuron k with N previous neurons is the following: 
 
 <div align="center">
 
 <img src="https://github.com/cyberbotics/optima/blob/main/images/forward.png">
 </div>
 
-Each activation of the previous layer is multiplied by the corresponding weight, summed and added to a bias value. This is done for each neuron of a layer.
+Each activation x of the previous layer is multiplied by the corresponding weight w, summed and added to a bias value b. This is done for each neuron of a layer.
 
-This result is passed through an activation function to introduce non-linearity. In this framework, the tanh function is the activation function.
+This result s is passed through an activation function to introduce non-linearity. In this framework, the tanh function is the activation function.
 
 <div align="center">
 
