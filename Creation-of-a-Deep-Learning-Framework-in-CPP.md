@@ -10,7 +10,7 @@ There are 3 classes that allow to create a neural network:
 * **Linear**: A Linear object represents a layer of the network. It is made of a size member, which represents the number of neurons in the layer, and of a vector of Neuron objects. 
 * **Neuron**: A Neuron object represents a neuron of the layer it belongs to. It stores all members for forward and backward propagation, including the weights, the biases, the gradients, and activations. 
 
-To create a Net object, the number of layers must be specified, as well as a vector of Layer objects. To create a Linear layer object, the number of neurons is specified as well as the size of the previous layer to initialize the number of weights for each neuron.
+To create a Net object, the number of layers must be specified, as well as a vector of Linear objects. To create a Linear layer object, the number of neurons is specified as well as the size of the previous layer to initialize the number of weights for each neuron.
 
 The weights and biases of each neurons are automatically initialized using a normal distribution around zero with a small standard deviation. This way, the activations don't explode or vanish during training. It becomes particularly important for deeper networks (see [Results](https://github.com/cyberbotics/optima/wiki/Creation-of-a-Deep-Learning-Framework-in-CPP#results)).
 
