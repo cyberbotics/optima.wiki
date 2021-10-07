@@ -89,6 +89,25 @@ For the first hidden layer, there is also a small difference in the calculation 
 
 The implementation of the backward propagation can be found in the back_prop() function of the [cpp code](https://github.com/cyberbotics/optima/blob/main/framework-dl/src/DNN-Framework.cpp).
 
+### Weights Update
+At the end of each epoch, when all images have passed through the network and all gradients have been updated, the new weights and biases are computed. The way to do this is to add each gradient to its corresponding weight or bias multiplied by a learning coefficient η.
+
+<div align="center">
+
+<img src="https://github.com/cyberbotics/optima/blob/main/images/wupdate.png">
+</div>
+
+The choice of the learning coefficient is crucial. When performing gradient descent, a too high learning rate would make the loss oscillate and the learning would never converge. On the contrary, if the learning rate is too low, the weights are updated too weakly and the algorithm is not able to converge either. A good choice of learning rate in this case is to be inversely proportional to the number of images.
+
+<div align="center">
+
+<img src="https://github.com/cyberbotics/optima/blob/main/images/eta.png">
+</div>
+
+Another good strategy is to decrease the learning rate after a certain number of epochs, as we get closer to the optimal values.
+
+The implementation of the weights update can be found in the update_weights() function of the [cpp code](https://github.com/cyberbotics/optima/blob/main/framework-dl/src/DNN-Framework.cpp).
+
 ### Training
 
 ### Testing
