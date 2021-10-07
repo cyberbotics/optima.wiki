@@ -164,7 +164,7 @@ The framework is tested for 2 different networks with the following parameters:
 
 </div>
 
-The second network is deeper (1 more layer), which has an impact on the weight initialization. It is important that the weights have a significantly value to avoid gradient vanishing. If the second net had 1e-6 as standard deviation for initialization, the information would be too close to zero at the output, because of weight multiplication, causing the network to never converge.
+The second network is deeper (1 more layer), which has an impact on the weight initialization. It is important that the weights have a significantly value to avoid gradient vanishing. If the second network had 1e-6 as standard deviation for initialization, the information would be too close to zero at the output, because of weight multiplication, causing the network to never converge.
 
 <div align="center">
 
