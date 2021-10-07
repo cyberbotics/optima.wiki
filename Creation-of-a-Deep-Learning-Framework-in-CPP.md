@@ -42,7 +42,7 @@ This result s is passed through an activation function to introduce non-linearit
 <img src="https://github.com/cyberbotics/optima/blob/main/images/activation.png"> 
 </div>
 
-Finally the output activation corresponds to the prediction.
+At the end, the activation of the output layer corresponds to the prediction.
 
 The implementation of the forward propagation can be found in the forward_prop() function of the [cpp code](https://github.com/cyberbotics/optima/blob/main/framework-dl/src/DNN-Framework.cpp).
 
