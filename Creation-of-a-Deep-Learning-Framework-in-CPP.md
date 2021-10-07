@@ -21,6 +21,8 @@ The dataset is loaded with an external library: [Simple C++ reader for MNIST dat
 
 For this framework, each image is represented as a 1-dimensional vector. 
 
+One important step of input processing is the normalization. Images are made of pixels with values between 0 and 255. To counter the problem of high difference in values, normalization with a mean of zero is a good practice. This way the data is still embedding the same information (no distortion) and training becomes faster and has a lot more chance to converge. Another benefit is that negative input values are introduced which make the activation function really more efficient too. See ([Why Data should be Normalized before Training a Neural Network](https://towardsdatascience.com/why-data-should-be-normalized-before-training-a-neural-network-c626b7f66c7d)).
+
 ### Forward Propagation
 The forward propagation consists in passing an image as input and calculating the output of the network, representing the probability for the digit to be one of the 10 numbers. In general, the digit with the biggest probability is called the predicted output.
 
@@ -89,6 +91,8 @@ For the first hidden layer, there is also a small difference in the calculation 
 
 The implementation of the backward propagation can be found in the back_prop() function of the [cpp code](https://github.com/cyberbotics/optima/blob/main/framework-dl/src/DNN-Framework.cpp).
 
+For a better intuition of what is happening when doing backward propagation, the following video from the 3Blue1Brown channel is very illustrative on what is really going on: [What is backpropagation really doing?](https://www.youtube.com/watch?v=Ilg3gGewQ5U)
+
 ### Weights Update
 At the end of each epoch, when all images have passed through the network and all gradients have been updated, the new weights and biases are computed. The way to do this is to add each gradient to its corresponding weight or bias multiplied by a learning coefficient η.
 
@@ -109,8 +113,18 @@ Another good strategy is to decrease the learning rate after a certain number of
 The implementation of the weights update can be found in the update_weights() function of the [cpp code](https://github.com/cyberbotics/optima/blob/main/framework-dl/src/DNN-Framework.cpp).
 
 ### Training
+First the dataset is loaded and processed. Then the net is created and initialized. 
+
+The created network is trained during a certain number of epochs. As mentioned before, one epoch corresponds to forward propagating each image through the network and calculating the gradients using the backward propagation for each of them. At the end of each epoch the weights are updated and the gradients are reset to zero.
+
+At each epoch, the number of wrongly classified images is computed using the maximal output value. 
+
+If the previous loss was smaller than the one of the current epoch, it means that the network begins to oscillate and that the learning rate is too high. When this happens, the learning rate is decreased by a factor of 0.8.
 
 ### Testing
+The performance of the network can be tested by inputting different images than the ones used for training. This way, the robustness of the network and its capacity to recognize digits that it has never seen before are tested.
+
+At each epoch, forward propagation is performed on test images and the number of wrongly classified images is computed.
 
 ## Optimization
 ## Results
