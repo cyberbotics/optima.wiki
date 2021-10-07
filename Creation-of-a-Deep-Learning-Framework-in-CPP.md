@@ -166,11 +166,15 @@ The framework is tested for 2 different networks with the following parameters:
 
 The second network is deeper (1 more layer), which has an impact on the weight initialization. It is important that the weights have a significantly value to avoid gradient vanishing. If the second net had 1e-6 as standard deviation for initialization, the information would be too close to zero at the output, because of weight multiplication, causing the network to never converge.
 
+<div align="center">
+
 | Results | NET1 | NET2 |
 | ------- | ---- | ---- |
 | Final Loss | 634.2 | 533.3 |
 | Train Error | 4.1% | 3.3% |
 | Test Error | 9.3% | 8.7 % |
+
+</div>
 
 Even with a small simple network and only 10% of the MNIST dataset, the network can train to recognize more than 90% of the digits. Increasing the number of layers also improves the quality of the prediction.
 
