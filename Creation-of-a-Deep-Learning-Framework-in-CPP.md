@@ -148,5 +148,30 @@ To reproduce these output files, the following procedure can be applied:
 The remaining bottlenecks are forward and back propagation. These two functions will be optimized using FPGAs (see [Adapting the Framework for FPGAs](https://github.com/cyberbotics/optima/wiki/Adapting-the-Framework-for-FPGAs)).
 
 ## Results
+The framework is tested for 2 different networks with the following parameters:
+
+<div align="center">
+
+| NET1 | NET2 |
+| ---- | ---- |
+| 1 hidden layer of 50 neurons | 2 hidden layers of 50 neurons | 
+| 6000 input train images   | 6000 input train images | 
+| 2000 epochs   | 2000 epochs |
+| Standard deviation epsilon for normal weight initialization = 1e-6   | Standard deviation epsilon for normal weight initialization = 1e-2  |
+| 6000 test images   | 6000 test images  |
+| MSE Loss   | MSE Loss  |
+| Tanh activation function   | Tanh activation function  |
+
+</div>
+
+The second network is deeper (1 more layer), which has an impact on the weight initialization. It is important that the weights have a significantly value to avoid gradient vanishing. If the second net had 1e-6 as standard deviation for initialization, the information would be too close to zero at the output, because of weight multiplication, causing the network to never converge.
+
+| Results | NET1 | NET2 |
+| ------- | ---- | ---- |
+| Final Loss | 634.2 | 533.3 |
+| Train Error | 4.1% | 3.3% |
+| Test Error | 9.3% | 8.7 % |
+
+Even with a small simple network and only 10% of the MNIST dataset, the network can train to recognize more than 90% of the digits. Increasing the number of layers also improves the quality of the prediction.
 
 
