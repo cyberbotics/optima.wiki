@@ -6,11 +6,11 @@ Here for Jumax, the first step consists in designing a basic deep learning frame
 ## Structure
 ### Classes
 There are 3 classes that allow to create a neural network:
-* **Net**: A Net object represents the neural network to train and is made of a nb_layers member, which represents the number of layers, and of a vector of Linear objects.
-* **Linear**: A Linear object represents a layer of the network. It is made of a size member, which represents the number of neurons in the layer, and of a vector of Neuron objects. 
+* **Network**: A Network object represents the neural network to train and is made of a nb_layers member, which represents the number of layers, and of a vector of Linear objects.
+* **LinearLayer**: A LinearLayer object represents a layer of the network. It is made of a size member, which represents the number of neurons in the layer, and of a vector of Neuron objects. 
 * **Neuron**: A Neuron object represents a neuron of the layer it belongs to. It stores all members for forward and backward propagation, including the weights, the biases, the gradients, and activations. 
 
-To create a Net object, the number of layers must be specified, as well as a vector of Linear objects. To create a Linear layer object, the number of neurons is specified as well as the size of the previous layer to initialize the number of weights for each neuron.
+To create a Network object, the number of layers must be specified, as well as a vector of LinearLayer objects. To create a LinearLayer object, the number of neurons is specified as well as the size of the previous layer to initialize the number of weights for each neuron.
 
 The weights and biases of each neurons are automatically initialized using a normal distribution around zero with a small standard deviation. This way, the activations don't explode or vanish during training. It becomes particularly important for deeper networks (see [Results](https://github.com/cyberbotics/optima/wiki/Creation-of-a-Deep-Learning-Framework-in-CPP#results)).
 
@@ -26,16 +26,16 @@ One important step of input processing is the normalization. Images are made of 
 ### Forward Propagation
 The forward propagation consists in passing an image as input and calculating the output of the network, representing the probability for the digit to be one of the 10 numbers. In general, the digit with the biggest probability is called the predicted output.
 
-For each layer, the activation x is computed using weights, biases and an activation function. The formula for a neuron k with N previous neurons is the following: 
+For each layer, the activation _x_ is computed using weights, biases and an activation function. The formula for a neuron k with N previous neurons is the following: 
 
 <div align="center">
 
 <img src="https://github.com/cyberbotics/optima/blob/main/images/forward.png">
 </div>
 
-Each activation x of the previous layer is multiplied by the corresponding weight w, summed and added to a bias value b. This is done for each neuron of a layer.
+Each activation _x_ of the previous layer is multiplied by the corresponding weight _w_, summed and added to a bias value _b_. This is done for each neuron of a layer.
 
-This result s is passed through an activation function to introduce non-linearity. In this framework, the tanh function is the activation function.
+This result _s_ is passed through an activation function to introduce non-linearity. In this framework, the _tanh_ function is the activation function.
 
 <div align="center">
 
@@ -44,7 +44,7 @@ This result s is passed through an activation function to introduce non-linearit
 
 At the end, the activation of the output layer corresponds to the prediction.
 
-The implementation of the forward propagation can be found in the forward_prop() function of the [cpp code](https://github.com/cyberbotics/optima/blob/main/framework-dl/src/DNN-Framework.cpp).
+The implementation of the forward propagation can be found in the _forward_prop()_ function of the [cpp code](https://github.com/cyberbotics/optima/blob/main/framework-dl/src/DNN-Framework.cpp).
 
 ### Backward Propagation
 Once the output is known, the goal is to change the weights of the network to get as close as possible to the desired target label. In other words, the output should be maximal at the target digit and as small as possible for others.
@@ -58,7 +58,7 @@ First, one calculates the gradient of the output loss with respect to the output
 <img src="https://github.com/cyberbotics/optima/blob/main/images/outputgradient.png"> 
 </div>
 
-Then, to continue the back-propagation, the gradient is calculated before the activation function (tanh in this case). For a layer k this is equal to:
+Then, to continue the back-propagation, the gradient is calculated before the activation function (_tanh_ in this case). For a layer k this is equal to:
 
 <div align="center">
 
@@ -75,7 +75,7 @@ From this value, the gradient with respect to the bias and the weights can be co
 
 One important point is that the gradients are accumulated. This is because many images will go through the network at training, therefore accumulating their gradients. Once ALL images have gone through the network, the weights and biases are updated and all images are once again going through the network. The process of passing all images, performing forward and backward propagation and updating the weights is called an epoch.
 
-For previous hidden layers the calculation is almost the same. One of the differences is in the gradient with respect to the activations. For the last layer, it was simply the derivative of the loss. For a hidden layer k and a its neuron i, it is the multiplication of the weights i of each the next layer (k+1) neurons j times the gradient before the activation function of this same layer (k+1) at neuron j. 
+For previous hidden layers the calculation is almost the same. One of the differences is in the gradient with respect to the activations. For the last layer, it was simply the derivative of the loss. For a hidden layer k and its i<sup>th</sup> neuron, it is the multiplication of the i<sup>th</sup> weights of all j<sup>th</sup> neurons of next layer (k+1) times the gradient before the activation function of this same layer (k+1) at j<sup>th</sup> neuron. 
 
 <div align="center">
 
@@ -89,7 +89,7 @@ For the first hidden layer, there is also a small difference in the calculation 
 <img src="https://github.com/cyberbotics/optima/blob/main/images/dwfirst.png">
 </div>
 
-The implementation of the backward propagation can be found in the back_prop() function of the [cpp code](https://github.com/cyberbotics/optima/blob/main/framework-dl/src/DNN-Framework.cpp).
+The implementation of the backward propagation can be found in the _back_prop()_ function of the [cpp code](https://github.com/cyberbotics/optima/blob/main/framework-dl/src/DNN-Framework.cpp).
 
 For a better intuition of what is happening when doing backward propagation, the following video from the 3Blue1Brown channel is very illustrative on what is really going on: [What is backpropagation really doing?](https://www.youtube.com/watch?v=Ilg3gGewQ5U)
 
@@ -110,16 +110,16 @@ The choice of the learning coefficient is crucial. When performing gradient desc
 
 Another good strategy is to decrease the learning rate after a certain number of epochs, as we get closer to the optimal values.
 
-The implementation of the weights update can be found in the update_weights() function of the [cpp code](https://github.com/cyberbotics/optima/blob/main/framework-dl/src/DNN-Framework.cpp).
+The implementation of the weights update can be found in the _update_weights()_ function of the [cpp code](https://github.com/cyberbotics/optima/blob/main/framework-dl/src/DNN-Framework.cpp).
 
 ### Training
-First the dataset is loaded and processed. Then the net is created and initialized. 
+First the dataset is loaded and processed. Then the Network is created and initialized. 
 
 The created network is trained during a certain number of epochs. As mentioned before, one epoch corresponds to forward propagating each image through the network and calculating the gradients using the backward propagation for each of them. At the end of each epoch the weights are updated and the gradients are reset to zero.
 
 At each epoch, the number of wrongly classified images is computed using the maximal output value. 
 
-If the previous loss was smaller than the one of the current epoch, it means that the network begins to oscillate and that the learning rate is too high. When this happens, the learning rate is decreased by a factor of 0.8.
+If the previous loss was smaller than the one of the current epoch, it means that the network begins to oscillate and that the current learning rate is too high. When this happens, the learning rate is decreased by a factor of 0.8.
 
 ### Testing
 The performance of the network can be tested by inputting different images than the ones used for training. This way, the robustness of the network and its capacity to recognize digits that it has never seen before are tested.
@@ -131,19 +131,19 @@ Using a C++ profiler, the bottlenecks of the code can be observed. In the case o
 
 The first naive implementation of the framework can be found in the [DNN-Framework-naive.cpp](https://github.com/cyberbotics/optima/blob/main/framework-dl/src/DNN-Framework-naive.cpp) source file. With the help of [Gprof](https://ftp.gnu.org/old-gnu/Manuals/gprof-2.9.1/html_mono/gprof.html), the time used by each function is listed in the [naive.txt](https://github.com/cyberbotics/optima/blob/main/framework-dl/optimization/naive.txt) file. These data correspond to a training of 10 epochs, on 6000 images and 1 hidden layer of 50 neurons.
 
-The first bottleneck to solve is the call to the Net, Linear and Neuron object vectors. Indeed, these values are retrieved several billion times in the back_prop and forward_prop functions. To counter this, a local neuron object is created in forward and backward propagation.
+The first bottleneck to solve is the call to the Network, LinearLayer and Neuron object vectors. Indeed, these values are retrieved several billion times in the _back_prop_ and _forward_prop_ functions. To counter this, a local neuron object is created in forward and backward propagation.
 
-The second bottleneck is the size method of C++ vectors. In the naive approach, each time the number of weights of a neuron are needed, it is computed using the size() method. To remove the billion re-computations of vector lengths, a nb_weights member is added to the Neuron class. 
+The second bottleneck is the size method of C++ vectors. In the naive approach, each time the number of weights of a neuron are needed, it is computed using the _size()_ method. To remove the billion re-computations of vector lengths, a _nb\_weights_ member is added to the Neuron class. 
 
-Finally, to optimize further the loops of forward and backward propagation and also the access operator[] to C++ vectors, the g++ [optimize options](https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html) are used. The code is compiled using the -O3 flag, allowing a high difference in execution time.
+Finally, to optimize further the loops of forward and backward propagation and also the access _operator[]_ of C++ vectors, the G++ [optimize options](https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html) are used. The code is compiled using the -O3 flag, allowing a high difference in execution time.
 
 The result of the optimized code can be found in the [optimized.txt](https://github.com/cyberbotics/optima/blob/main/framework-dl/optimization/optimized.txt) file. The training runs approximately 35 times faster after optimization.
 
 To reproduce these output files, the following procedure can be applied:
 * Compile with `g++ -O3 -g -I/mnist DNN-Framework.cpp -o DNN-Framework -pg`
 * Compile with `g++ -g -I/mnist DNN-Framework-naive.cpp -o DNN-Framework-naive -pg`
-* Run the produced executable file
-* Execute the following command: `gprof executable >location/to/txt/results`
+* Run the produced executable files
+* Execute the following command for each executable: `gprof executable >location/to/txt/results`
 
 The remaining bottlenecks are forward and back propagation. These two functions will be optimized using FPGAs (see [Adapting the Framework for FPGAs](https://github.com/cyberbotics/optima/wiki/Adapting-the-Framework-for-FPGAs)).
 
