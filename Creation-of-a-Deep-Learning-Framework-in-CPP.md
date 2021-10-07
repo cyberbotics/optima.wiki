@@ -71,11 +71,18 @@ From this value, the gradient with respect to the bias and the weights can be co
 
 One important point is that the gradients are accumulated. This is because many images will go through the network at training, therefore accumulating their gradients. Once ALL images have gone through the network, the weights and biases are updated and all images are once again going through the network. The process of passing all images, performing forward and backward propagation and updating the weights is called an epoch.
 
-For previous hidden layers the calculation is almost the same. The only difference is in the gradient with respect to the activations. For the last layer, it was simply the derivative of the loss. For hidden layers it is the multiplication of the weights of the next layer times the gradient before the activation function. 
+For previous hidden layers the calculation is almost the same. One of the differences is in the gradient with respect to the activations. For the last layer, it was simply the derivative of the loss. For a hidden layer k, it is the multiplication of the weights of the next layer (k+1) times the gradient before the activation function of this same layer (k+1). 
 
 <div align="center">
 
 <img src="https://github.com/cyberbotics/optima/blob/main/images/dactivationhidden.png">
+</div>
+
+For the first hidden layer, there is also a small difference in the calculation of the weights gradient. As there isn't any other layer before, the activations are in fact the image input.
+
+<div align="center">
+
+<img src="https://github.com/cyberbotics/optima/blob/main/images/dwfirst.png">
 </div>
 
 
