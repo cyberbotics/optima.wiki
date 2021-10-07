@@ -133,11 +133,19 @@ The first naive implementation of the framework can be found in the [DNN-Framewo
 
 The first bottleneck to solve is the call to the Net, Linear and Neuron object vectors. Indeed, these values are retrieved several billion times in the back_prop and forward_prop functions. To counter this, a local neuron object is created in forward and backward propagation.
 
-The second bottleneck is the size method of C++ vectors. In the naive approach, each time the number of weights of a neuron are needed, it is computed using the size() method. To remove the billion calls to this method, a nb_weights member is added to the Neuron class. 
+The second bottleneck is the size method of C++ vectors. In the naive approach, each time the number of weights of a neuron are needed, it is computed using the size() method. To remove the billion re-computations of vector lengths, a nb_weights member is added to the Neuron class. 
 
-Finally to optimize further the loops of forward and backward propagation and also the access operator[] to C++ vectors, the g++ [optimize options](https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html) are used. The code is compiled using the -O3 flag, allowing a high difference in execution time.
+Finally, to optimize further the loops of forward and backward propagation and also the access operator[] to C++ vectors, the g++ [optimize options](https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html) are used. The code is compiled using the -O3 flag, allowing a high difference in execution time.
 
 The result of the optimized code can be found in the [optimized.txt](https://github.com/cyberbotics/optima/blob/main/framework-dl/optimization/optimized.txt) file. The training runs approximately 35 times faster after optimization.
+
+To reproduce these output files, the following procedure can be applied:
+* Compile with `g++ -O3 -g -I/mnist DNN-Framework.cpp -o DNN-Framework -pg`
+* Compile with `g++ -g -I/mnist DNN-Framework-naive.cpp -o DNN-Framework-naive -pg`
+* Run the produced executable file
+* Execute the following command: `gprof executable >location/to/txt/results`
+
+The remaining bottlenecks are forward and back propagation. These two functions will be optimized using FPGAs (see [Adapting the Framework for FPGAs](https://github.com/cyberbotics/optima/wiki/Adapting-the-Framework-for-FPGAs)).
 
 ## Results
 
