@@ -127,6 +127,18 @@ The performance of the network can be tested by inputting different images than 
 At each epoch, forward propagation is performed on test images and the number of wrongly classified images is computed.
 
 ## Optimization
+Using a C++ profiler, the bottlenecks of the code can be observed. In the case of this project, the goal is to reduce the bottlenecks to get the fastest CPU code possible and also removing C++ functions bottlenecks that could not be improved using FPGAs.
+
+The first naive implementation of the framework can be found in the [DNN-Framework-naive.cpp](https://github.com/cyberbotics/optima/blob/main/framework-dl/src/DNN-Framework-naive.cpp) source file. With the help of [Gprof](https://ftp.gnu.org/old-gnu/Manuals/gprof-2.9.1/html_mono/gprof.html), the time used by each function is listed in the [naive.txt](https://github.com/cyberbotics/optima/blob/main/framework-dl/optimization/naive.txt) file. These data correspond to a training of 10 epochs, on 6000 images and 1 hidden layer of 50 neurons.
+
+The first bottleneck to solve is the call to the Net, Linear and Neuron object vectors. Indeed, these values are retrieved several billion times in the back_prop and forward_prop functions. To counter this, a local neuron object is created in forward and backward propagation.
+
+The second bottleneck is the size method of C++ vectors. In the naive approach, each time the number of weights of a neuron are needed, it is computed using the size() method. To remove the billion calls to this method, a nb_weights member is added to the Neuron class. 
+
+Finally to optimize further the loops of forward and backward propagation and also the access operator[] to C++ vectors, the g++ [optimize options](https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html) are used. The code is compiled using the -O3 flag, allowing a high difference in execution time.
+
+The result of the optimized code can be found in the [optimized.txt](https://github.com/cyberbotics/optima/blob/main/framework-dl/optimization/optimized.txt) file. The training runs approximately 35 times faster after optimization.
+
 ## Results
 
 
