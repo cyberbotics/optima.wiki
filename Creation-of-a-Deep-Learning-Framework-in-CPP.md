@@ -6,7 +6,7 @@ Here for Jumax, the first step consists in designing a basic deep learning frame
 ## Structure
 ### Classes
 There are 3 classes that allow to create a neural network:
-* **Network**: A Network object represents the neural network to train and is made of a nb_layers member, which represents the number of layers, and of a vector of Linear objects.
+* **Network**: A Network object represents the neural network to train and is made of a nb_layers member, which represents the number of layers, and of a vector of LinearLayer objects.
 * **LinearLayer**: A LinearLayer object represents a layer of the network. It is made of a size member, which represents the number of neurons in the layer, and of a vector of Neuron objects. 
 * **Neuron**: A Neuron object represents a neuron of the layer it belongs to. It stores all members for forward and backward propagation, including the weights, the biases, the gradients, and activations. 
 
