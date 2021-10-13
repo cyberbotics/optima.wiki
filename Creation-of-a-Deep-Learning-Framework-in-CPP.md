@@ -152,7 +152,7 @@ The framework is tested for 2 different networks with the following parameters:
 
 <div align="center">
 
-| NET1 | NET2 |
+| NETWORK1 | NETWORK2 |
 | ---- | ---- |
 | 1 hidden layer of 50 neurons | 2 hidden layers of 50 neurons | 
 | 6000 input train images   | 6000 input train images | 
@@ -168,7 +168,7 @@ The second network is deeper (1 more layer), which has an impact on the weight i
 
 <div align="center">
 
-| Results | NET1 | NET2 |
+| Results | NETWORK1 | NETWORK2 |
 | ------- | ---- | ---- |
 | Final Loss | 634.2 | 533.3 |
 | Train Error | 4.1% | 3.3% |
