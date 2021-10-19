@@ -30,7 +30,7 @@ For each layer, the activation _x_ is computed using weights, biases and an acti
 
 <div align="center">
 
-<img src="https://github.com/cyberbotics/optima/blob/main/images/forward.png">
+<img src="https://github.com/cyberbotics/optima/blob/main/docs/images/forward.png">
 </div>
 
 Each activation _x_ of the previous layer is multiplied by the corresponding weight _w_, summed and added to a bias value _b_. This is done for each neuron of a layer.
@@ -39,7 +39,7 @@ This result _s_ is passed through an activation function to introduce non-linear
 
 <div align="center">
 
-<img src="https://github.com/cyberbotics/optima/blob/main/images/activation.png"> 
+<img src="https://github.com/cyberbotics/optima/blob/main/docs/images/activation.png"> 
 </div>
 
 At the end, the activation of the output layer corresponds to the prediction.
@@ -55,22 +55,22 @@ First, one calculates the gradient of the output loss with respect to the output
 
 <div align="center">
 
-<img src="https://github.com/cyberbotics/optima/blob/main/images/outputgradient.png"> 
+<img src="https://github.com/cyberbotics/optima/blob/main/docs/images/outputgradient.png"> 
 </div>
 
 Then, to continue the back-propagation, the gradient is calculated before the activation function (_tanh_ in this case). For a layer k this is equal to:
 
 <div align="center">
 
-<img src="https://github.com/cyberbotics/optima/blob/main/images/dactivation.png "> 
+<img src="https://github.com/cyberbotics/optima/blob/main/docs/images/dactivation.png "> 
 </div>
 
 From this value, the gradient with respect to the bias and the weights can be computed. The previously calculated gradient is added to the bias one. For the weights gradient, the value is multiplied by the activations of the previous layer.
 
 <div align="center">
 
-<img src="https://github.com/cyberbotics/optima/blob/main/images/dbias.png"> <br>
-<img src="https://github.com/cyberbotics/optima/blob/main/images/dw.png "> 
+<img src="https://github.com/cyberbotics/optima/blob/main/docs/images/dbias.png"> <br>
+<img src="https://github.com/cyberbotics/optima/blob/main/docs/images/dw.png "> 
 </div>
 
 One important point is that the gradients are accumulated. This is because many images will go through the network at training, therefore accumulating their gradients. Once ALL images have gone through the network, the weights and biases are updated and all images are once again going through the network. The process of passing all images, performing forward and backward propagation and updating the weights is called an epoch.
@@ -79,14 +79,14 @@ For previous hidden layers the calculation is almost the same. One of the differ
 
 <div align="center">
 
-<img src="https://github.com/cyberbotics/optima/blob/main/images/dactivationhidden.png">
+<img src="https://github.com/cyberbotics/optima/blob/main/docs/images/dactivationhidden.png">
 </div>
 
 For the first hidden layer, there is also a small difference in the calculation of the weights gradient. As there isn't any other layer before, the activations are in fact the image input.
 
 <div align="center">
 
-<img src="https://github.com/cyberbotics/optima/blob/main/images/dwfirst.png">
+<img src="https://github.com/cyberbotics/optima/blob/main/docs/images/dwfirst.png">
 </div>
 
 The implementation of the backward propagation can be found in the _back_prop()_ function of the [cpp code](https://github.com/cyberbotics/optima/blob/main/framework-dl/src/DNN-Framework.cpp).
@@ -98,14 +98,14 @@ At the end of each epoch, when all images have passed through the network and al
 
 <div align="center">
 
-<img src="https://github.com/cyberbotics/optima/blob/main/images/wupdate.png">
+<img src="https://github.com/cyberbotics/optima/blob/main/docs/images/wupdate.png">
 </div>
 
 The choice of the learning coefficient is crucial. When performing gradient descent, a too high learning rate would make the loss oscillate and the learning would never converge. On the contrary, if the learning rate is too low, the weights are updated too weakly and the algorithm is not able to converge either. A good choice of learning rate in this case is to be inversely proportional to the number of images.
 
 <div align="center">
 
-<img src="https://github.com/cyberbotics/optima/blob/main/images/eta.png">
+<img src="https://github.com/cyberbotics/optima/blob/main/docs/images/eta.png">
 </div>
 
 Another good strategy is to decrease the learning rate after a certain number of epochs, as we get closer to the optimal values.
