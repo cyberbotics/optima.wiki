@@ -8,7 +8,7 @@
     ```
 3. To only compile Webots without the demo projects, open the _Makefile_ and comment the lines 124
 and 125:
-    <img src="https://github.com/cyberbotics/optima/blob/main/images/wiki3.png" alt="Commented-lines" width="700"/>
+    <img src="https://github.com/cyberbotics/optima/blob/main/docs/images/wiki3.png" alt="Commented-lines" width="700"/>
 
 4. Compile Webots using : `make -j10`
 
