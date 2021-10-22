@@ -99,7 +99,7 @@ In the `properties` file you must choose the manager to be built and the name of
 
 The built .max files can be found in the `/your-project-name-DFE/builds/YOUR_MAX_FILE_NAME_MAX5C_DFE` or `/your-project-name-DFE/builds/YOUR_MAX_FILE_NAME_MAX5C_DFE_SIM` folders depending on the option you chose.
 
-### Run with multiple .nax files
+### Run with multiple .max files
 To use one or multiple .max files in a CPU project, you must tell it where to find them and which ones to load. To do that, right-click on your `your-project-name-CPU` in MaxIDE and choose `Manage Maxfiles`. In this pop-up window, choose the Maxfiles you want to use in your C/C++ code. 
 
 One important thing to notice is that if you select your max file from the first frame, it will select the DFE **and** SIM max files from the corresponding manager. You should only choose the max files corresponding to the nature of your execution (sim or dfe).
