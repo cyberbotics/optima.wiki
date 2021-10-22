@@ -54,12 +54,12 @@ cp -r /opt/Software/maxeler/maxcompiler-2018.3.1/examples/maxcompiler-tutorial/e
 ```
 _Note: Your MaxIDE workspace can be changed from the software directly in File>Switch Workspace_
 
-Then edit the name of these folders to the name of your choice. For example `your-project-name-CPU` and `your-project-name-DFE`. Rename also the `simplekernel` folder in the `src` folder of the CPU project to `your-project-name` for example and the package folder located in the `src` folder of the DFE project to the name of your choice.
+Then edit the name of these folders to the name of your choice. For example `your-project-name-CPU` and `your-project-name-DFE`. Rename also the `simplekernel` folder in the `src` folder of the CPU project to `your-project-name` for example and the `simple` package folder located in the `src` folder of the DFE project to `your-package-name`.
 
 ### Delete unnecessary files
 If you already have a personal source file (C or C++), delete the `SimpleCpuCode.c` file in `your-project-name-CPU/src/your-project-name`. If not you can rename and modify this one.
 
-In `your-project-name-DFE/src/simple`, delete all the managers, except the `SimpleMAX5CManager.maxj`. You should be left with only 2 files: 1 kernel and 1 manager. You can rename these files as you wish and edit them to write your own kernel and manager.
+In `your-project-name-DFE/src/your-package-name`, delete all the managers, except the `SimpleMAX5CManager.maxj`. You should be left with only 2 files: 1 kernel and 1 manager. You can rename these files as you wish and edit them to write your own kernel and manager.
 
 ### Copy your CPU source file
 If your C/C++ source file is located on your local computer, use the following command in a local terminal:
@@ -74,7 +74,7 @@ cp path/to/your/src/file.c /path/to/your/workspace/your-project-name-CPU/src/you
 ### Edit the Makefile
 Open the Makefile located in the `your-project-name-CPU` folder and edit the following elements:
 * If your project is in C++ and not in C, on line 2, change `CC := gcc` to `CC := g++`. On line 11, change `-std=gnu99` to `-std=c++11`.
-* On line 11, you can add any additional flag you need, like `-O3` for example.
+* On line 11, you can add any additional flag if you need, like `-O3` for example.
 * On line 14, change `EXE := simplekernel` to the executable name of your choice.
 * On line 87, there is the definition of the LD_LIBRARY_PATH for run_dfe. This should be changed to <br>
     `run_dfe: export LD_LIBRARY_PATH := $(MAXELEROSDIR)/lib:$(LD_LIBRARY_PATH)`
@@ -100,7 +100,7 @@ In the `properties` file you must choose the manager to be built and the name of
 The built .max files can be found in the `/your-project-name-DFE/builds/YOUR_MAX_FILE_NAME_MAX5C_DFE` or `/your-project-name-DFE/builds/YOUR_MAX_FILE_NAME_MAX5C_DFE_SIM` folders depending on the option you chose.
 
 ### Run with multiple .max files
-To use one or multiple .max files in a CPU project, you must tell it where to find them and which ones to load. To do that, right-click on your `your-project-name-CPU` in MaxIDE and choose `Manage Maxfiles`. In this pop-up window, choose the Maxfiles you want to use in your C/C++ code. 
+To use one or multiple .max files in a CPU project, you must tell it where to find them and which ones to load. To do that, right-click on `your-project-name-CPU` in MaxIDE and choose `Manage Maxfiles`. In this pop-up window, choose the Maxfiles you want to use in your C/C++ code. 
 
 One important thing to notice is that if you select your max file from the first frame, it will select the DFE **and** SIM max files from the corresponding manager. You should only choose the max files corresponding to the nature of your execution (sim or dfe) in the bottom frame.
 
