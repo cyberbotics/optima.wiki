@@ -46,9 +46,18 @@ MaxCompiler generates a few interesting files when building a project. They are 
 ## Create new project 
 The following workflow is a potential way to create a new DFE project on MaxIDE. There are certainly others, but this is probably the most effective one and every step should be followed carefully to be able to correctly build and run the application.
 
+### Copy and rename project
 The idea is to take an example project from MaxCompiler and adapt it to our needs. First copy an existing project into your MaxIDE workspace
 ```
 cp -r /opt/Software/maxeler/maxcompiler-2018.3.1/examples/maxcompiler-tutorial/examples/Tutorial-chap05-example01-watches-CPU /path/to/your/workspace
 cp -r /opt/Software/maxeler/maxcompiler-2018.3.1/examples/maxcompiler-tutorial/examples/Tutorial-chap05-example01-watches-DFE /path/to/your/workspace
 ```
+_Note: Your MaxIDE workspace can be changed from the software directly in File>Switch Workspace_
+
+Then edit the name of these folders to the name of your choice. For example `your-project-name-CPU` and `your-project-name-DFE`. Rename also the `simplekernel` folder in the `src` folder of the CPU project to `your-project-name` for example.
+
+### Delete unnecessary files
+In `your-project-name-CPU/src/your-project-name`, delete the `SimpleCpuCode.c` file. 
+In `your-project-name-DFE/src/your-project-name`
+
 
