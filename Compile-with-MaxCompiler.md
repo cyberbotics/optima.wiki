@@ -54,12 +54,12 @@ cp -r /opt/Software/maxeler/maxcompiler-2018.3.1/examples/maxcompiler-tutorial/e
 ```
 _Note: Your MaxIDE workspace can be changed from the software directly in File>Switch Workspace_
 
-Then edit the name of these folders to the name of your choice. For example `your-project-name-CPU` and `your-project-name-DFE`. Rename also the `simplekernel` folder in the `src` folder of the CPU project to `your-project-name` for example.
+Then edit the name of these folders to the name of your choice. For example `your-project-name-CPU` and `your-project-name-DFE`. Rename also the `simplekernel` folder in the `src` folder of the CPU project to `your-project-name` for example and the package folder located in the `src` folder of the DFE project to the name of your choice.
 
 ### Delete unnecessary files
 If you already have a personal source file (C or C++), delete the `SimpleCpuCode.c` file in `your-project-name-CPU/src/your-project-name`. If not you can rename and modify this one.
 
-In `your-project-name-DFE/src/simple`, delete all the managers, except the `SimpleMAX5CManager.maxj`. You should be left with only 2 files: 1 kernel and 1 manager.
+In `your-project-name-DFE/src/simple`, delete all the managers, except the `SimpleMAX5CManager.maxj`. You should be left with only 2 files: 1 kernel and 1 manager. You can rename these files as you wish and edit them to write your own kernel and manager.
 
 ### Copy your CPU source file
 If your C/C++ source file is located on your local computer, use the following command in a local terminal:
@@ -85,8 +85,24 @@ Open the Makefile located in the `your-project-name-CPU` folder and edit the fol
 * Copy the following line above line 87:<br>
     `run_dfe: export MAXELEROSDIR=/opt/maxeler/maxeleros`
 
+## Create new kernels and managers
+Once your project is created and ready to go, you can edit the already existing kernel and manager. But you also may want to add other kernels or managers. One important thing to keep in mind is that one manager is equivalent to one .max file (which is also equivalent to one function that you can call from the CPU code). But one manager can have multiple kernels performing different simple tasks.
 
+To add a new kernel or manager, you can just duplicate the existing ones and edit them as you wish. 
 
+### Build with multiple managers
+When building a DFE project using the `Build` button, MaxCompiler is compiling all the files contained in the `src` folder. Therefore, all managers and kernels code should be correct and contain no error. But despite the fact that all files are compiled, only one manager is actually built with its associated kernels.
+
+To select the manager to build, there is a `properties` file in the `/your-project-name-DFE/.dfeprojectproperties/sim` and `/your-project-name-DFE/.dfeprojectproperties/dfe` folders. Each folder corresponds to the manager to be built using the respective SIM or DFE build button on MaxIDE.
+
+In the `properties` file you must choose the manager to be built and the name of your resulting max file.
+
+The built .max files can be found in the `/your-project-name-DFE/builds/YOUR_MAX_FILE_NAME_MAX5C_DFE` or `/your-project-name-DFE/builds/YOUR_MAX_FILE_NAME_MAX5C_DFE_SIM` folders depending on the option you chose.
+
+### Run with multiple .nax files
+To use one or multiple .max files in a CPU project, you must tell it where to find them and which ones to load. To do that, right-click on your `your-project-name-CPU` in MaxIDE and choose `Manage Maxfiles`. In this pop-up window, choose the Maxfiles you want to use in your C/C++ code. 
+
+One important thing to notice is that if you select your max file from the first frame, it will select the DFE **and** SIM max files from the corresponding manager. You should only choose the max files corresponding to the nature of your execution (sim or dfe).
 
 
 
