@@ -17,7 +17,7 @@ Now that the projects are imported, you can open the important files, namely the
 
 This application is creating an array of size 1024 and computing the result of x*x+x operation on each element in the DFE by calling the Simple function defined in the kernel. See also that _Simple.h_ (header of the corresponding .max file) and _MaxSLiCInterface.h_ are linked to the C code.
 
-## Build and Run
+## Build and run
 ### Build
 To run the application, the DFE part must first be built. There are 2 build types. It can be built for simulation or for hardware DFE. Here are the main differences:
 * **Simulation**: Building for simulation is very fast. It allows to test if our kernel and manager implementations work well. But it runs much slower than real hardware DFE, so it should be tested with small data.
@@ -42,3 +42,13 @@ MaxCompiler generates a few interesting files when building a project. They are 
 * **Simple.h** is the header file of the corresponding .max file.
 * **Simple-SimpleKernel-original.pxg** shows you the graph of your kernel implementation. It gives you an illustrative view of the dataflow through the DFE.
 * **Simple-SimpleKernel-final-simulation.pxg** shows you the graph of your kernel implementation but after optimization and scheduling by MaxCompiler. 
+
+## Create new project 
+The following workflow is a potential way to create a new DFE project on MaxIDE. There are certainly others, but this is probably the most effective one and every step should be followed carefully to be able to correctly build and run the application.
+
+The idea is to take an example project from MaxCompiler and adapt it to our needs. First copy an existing project into your MaxIDE workspace
+```
+cp -r /opt/Software/maxeler/maxcompiler-2018.3.1/examples/maxcompiler-tutorial/examples/Tutorial-chap05-example01-watches-CPU /path/to/your/workspace
+cp -r /opt/Software/maxeler/maxcompiler-2018.3.1/examples/maxcompiler-tutorial/examples/Tutorial-chap05-example01-watches-DFE /path/to/your/workspace
+```
+
