@@ -104,6 +104,12 @@ To use one or multiple .max files in a CPU project, you must tell it where to fi
 
 One important thing to notice is that if you select your max file from the first frame, it will select the DFE **and** SIM max files from the corresponding manager. You should only choose the max files corresponding to the nature of your execution (sim or dfe).
 
+<figure>
+  <img src="https://github.com/cyberbotics/optima/blob/main/docs/images/managermaxarrow.png" alt="Manage Maxfiles Window" width="600"/>
+  <figcaption>Hello</figcaption>
+</figure> 
+
+
 
 
 
