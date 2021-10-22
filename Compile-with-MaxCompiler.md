@@ -30,9 +30,9 @@ Once the build is complete, you can run the program by selecting the CPU folder 
 
 Running the program compiles the CPU application using gcc. On the Jumax machine, gcc 11 is used and requires the libstdc++.so library in version 29. But this library is not up-to-date in the path given by the Makefile. To solve this problem, the Makefile can be edited the following way: 
 * Open the Makefile in the _Tutorial-chap04-example02-simplekernel-CPU_ folder.
-* At line 87, there is the definition of the LD_LIBRARY_PATH for run_dfe. This should be changed to <br>
+* On line 87, there is the definition of the LD_LIBRARY_PATH for run_dfe. This should be changed to <br>
     `run_dfe: export LD_LIBRARY_PATH := $(MAXELEROSDIR)/lib:$(LD_LIBRARY_PATH)`
-* At line 89, there is the definition of the LD_LIBRARY_PATH for run_sim. This should be changed to <br>
+* On line 89, there is the definition of the LD_LIBRARY_PATH for run_sim. This should be changed to <br>
     `run_sim: export LD_LIBRARY_PATH := $(MAXCOMPILERDIR)/lib/maxeleros-sim/lib:$(LD_LIBRARY_PATH)`
 * This way we just append the maxcompiler path to LD_LIBRARY_PATH instead of overwriting it.
 
@@ -57,7 +57,39 @@ _Note: Your MaxIDE workspace can be changed from the software directly in File>S
 Then edit the name of these folders to the name of your choice. For example `your-project-name-CPU` and `your-project-name-DFE`. Rename also the `simplekernel` folder in the `src` folder of the CPU project to `your-project-name` for example.
 
 ### Delete unnecessary files
-In `your-project-name-CPU/src/your-project-name`, delete the `SimpleCpuCode.c` file. 
-In `your-project-name-DFE/src/your-project-name`
+If you already have a personal source file (C or C++), delete the `SimpleCpuCode.c` file in `your-project-name-CPU/src/your-project-name`. If not you can rename and modify this one.
+
+In `your-project-name-DFE/src/simple`, delete all the managers, except the `SimpleMAX5CManager.maxj`. You should be left with only 2 files: 1 kernel and 1 manager.
+
+### Copy your CPU source file
+If your C/C++ source file is located on your local computer, use the following command in a local terminal:
+```
+scp path/to/your/src/file.c user1@jumax:/path/to/your/workspace/your-project-name-CPU/src/your-project-name
+```
+If your C/C++ source file is already located on jumax, use the following command on jumax:
+```
+cp path/to/your/src/file.c /path/to/your/workspace/your-project-name-CPU/src/your-project-name
+```
+
+### Edit the Makefile
+Open the Makefile located in the `your-project-name-CPU` folder and edit the following elements:
+* If your project is in C++ and not in C, on line 2, change `CC := gcc` to `CC := g++`. On line 11, change `-std=gnu99` to `-std=c++11`.
+* On line 11, you can add any additional flag you need, like `-O3` for example.
+* On line 14, change `EXE := simplekernel` to the executable name of your choice.
+* On line 87, there is the definition of the LD_LIBRARY_PATH for run_dfe. This should be changed to <br>
+    `run_dfe: export LD_LIBRARY_PATH := $(MAXELEROSDIR)/lib:$(LD_LIBRARY_PATH)`
+* On line 89, there is the definition of the LD_LIBRARY_PATH for run_sim. This should be changed to <br>
+    `run_sim: export LD_LIBRARY_PATH := $(MAXCOMPILERDIR)/lib/maxeleros-sim/lib:$(LD_LIBRARY_PATH)`
+* Copy the following line above line 89:<br>
+    `run_sim: export MAXELEROSDIR=$(MAXCOMPILERDIR)/lib/maxeleros-sim`
+* Copy the following line above line 87:<br>
+    `run_dfe: export MAXELEROSDIR=/opt/maxeler/maxeleros`
+
+
+
+
+
+
+
 
 
