@@ -44,7 +44,7 @@ This result _s_ is passed through an activation function to introduce non-linear
 
 At the end, the activation of the output layer corresponds to the prediction.
 
-The implementation of the forward propagation can be found in the _forward_prop()_ function of the [cpp code](https://github.com/cyberbotics/optima/blob/main/framework-dl/src/DNN-Framework.cpp).
+The implementation of the forward propagation can be found in the _forward_prop()_ function of the [cpp code](https://github.com/cyberbotics/optima/blob/main/framework-dl-CPU/src/DNN-Framework.cpp).
 
 ### Backward Propagation
 Once the output is known, the goal is to change the weights of the network to get as close as possible to the desired target label. In other words, the output should be maximal at the target digit and as small as possible for others.
@@ -89,7 +89,7 @@ For the first hidden layer, there is also a small difference in the calculation 
 <img src="https://github.com/cyberbotics/optima/blob/main/docs/images/dwfirst.png">
 </div>
 
-The implementation of the backward propagation can be found in the _back_prop()_ function of the [cpp code](https://github.com/cyberbotics/optima/blob/main/framework-dl/src/DNN-Framework.cpp).
+The implementation of the backward propagation can be found in the _back_prop()_ function of the [cpp code](https://github.com/cyberbotics/optima/blob/main/framework-dl-CPU/src/DNN-Framework.cpp).
 
 For a better intuition of what is happening when doing backward propagation, the following video from the 3Blue1Brown channel is very illustrative on what is really going on: [What is backpropagation really doing?](https://www.youtube.com/watch?v=Ilg3gGewQ5U)
 
@@ -110,7 +110,7 @@ The choice of the learning coefficient is crucial. When performing gradient desc
 
 Another good strategy is to decrease the learning rate after a certain number of epochs, as we get closer to the optimal values.
 
-The implementation of the weights update can be found in the _update_weights()_ function of the [cpp code](https://github.com/cyberbotics/optima/blob/main/framework-dl/src/DNN-Framework.cpp).
+The implementation of the weights update can be found in the _update_weights()_ function of the [cpp code](https://github.com/cyberbotics/optima/blob/main/framework-dl-CPU/src/DNN-Framework.cpp).
 
 ### Training
 First the dataset is loaded and processed. Then the Network is created and initialized. 
@@ -129,7 +129,7 @@ At each epoch, forward propagation is performed on test images and the number of
 ## Optimization
 Using a C++ profiler, the bottlenecks of the code can be observed. In the case of this project, the goal is to reduce the bottlenecks to get the fastest CPU code possible and also removing C++ functions bottlenecks that could not be improved using FPGAs.
 
-The first naive implementation of the framework can be found in the [DNN-Framework-naive.cpp](https://github.com/cyberbotics/optima/blob/main/framework-dl/src/DNN-Framework-naive.cpp) source file. With the help of [Gprof](https://ftp.gnu.org/old-gnu/Manuals/gprof-2.9.1/html_mono/gprof.html), the time used by each function is listed in the [naive.txt](https://github.com/cyberbotics/optima/blob/main/framework-dl/optimization/naive.txt) file. These data correspond to a training of 10 epochs, on 6000 images and 1 hidden layer of 50 neurons.
+The first naive implementation of the framework can be found in the [DNN-Framework-naive.cpp](https://github.com/cyberbotics/optima/blob/main/framework-dl-CPU/src/DNN-Framework-naive.cpp) source file. With the help of [Gprof](https://ftp.gnu.org/old-gnu/Manuals/gprof-2.9.1/html_mono/gprof.html), the time used by each function is listed in the [naive.txt](https://github.com/cyberbotics/optima/blob/main/framework-dl/optimization/naive.txt) file. These data correspond to a training of 10 epochs, on 6000 images and 1 hidden layer of 50 neurons.
 
 The first bottleneck to solve is the call to the Network, LinearLayer and Neuron object vectors. Indeed, these values are retrieved several billion times in the _back_prop_ and _forward_prop_ functions. To counter this, a local neuron object is created in forward and backward propagation.
 
