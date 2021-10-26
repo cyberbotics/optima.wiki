@@ -129,7 +129,7 @@ At each epoch, forward propagation is performed on test images and the number of
 ## Optimization
 Using a C++ profiler, the bottlenecks of the code can be observed. In the case of this project, the goal is to reduce the bottlenecks to get the fastest CPU code possible and also removing C++ functions bottlenecks that could not be improved using FPGAs.
 
-The first naive implementation of the framework can be found in the [DNN-Framework-naive.cpp](https://github.com/cyberbotics/optima/blob/main/framework-dl-CPU/src/DNN-Framework-naive.cpp) source file. With the help of [Gprof](https://ftp.gnu.org/old-gnu/Manuals/gprof-2.9.1/html_mono/gprof.html), the time used by each function is listed in the [naive.txt](https://github.com/cyberbotics/optima/blob/main/framework-dl/optimization/naive.txt) file. These data correspond to a training of 10 epochs, on 6000 images and 1 hidden layer of 50 neurons.
+The first naive implementation of the framework can be found in the [DNN-Framework-naive.cpp](https://github.com/cyberbotics/optima/blob/main/framework-dl-CPU/src/DNN-Framework-naive.cpp) source file. With the help of [Gprof](https://ftp.gnu.org/old-gnu/Manuals/gprof-2.9.1/html_mono/gprof.html), the time used by each function is listed in the [naive.txt](https://github.com/cyberbotics/optima/blob/main/framework-dl-CPU/optimization/naive.txt) file. These data correspond to a training of 10 epochs, on 6000 images and 1 hidden layer of 50 neurons.
 
 The first bottleneck to solve is the call to the Network, LinearLayer and Neuron object vectors. Indeed, these values are retrieved several billion times in the _back_prop_ and _forward_prop_ functions. To counter this, a local neuron object is created in forward and backward propagation.
 
@@ -137,7 +137,7 @@ The second bottleneck is the size method of C++ vectors. In the naive approach, 
 
 Finally, to optimize further the loops of forward and backward propagation and also the access _operator[]_ of C++ vectors, the G++ [optimize options](https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html) are used. The code is compiled using the -O3 flag, allowing a high difference in execution time.
 
-The result of the optimized code can be found in the [optimized.txt](https://github.com/cyberbotics/optima/blob/main/framework-dl/optimization/optimized.txt) file. The training runs approximately 35 times faster after optimization.
+The result of the optimized code can be found in the [optimized.txt](https://github.com/cyberbotics/optima/blob/main/framework-dl-CPU/optimization/optimized.txt) file. The training runs approximately 35 times faster after optimization.
 
 To reproduce these output files, the following procedure can be applied:
 * Compile with `g++ -O3 -g -I/mnist DNN-Framework.cpp -o DNN-Framework -pg`
