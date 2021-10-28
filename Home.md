@@ -16,10 +16,10 @@ The following pages explain the basics of accelerated applications, how to start
 To test the efficiency of the FPGAs on Jumax, the following workflow is applied:
 * C++ deep learning application:
     * [Creation of a Deep Learning Framework in C++](https://github.com/cyberbotics/optima/wiki/Creation-of-a-Deep-Learning-Framework-in-CPP)
-    * [Forward Propagation on CPU - Tests and Results](https://github.com/cyberbotics/optima/wiki/Forward-Propagation-on-CPU---Tests-and-Results)
+    * [Forward Propagation on CPU: Tests and Results](https://github.com/cyberbotics/optima/wiki/Forward-Propagation-on-CPU-:-Tests-and-Results)
 * Adapting the framework for FPGA:
-    * [Forward Propagation on DFE - Structure](https://github.com/cyberbotics/optima/wiki/Forward-Propagation-on-DFE---Structure)
-    * [Forward Propagation on DFE - Results and Optimization](https://github.com/cyberbotics/optima/wiki/Forward-Propagation-on-DFE---Results-and-Optimization)
+    * [Forward Propagation on DFE: Structure](https://github.com/cyberbotics/optima/wiki/Forward-Propagation-on-DFE-:-Structure)
+    * [Forward Propagation on DFE: Results and Optimization](https://github.com/cyberbotics/optima/wiki/Forward-Propagation-on-DFE-:-Results-and-Optimization)
 * Robotic simulation using deep learning:
     * [Creation of a Deep Learning Simulation in Webots](https://github.com/cyberbotics/optima/wiki/Creation-of-a-Deep-Learning-Simulation-in-Webots)
  
