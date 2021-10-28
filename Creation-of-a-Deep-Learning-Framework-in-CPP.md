@@ -126,6 +126,9 @@ The performance of the network can be tested by inputting different images than 
 
 At each epoch, forward propagation is performed on test images and the number of wrongly classified images is computed.
 
+### Weights Saving
+At the end of the training, the program saves the computed weights and biases to two separate txt files. This way, they can be used in another program later to perform inference.
+
 ## Optimization
 Using a C++ profiler, the bottlenecks of the code can be observed. In the case of this project, the goal is to reduce the bottlenecks to get the fastest CPU code possible and also removing C++ functions bottlenecks that could not be improved using FPGAs.
 
