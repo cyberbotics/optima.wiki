@@ -8,13 +8,18 @@ The following pages explain how to access to the JUMAX machine, how to compile a
 
 ## MaxIDE and MaxCompiler 
 The following pages explain the basics of accelerated applications, how to start the Maxeler IDE to code DFE applications (MaxIDE), and how to compile them using MaxCompiler.
-* [Basics of DFE applications](https://github.com/cyberbotics/optima/wiki/Basics-of-DFE-Applications) 
+* [Basics of DFE Applications](https://github.com/cyberbotics/optima/wiki/Basics-of-DFE-Applications) 
 * [Start MaxIDE](https://github.com/cyberbotics/optima/wiki/Start-MaxIDE)
 * [Compile with MaxCompiler](https://github.com/cyberbotics/optima/wiki/Compile-with-MaxCompiler)
 
 ## Machine Learning Applications
 To test the efficiency of the FPGAs on Jumax, the following workflow is applied:
-* [Creation of a Deep Learning Framework in C++](https://github.com/cyberbotics/optima/wiki/Creation-of-a-Deep-Learning-Framework-in-CPP)
-* [Adapting the Framework for FPGAs](https://github.com/cyberbotics/optima/wiki/Adapting-the-Framework-for-FPGAs)
-* [Creation of a Deep Learning Simulation in Webots](https://github.com/cyberbotics/optima/wiki/Creation-of-a-Deep-Learning-Simulation-in-Webots)
+* C++ deep learning application:
+    * [Creation of a Deep Learning Framework in C++](https://github.com/cyberbotics/optima/wiki/Creation-of-a-Deep-Learning-Framework-in-CPP)
+    * [Forward Propagation on CPU - Tests and Results](https://github.com/cyberbotics/optima/wiki/Forward-Propagation-on-CPU---Tests-and-Results)
+* Adapting the framework for FPGA:
+    * [Forward Propagation on DFE - Structure](https://github.com/cyberbotics/optima/wiki/Forward-Propagation-on-DFE---Structure)
+    * [Forward Propagation on DFE - Results and Optimization](https://github.com/cyberbotics/optima/wiki/Forward-Propagation-on-DFE---Results-and-Optimization)
+* Robotic simulation using deep learning:
+    * [Creation of a Deep Learning Simulation in Webots](https://github.com/cyberbotics/optima/wiki/Creation-of-a-Deep-Learning-Simulation-in-Webots)
  
