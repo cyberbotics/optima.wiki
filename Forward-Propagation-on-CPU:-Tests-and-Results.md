@@ -71,6 +71,139 @@ elapsed_time = (end.tv_sec - start.tv_sec) + (end.tv_usec - start.tv_usec)*1e-6;
 The elapsed time is simply the time before the for-loop subtracted from the time after the for-loop.
 
 ## Results
+
 ### Fixed point accuracy
+The following table shows the number of misclassified images and the corresponding percentage over the complete set of images when performing forward propagation on the given number of images and given type of variables used (8 and 16 bits fixed-points vs floats).
+<div align="center">
+
+<table>
+    <thead>
+        <tr>
+            <th></th>
+            <th colspan =2>8 FRACTIONAL BITS</th>
+            <th colspan =2>16 FRACTIONAL BITS</th>
+            <th colspan =2>FLOATING POINT</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Total number of images</td>
+            <td>Nb test errors</td>
+            <td>% test error</td>
+            <td>Nb test errors</td>
+            <td>% test error</td>
+            <td>Nb test errors</td>
+            <td>% test error</td>
+        </tr>
+        <tr>
+            <td>10'000</td>
+            <td>603</td>
+            <td>6</td>
+            <td>547</td>
+            <td>5.5</td>
+            <td>547</td>
+            <td>5.5</td>
+        </tr>
+        <tr>
+            <td>30'000</td>            
+            <td>2238</td>
+            <td>7.8</td>
+            <td>2169</td>
+            <td>7.2</td>
+            <td>2169</td>
+            <td>7.2</td>
+        </tr>
+        <tr>
+            <td>60'000</td>  
+            <td>4978</td>
+            <td>8.3</td>
+            <td>4590</td>
+            <td>7.7</td>
+            <td>4589</td>
+            <td>7.6</td>
+        </tr>
+    </tbody>
+</table>
+
+</div>
+
+The results show that using a too small number of fractional bits to represent the floating point numbers leads to a too big loss in parameter accuracy which implies a bigger number of misclassified images. The use of 16 fractional bits is already sufficient to obtain almost the same correct classification rate as using floating points.
 
 ### Timing
+The following table shows the time in seconds needed to perform the complete forward propagation on the given number of images using the given type of variables (8 and 16 bits fixed-points and floats). The double AMD CPU is located on Jumax, while the Intel® one is from a local machine.
+
+<div align="center">
+
+<table>
+    <thead>
+        <tr>
+            <th></th>            
+            <th colspan =4>2 × AMD EPYC 7601 @ 2.7 GHz × 64T</th>
+            <th colspan =4>Intel® Core™ i7-6700 CPU @ 3.40GHz × 8T</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td></td>
+            <td colspan=2>FLOATING POINT</td>
+            <td colspan=2>FIXED POINT</td>
+            <td colspan=2>FLOATING POINT</td>
+            <td colspan=2>FIXED POINT</td>
+        </tr>        
+        <tr>
+            <td>Total number of images</td>
+            <td>1 thread</td>
+            <td>128 threads</td>
+            <td>1 thread</td>
+            <td>128 threads</td>
+            <td>1 thread</td>
+            <td>8 threads</td>
+            <td>1 thread</td>
+            <td>8 threads</td>
+        </tr>
+        <tr>
+            <td>10'000</td>
+            <td>0.71s</td>
+            <td"><b><u>0.043s</u></b></td>
+            <td>0.53s</td>
+            <td><b><u>0.042s</u></b></td>
+            <td>0.72s</td>
+            <td>0.22s</td>
+            <td>0.4s</td>
+            <td>0.1s</td>
+        </tr>
+        <tr>
+            <td>30'000</td>
+            <td>2.14s</td>
+            <td><b><u>0.075s</u></b></td>
+            <td>1.6s</td>
+            <td><b><u>0.08s</u></b></td>
+            <td>2.18s</td>
+            <td>0.66s</td>
+            <td>1.22s</td>
+            <td>0.29s</td>
+        </tr>
+        <tr>
+            <td>60'000</td>
+            <td>4.31s</td>
+            <td><b><u>0.11s</u></b></td>
+            <td>3.31s</td>
+            <td><b><u>0.11s</u></b></td>
+            <td>4.49s</td>
+            <td>1.28s</td>
+            <td>2.42s</td>
+            <td>0.58s</td>
+        </tr>
+    </tbody>
+</table>
+
+</div>
+
+We can observe that multi-threading is efficient in all situations. The application does not run for very long, which leads to a gain far from 100% of thread usage. For a larger number of images, the gain would be more important.
+
+The clock rate is a bit lower on Jumax, which makes the running time on a single thread sometimes more important. But using the 128 available threads, the AMD CPU far outperforms the Intel CPU.
+
+Fixed-point values also give better results. In most cases, the time is almost halved compared to the use of floating point variables.
+
+The underlined values represent the best performance obtained on the Jumax CPU and are compared to those obtained on the FPGA (see [Forward Propagation on DFE: Results and Optimization](https://github.com/cyberbotics/optima/wiki/Forward-Propagation-on-DFE:-Results-and-Optimization)).
+
