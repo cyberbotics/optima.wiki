@@ -1,7 +1,7 @@
 ## Goal
 The goal of the project is to show that running a robot simulation that uses deep learning applications in its controller(s) can be optimized to run faster using FPGAs. To do that, the simulation controllers must interface with a deep learning framework. Unfortunately adapting well-known Python libraries like [PyTorch](https://pytorch.org/) or [TensorFlow](https://www.tensorflow.org/?hl=fr) to FPGAs is not yet very developed and often only optimized for precise FPGA brands. 
 
-Here for Jumax, the first step consists in designing a basic deep learning framework from scratch in C++. This way the bottlenecks can be easily identified and translated to DFE later. It is first optimized to run as fast as possible on CPU and evaluated using the [MNIST hand-written numbers dataset](http://yann.lecun.com/exdb/mnist/) on Jumax CPU. In a second step, each part is adapted to be executed on Jumax DFEs (see [Forward Propagation on DFE: Structure](https://github.com/cyberbotics/optima/wiki/Forward-Propagation-on-DFE:-Structure)).
+Here for Jumax, the first step consists in designing a basic deep learning framework from scratch in C++. This way the bottlenecks can be easily identified and translated to DFE later. It is first optimized to run as fast as possible on CPU and evaluated using the [MNIST hand-written numbers dataset](http://yann.lecun.com/exdb/mnist/) on Jumax CPU. In a second step, forward propagation and backward propagation are adapted to be executed on Jumax DFEs and tested individually to evaluate the difference of performance with the execution on CPU (see [Forward Propagation on DFE: Structure](https://github.com/cyberbotics/optima/wiki/Forward-Propagation-on-DFE:-Structure)).
 
 ## Structure
 ### Classes
