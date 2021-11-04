@@ -3,7 +3,7 @@ Now that the [results of executing the forward propagation on CPU](https://githu
 
 This page explains the basic elements of the FPGA application. To understand further optimization steps and the final architecture, head to [Forward Propagation on DFE: Results and Optimization](https://github.com/cyberbotics/optima/wiki/Forward-Propagation-on-DFE:-Results-and-Optimization).
 
-## Kernels
+## Kernel
 As seen in the [Basics of DFE Applications](https://github.com/cyberbotics/optima/wiki/Basics-of-DFE-Applications#programming-a-dfe-application) chapter, a Maxeler FPGA application is made of kernel blocks. In the case of deep learning inference, one block can represent one layer of the network. 
 
 ### Operations to perform
@@ -16,7 +16,7 @@ Basic schema of operations that need to be performed in the kernel of a specific
 </div>
 <br>
 
-Here IN dimension is equal to the input size of 1 image at a particular layer and OUT the output size of this image after the layer. In practice a batch of multiple images can be streamed to the DFE. The weights and biases still keep their original INxOUT dimension, because
+Here IN dimension is equal to the input size of 1 image at a particular layer and OUT the output size of this image after the layer. In practice a batch of batch_size images can be streamed to the DFE, making the output and input dimension batch_size times larger. The weights and biases still keep their original INxOUT dimension, because they are the same for all images in the batch.
 
 ### Counters and controlled streams
 A basic Maxcompiler kernel takes an input stream of a given dimension and lets one value flow after another each clock cycle (called ticks) through the pipeline of operations. The output is generally of the same size as the input, with each input value mapped to an output.
@@ -40,29 +40,113 @@ DFEVar inCounter = chain.addCounter(inputDim, 1);
 
 DFEVar> input = io.input(IN_NAME, dfeFloat(8,24), outCounter.eq(0));
 ```
+
+### Dot product computation
+The next step consists in computing the dot product between these input values and weights.
+
 By releasing the input only when outCounter is equal to zero, every input values are released during the first inputDim ticks. Each input value can therefore be multiplied by a weight at each clock cycle and summed up with the previous multiplication. This sum value must be carried along inputDim ticks before being reset to zero (when inCounter is set back to zero). 
 
 ```
 DFEVar mul = input * weight;
 	    	
-DFEVar carriedSum = fixedPtType.newInstance(this);
-DFEVar sum = (inCounter.eq(0)) ? constant.var(0).cast(fixedPtType) : carriedSum;
+DFEVar carriedSum = dfeFloat(8,24).newInstance(this);
+DFEVar sum = (inCounter.eq(0)) ? constant.var(0).cast(dfeFloat(8,24)) : carriedSum;
 newSum = sum + mul;	
 carriedSum.connect(stream.offset(newSum, -loopLatency));
 ```
 
-The code above shows how to reuse a sum which is carried along multiple ticks. We can observe that it is reset when inCounter is equal to zero, which means the dot product for the next output should be computed. We can also see the stream.offset() function allowing to get the value of a variable from a certain number of ticks before the current one. 
-The particularity here is the loopLatency variable. The naive implementation would be to use `carriedSum.connect(stream.offset(newSum, -1));` because we want the value of the previous tick. In fact the multiplication of two floating point values is not taking only one tick but 12. But this value may vary between implementation. Hopefully MaxCompiler provides a tool called AutoLoop Offset, allowing to automatically calculate the lowest valid offset fora cycle in the graph. It is declared the following way:
+The code above shows how to reuse a sum which is carried along multiple ticks. We can observe that it is reset when inCounter is equal to zero, which means the dot product for the next output should be computed. We can also see the stream.offset() function allowing to get the value of a variable from a certain number of ticks before the current one.<br> 
+The particularity here is the loopLatency variable. The naive implementation would be to use `carriedSum.connect(stream.offset(newSum, -1));` because we want the value of the previous tick. In fact the multiplication of two floating point values is not taking only one tick but 12. But this value may vary between implementations. Hopefully MaxCompiler provides a tool called AutoLoop Offset, allowing to automatically calculate the lowest valid offset for a cycle in the graph. It is declared the following way:
+
 ```
 OffsetExpr loopLatency = stream.makeOffsetAutoLoop("loop_offset_name");
 DFEVar loopLatencyVal = loopLatency.getDFEVar(getKernel(), dfeUInt(32));
 ```
-In addition a latency counter must be added to the chain counter:
+In addition a latency counter must be added to our previous chain counter:
 ```
+CounterChain chain = control.count.makeCounterChain();
+DFEVar outCounter = chain.addCounter(outputDim, 1);
+DFEVar inCounter = chain.addCounter(inputDim, 1);
 DFEVar latCounter = chain.addCounter(loopLatencyVal, 1);
 ```
+Additional information about loops and automatic offsets can be found in the MaxCompiler documentation: [Multi-tick Implementation](https://www3.diism.unisi.it/~giorgi/teaching/esercitazioni/esercitazioni221/maxcompiler-loops.pdf#page=21) and [Autoloop Offsets](https://www3.diism.unisi.it/~giorgi/teaching/esercitazioni/esercitazioni221/maxcompiler-loops.pdf#page=19)
 
+### FMEM for multiple dot products
+By analyzing the implementation so far, an important part allowing to compute the dot products of the next outputs is missing. The input values used so far are consumed for the first dot product but they are also needed to compute the dot product with the next weights.
 
+To reuse these values, they must be stored in the memory. DFEs provide a type of memory called FMEM, for Fast Memory, which allows to store variables at a given memory address. The size of memory needed must be specified at allocation. Then we can use a port on the memory to specify that we want to write first and read the memory at the same clock cycle. A boolean also allows to control at which ticks the memory is written.
+```
+Memory<DFEVar> ibuf = mem.alloc(dfeFloat(8,24), inputDim);
+DFEVar port = ibuf.port(inCounter, input, outCounter.eq(0), RamWriteMode.WRITE_FIRST);
+```
+With the code above, the input is now being written to the RAM each time it is released from the CPU. The port variable contains the input at address inCounter. This way, the values can be reused multiple times for the following dot products.
+
+### Bias and activation function
+Once a dot product is calculated, its value can be propagated further to the two last operations: addition with the bias and application of the activation function. The following code shows that the bias must only be released at each new output (inCounter equals zero). The variable s is the synaptic weight and x the activation of the layer.
+
+```
+DFEVar biases = io.input(B_NAME, dfeFloat(8,24), inCounter.eq(0) & latCounter.eq(0));
+DFEVar s = newSum + biases;
+DFEVar x = tanh(s); 
+```
+The activation function is the hyperbolic tangent. MaxCompiler provides a kernel named KernelMath that allows to perform math operations. Tanh can be approximated using exponentials:
+
+```
+public DFEVar tanh(DFEVar input) {
+    DFEVar x = input;
+    DFEVar Exp2xPlus1 = KernelMath.exp(2*x, dfeFloat(8,24)) + 1.0;
+    DFEVar DivResult = 2.0 / Exp2xPlus1;
+    DFEVar Result = 1.0 - DivResult.cast(dfeFloat(8,24));
+    return Result;
+}
+```
+### Output
+The values s and x are defined as output from the kernel. We must be careful to output the values only when all their respective operations have been performed. That is, when inCounter reaches its last value, just before incrementing outCounter.
+
+```
+DFEVar outEnable = inCounter.eq(inputDim - 1) & l.eq(loopLatencyVal - 1);	
+io.output(S_NAME, s, dfeFloat(8,24), outEnable);
+io.output(X_NAME, x, dfeFloat(8,24), outEnable);
+```
+
+### Store the weights
+The sections above explain the flow for all the streams except one: the weights. The goal is to input a batch of multiple images in the kernel. Once a series of inputs corresponding to one single image have been processed by the operations described above, the next one must be able to follow the same procedure but the weights remain the same.
+
+To do this, even before the first image is released, the weights are all written to RAM first. 
+
+```
+Params wCounterParams = control.count.makeParams (MathUtils.bitsToAddress(nbWeight) + 1).withMax(nbWeight).withWrapMode(WrapMode.STOP_AT_MAX);
+Counter wCounter = control.count.makeCounter(wCounterParams);
+DFEVar readingW = wCounter.getCount() < nbWeight ? constant.var(true) : constant.var(false);
+
+DFEVector<DFEVar> weights = io.input(W_NAME, dfeFloat(8,24), readingW);
+
+Memory<DFEVar> wMem = mem.alloc(dfeFloat(8,24), nbWeights);
+wMem.write(wCounter.getCount().cast(dfeUInt(MathUtils.bitsToAddress(nbWeight))), weights, readingW);
+```
+First, we create a counter that will count during a number of ticks equivalent to the number of weights. A boolean checks if the number of elapsed ticks is smaller than the number of weights. Weights are controlled in input to only be released when this condition is true. Finally, the weights are written in the memory at the address corresponding to the value of the counter.
+
+Some of our previous implementations must be adapted to only begin once the weights have been written to memory using the ~readingW condition:
+```
+CounterChain chain = control.count.makeCounterChain(~readingW);
+DFEVector<DFEVar> input = io.input(IN_NAME, dfeFloat(8,24), ~readingW & h.eq(0) & l.eq(0));
+DFEVector<DFEVar> biases = io.input(B_NAME, outVec, ~readingW & w.eq(0) & l.eq(0));
+```
+
+Each time a multiplication has to be performed between a weight and an input, the memory containing the weights is read at the corresponding address. The address depends on the input number and which output's dot product is being computed:
+```
+DFEVar wcount = outCounter * inputDim + inCounter;
+DFEVar coeff = wMem.read(address.cast(dfeUInt(MathUtils.bitsToAddress(nbWeight))));
+```
+
+### Kernel structure schema
+The following schema summarizes all the details described above. It allows to have a global view of what is going on in the .maxj kernel file.
+<div align=center>
+ <img src="https://github.com/cyberbotics/optima/blob/main/docs/images/SchemaKernelMAXJ.png" alt="Kernel Schema MAXJ" width="800"/><br>
+Structure of the MAXJ file of the kernel of a specific layer.
+
+</div>
+<br>
 The name of the kernel is FLinearLayerKernel.maxj and can be found [here](). ADD LINK !!!
 
 ## Manager
