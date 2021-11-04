@@ -136,7 +136,7 @@ DFEVector<DFEVar> biases = io.input(B_NAME, outVec, ~readingW & w.eq(0) & l.eq(0
 Each time a multiplication has to be performed between a weight and an input, the memory containing the weights is read at the corresponding address. The address depends on the input number and which output's dot product is being computed:
 ```
 DFEVar wcount = outCounter * inputDim + inCounter;
-DFEVar coeff = wMem.read(address.cast(dfeUInt(MathUtils.bitsToAddress(nbWeight))));
+DFEVar weight = wMem.read(address.cast(dfeUInt(MathUtils.bitsToAddress(nbWeight))));
 ```
 
 ### Kernel structure schema
