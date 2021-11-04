@@ -14,6 +14,34 @@ Basic schema of operations that need to be performed in the kernel of a specific
 
 </div>
 <br>
+A basic Maxcompiler kernel takes an input stream of a given dimension and lets one value flow after another each clock cycle (called ticks) through the pipeline of operations. The output is generally of the same size as the input, with each input value mapped to an output.
+
+In the case of this forward propagation application, the input is not of the same size as the output. MaxCompiler allows to control at which clock cycles an input or an output must be released using a boolean value. 
+
+Another useful tool for our application is the chain counter. The value of a counter is incremented each clock cycle, allowing to keep track of where we are in the computation. Chain counters allow to create nested loops to count multiple times over a defined maximal number of ticks. Once the counter has reached the maximum, it begins again at zero. Chain counters are defined the following way:
+```
+CounterChain chain = control.count.makeCounterChain();
+DFEVar outter = chain.addCounter(outter-max, incremental-value1);
+DFEVar inner = chain.addCounter(inner-max, incremental-value2);
+```
+For each value of outter, inner is incremented by incremental-value1 until inner-max is reached and then outter is incremented by incremental-value2. When outter reaches outter-max it also starts again at zero.
+With the help of these chain counters and controlled inputs/outputs, we can loop over the output and input sizes and choose when to release an input or an output into or out of the pipeline. For more information about these 2 topics, the MaxCompiler documentation provides complementary explanations: [Controlled Inputs and Outputs](http://home.etf.rs/~vm/os/vlsi/razno/maxcompiler-tutorial%20(3).pdf#page=143) and [Nested loops](http://home.etf.rs/~vm/os/vlsi/razno/maxcompiler-tutorial%20(3).pdf#page=113).
+
+The following chain counter allows to loop over outputs and inputs and release inputs at the correct moment.
+```
+CounterChain chain = control.count.makeCounterChain();
+DFEVar outCounter = chain.addCounter(outputDim, 1);
+DFEVar inCounter = chain.addCounter(inputDim, 1);
+
+DFEVar> input = io.input(IN_NAME, dfeFloat(8,24), outCounter.eq(0));
+```
+By releasing the input only when outCounter is equal to zero, every input values are released during the first inputDim ticks. Each input value can therefore be multiplied by a weight at each clock cycle and summed up with the previous multiplication. This sum value must be carried along inputDim ticks before being reset to zero. 
+
+```
+
+
+
+
 The name of the kernel is FLinearLayerKernel.maxj and can be found [here](). ADD LINK !!!
 
 ## Manager
