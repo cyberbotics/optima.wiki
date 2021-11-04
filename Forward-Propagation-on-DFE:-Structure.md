@@ -136,19 +136,77 @@ DFEVector<DFEVar> biases = io.input(B_NAME, outVec, ~readingW & w.eq(0) & l.eq(0
 Each time a multiplication has to be performed between a weight and an input, the memory containing the weights is read at the corresponding address. The address depends on the input number and which output's dot product is being computed:
 ```
 DFEVar wcount = outCounter * inputDim + inCounter;
-DFEVar weight = wMem.read(address.cast(dfeUInt(MathUtils.bitsToAddress(nbWeight))));
+DFEVar weight = wMem.read(wcount.cast(dfeUInt(MathUtils.bitsToAddress(nbWeight))));
 ```
 
 ### Kernel structure schema
 The following schema summarizes all the details described above. It allows to have a global view of what is going on in the .maxj kernel file.
 <div align=center>
  <img src="https://github.com/cyberbotics/optima/blob/main/docs/images/SchemaKernelMAXJ.png" alt="Kernel Schema MAXJ" width="800"/><br>
-Structure of the MAXJ file of the kernel of a specific layer.
+Structure and computations of the kernel MAXJ file.
 
 </div>
 <br>
 The name of the kernel is FLinearLayerKernel.maxj and can be found [here](). ADD LINK !!!
 
 ## Manager
+As seen in the [Basics of DFE Applications](https://github.com/cyberbotics/optima/wiki/Basics-of-DFE-Applications#programming-a-dfe-application) chapter, a manager allows to define kernel blocks and to define input and output streams from and to the CPU. The manager is responsible for defining all the interactions between the resulting .max file of the application and the CPU code. It also allows to set the structure of the application by defining all needed kernels and their properties.
+
+### Custom manager
+Because our desired application architecture involves multiple kernels and complex structure of input and output streams, we need to declare a custom manager in the main() function, named ForwardPropBasicMAX5CManager:
+```
+EngineParameters params = new EngineParameters(args);
+ForwardPropBasicMAX5CManager mgr = new ForwardPropBasicMAX5CManager(params);
+```
+This manager object allows to define the structure and connections between all the kernel blocks.
+
+The first step to perform in the custom manager is to define the kernels for our network. In our case we want two layers, therefore two kernels are declared. 
+
+```
+private final String KERNEL_NAME1 = "FHIDDENLAYER_KERNEL";
+private final String KERNEL_NAME2 = "FOUTPUTLAYER_KERNEL";
+
+Kernel kernel1 = new FLinearLayerKernel(makeKernelParameters(KERNEL_NAME1));
+Kernel kernel2 = new FLinearLayerKernel(makeKernelParameters(KERNEL_NAME2));
+KernelBlock kernelBlock1 = addKernel(kernel1);
+KernelBlock kernelBlock2 = addKernel(kernel2);
+```
+
+Then we need to set the input streams for the first kernel. As seen in the description of the kernel, the inputs are the weights, biases and input images. The following piece of code allows to get stream from the CPU and head them to the first kernel:
+```
+kernelBlock1.getInput(FLinearLayerKernel.IN_NAME) <== addStreamFromCPU("input");
+kernelBlock1.getInput(FLinearLayerKernel.W_NAME) <== addStreamFromCPU("weights1");
+kernelBlock1.getInput(FLinearLayerKernel.B_NAME) <== addStreamFromCPU("biases1");
+```
+
+Then we need to get the synaptic weight s output of the first kernel and connect it to the CPU:
+```
+addStreamToCPU("s1") <== kernelBlock1.getOutput(FLinearLayerKernel.S_NAME);
+```
+
+There is a particularity for the activation x output. It needs to be connected to two different streams: one to the CPU and the other one to the second layer as input. To perform this, Maxcompiler provides the Fanout block. It allows to create two connections from one output.
+```
+// Create Fanout and get the output of the first layer
+Fanout x1Fanout = fanout("x1Fanout"); 
+x1Fanout.getInput() <== kernelBlock1.getOutput(FLinearLayerKernel.X_NAME);
+
+// Connect to the CPU and second kernel
+addStreamToCPU("x1") <== x1Fanout.addOutput("x11");
+kernelBlock2.getInput(FLinearLayerKernel.IN_NAME) <== x1Fanout.addOutput("x12"); 
+```
+
+Finally, we connect the two other inputs and the outputs of the second kernel to the CPU:
+```
+kernelBlock2.getInput(FLinearLayerKernel.W_NAME) <== addStreamFromCPU("weights2");
+kernelBlock2.getInput(FLinearLayerKernel.B_NAME) <== addStreamFromCPU("biases2");
+		
+addStreamToCPU("s2") <== kernelBlock2.getOutput(FLinearLayerKernel.S_NAME);
+addStreamToCPU("x2") <== kernelBlock2.getOutput(FLinearLayerKernel.X_NAME);
+```
+
+### Engine interface
+The next step is to define the engine interface. This SLiC (Simple Live CPU) interface object defines all interactions with the CPU, the sizes of each kernel, allows to pass scalar inputs from CPU to each kernel and to set the number of ticks for each kernel to run.
+
+The first task is to define the parameters that will be given by  
 
 ## CPU
