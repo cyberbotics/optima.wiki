@@ -327,7 +327,35 @@ vector<float> x1(BasicForwardProp_SIZE_LAYER_1 * batchSize);
 vector<float> s2(BasicForwardProp_SIZE_LAYER_2 * batchSize);
 vector<float> x2(BasicForwardProp_SIZE_LAYER_2 * batchSize);
 ```
-Note the constant values which were set in the custom manager (see.
+Note the constant values which were set in the custom manager (see [Manager](https://github.com/cyberbotics/optima/wiki/Forward-Propagation-on-DFE:-Structure#manager)). 
 
+An action object allows to define all the input and output streams and parameters. The use of a fanout block implies that we have to tell it which connections to enable from the CPU side. In this case we want all of them to be enabled. Therefore the routing_string contains both outputs of the fanout.
+
+```
+BasicForwardProp_actions_t actions;
+
+actions.instream_weights1 = allWeights[0].data();
+actions.instream_biases1 = allBiases[0].data();
+actions.instream_weights2 = allWeights[1].data();
+actions.instream_biases2 = allBiases[1].data();
+
+actions.instream_input = flattenInput.data();
+actions.outstream_s1 = (float *)s1.data();
+actions.outstream_x1 = (float *)x1.data();
+actions.outstream_s2 = (float *)s2.data();
+actions.outstream_x2 = (float *)x2.data();
+actions.routing_string = "x11 -> x1Fanout, x12 -> x1Fanout";
+
+actions.param_BS = batchSize;
+```
+### Run the DFE application
+The following command runs the engine with the actions defined above.
+```
+BasicForwardProp_run(max_engine, &actions);
+```
+When the execution terminates, the max file can be unloaded from the engine. The output vectors now contain the data from the DFE.
+```
+max_unload(max_engine);
+```
 
  
