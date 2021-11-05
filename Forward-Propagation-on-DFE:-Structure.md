@@ -47,7 +47,7 @@ outputDim and inputDim are scalar input values which can be passed from the mana
 DFEVar inputDim = io.scalarInput(INSIZE_NAME, dfeUInt(MathUtils.bitsToAddress(inputSize+1))); 
 DFEVar outputDim = io.scalarInput(OUTSIZE_NAME, dfeUInt(MathUtils.bitsToAddress(outputSize+1))); 
 ```
-`MathUtils.bitsToAddress()` is a method which return the number of bits needed to store the value passed as argument (here inputSize and outputSize). These two arguments are java integers passed to the kernel at their initialization in the manager. For more information, head to this section: [Manager: Engine Interface]() 
+`MathUtils.bitsToAddress()` is a method which return the number of bits needed to store the value passed as argument (here inputSize and outputSize). These two arguments are java integers passed to the kernel at their initialization in the manager. For more information, head to this section: [Manager: Custom Manager](https://github.com/cyberbotics/optima/wiki/Forward-Propagation-on-DFE:-Structure#custom-manager).
 
 ### Dot product computation
 The next step consists in computing the dot product between these input values and weights.
@@ -87,7 +87,7 @@ To reuse these values, they must be stored in the memory. DFEs provide a type of
 Memory<DFEVar> ibuf = mem.alloc(dfeFloat(8,24), inputDim);
 DFEVar port = ibuf.port(inCounter, input, outCounter.eq(0), RamWriteMode.WRITE_FIRST);
 ```
-With the code above, the input is now being written to the RAM each time it is released from the CPU. The port variable contains the input at address inCounter. This way, the values can be reused multiple times for the following dot products.
+With the code above, the input is now being written to the RAM each time it is released from the CPU. The port variable contains the input at address inCounter. This way, the values can be reused multiple times for the next dot products.
 
 ### Bias and activation function
 Once a dot product is calculated, its value can be propagated further to the two last operations: addition with the bias and application of the activation function. The following code shows that the bias must only be released at each new output (inCounter equals zero). The variable s is the synaptic weight and x the activation of the layer.
@@ -168,7 +168,7 @@ ForwardPropBasicMAX5CManager mgr = new ForwardPropBasicMAX5CManager(params);
 ```
 This manager object allows to define the structure and connections between all the kernel blocks.
 
-The first step to perform in the custom manager is to define the kernels for our network. In our case we want two layers, therefore two kernels are declared. Integer values are passed as arguments to the kernels. These java variables allow to set the size of the scalar inputs and the size of the memories on the kernel side.  
+The first step to perform in the custom manager is to define the kernels for our network. In our case we want two layers, therefore two kernels are declared. Integer values are passed as arguments to the kernels. These java variables allow to set the size of the scalar inputs and the size of the memories on the kernel side. They can be find in the Kernel sections above on this page.  
 
 ```
 private final String KERNEL_NAME1 = "FHIDDENLAYER_KERNEL";
@@ -215,6 +215,12 @@ addStreamToCPU("x2") <== kernelBlock2.getOutput(FLinearLayerBasicKernel.X_NAME);
 ### Engine interface
 The next step is to define the engine interface. This SLiC (Simple Live CPU) interface object defines all interactions with the CPU, the sizes of each kernel, allows to define scalar inputs to pass from the CPU to each kernel and to set the number of ticks for each kernel to run.
 
-The first task is to define the parameters that need to be given from the CPU code. In this case, the batch size (number of images in the input stream) needs to be passed as parameter. This parameter will allow to 
+The first task is to define the parameters that need to be given from the CPU code. In this case, the batch size (number of images in the input stream) needs to be passed as parameter. This parameter can then be used by the engine interface to set stream sizes and number of ticks (see below).
+
+```
+InterfaceParam BS = ei.addParam("BS", CPUTypes.INT64);  // batch size
+```
+The values of the Autoloop offset (see  must also be known to set the number of ticks. To get them from the kernel
+
 
 ## CPU
