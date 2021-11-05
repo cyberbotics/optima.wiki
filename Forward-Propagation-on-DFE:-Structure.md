@@ -155,7 +155,7 @@ Structure and computations of the kernel MAXJ file.
 
 </div>
 <br>
-The name of the kernel is FLinearLayerBasicKernel.maxj and can be found [here](). ADD LINK !!!
+The name of the kernel is FLinearLayerBasicKernel.maxj and can be found [here](https://github.com/cyberbotics/optima/blob/main/forward-test/basic-forward-test-DFE/src/forward/FLinearLayerBasicKernel.maxj).
 
 ## Manager
 As seen in the [Basics of DFE Applications](https://github.com/cyberbotics/optima/wiki/Basics-of-DFE-Applications#programming-a-dfe-application) chapter, a manager allows to define kernel blocks and to define input and output streams from and to the CPU. The manager is responsible for defining all the interactions between the resulting .max file of the application and the CPU code. It also allows to set the structure of the application by defining all needed kernels and their properties.
@@ -177,7 +177,7 @@ addMaxFileConstant("SIZE_LAYER_2", SIZE_LAYER_2);
 
 The depth of the network (which is equal to 2 for this application) is set by connecting the desired number of kernel in the custom manager (see next section). 
 
-The manager file is called ForwardPropBasicMAX5CManager.maxj and can be found [here](). ADD LINK !!!!
+The manager file is called ForwardPropBasicMAX5CManager.maxj and can be found [here](https://github.com/cyberbotics/optima/blob/main/forward-test/basic-forward-test-DFE/src/forward/ForwardPropBasicMAX5CManager.maxj). ADD LINK !!!!
 
 ### Custom manager
 Because our desired application architecture involves multiple kernels and complex structure of input and output streams, we need to declare a custom manager in the main() function, named ForwardPropBasicMAX5CManager:
@@ -357,6 +357,8 @@ When the execution terminates, the max file can be unloaded from the engine. The
 ```
 max_unload(max_engine);
 ```
+
+The name of the CPU code is basic-forward-test-DFE.cpp and can be found [here](https://github.com/cyberbotics/optima/blob/main/forward-test/basic-forward-test-CPU/src/basic-forward-test/basic-forward-test-DFE.cpp).
 
 ## Results and optimization
 This page is explaining the basic concepts and working principles of the DFE adaptation of the forward propagation. But this basic implementation yields bad results and is not optimized at all. For detailed results and optimization process, head to this page: [Forward Propagation on DFE: Results and Optimization](https://github.com/cyberbotics/optima/wiki/Forward-Propagation-on-DFE:-Results-and-Optimization).
