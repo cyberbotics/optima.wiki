@@ -206,7 +206,7 @@ We can observe that multi-threading is efficient in all situations. The applicat
 
 The clock rate is a bit lower on Jumax, which makes the running time on a single thread sometimes more important. But using the 128 available threads, the AMD CPU far outperforms the Intel CPU.
 
-Fixed-point values also give better results. In most cases, the time is almost halved compared to the use of floating point variables.
+Fixed-point values also yield better results. On the Intel processor, the time is almost halved compared to the use of floating point variables. On AMD, the difference is a bit lower with one thread and negligible with multiple threads. AMD is a server processor optimized for high performance computing (HPC). It is probably capable to handle better floating point numbers and at a high number of threads the difference becomes almost invisible. On a high number of threads, the overhead introduced may mask the gain obtained by working with fixed point values. (see [Multithreading Costs](http://tutorials.jenkov.com/java-concurrency/costs.html))
 
 The underlined values represent the best performance obtained on the Jumax CPU and are compared to those obtained on the FPGA (see [Forward Propagation on DFE: Results and Optimization](https://github.com/cyberbotics/optima/wiki/Forward-Propagation-on-DFE:-Results-and-Optimization)).
 
