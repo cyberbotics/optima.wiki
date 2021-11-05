@@ -1,13 +1,57 @@
 ## Goal
-optimize
+The structure of the DFE implementation of the deep learning inference is detailed on the following page: [Forward Propagation on DFE: Structure](https://github.com/cyberbotics/optima/wiki/Forward-Propagation-on-DFE:-Structure). This design is not optimized and has very big execution time, far away from the CPU and from the best reachable FPGA performance. These results are shown in the next section named "Basic design".
+
+This page shows the different approaches and solutions to optimize the application and improve the execution time. Each section explains the new approach used and the new intermediate results obtained.
+
+## Basic design
+The table below shows the time to execute the forward propagation using the basic adaptation. It shows the results for different number of images. 
+
+In fact the times can be predicted very accurately. The number of ticks is known and has to be set in the manager. The FPGA on Jumax are running at the frequency of 100 MHz. This means that the time to execute a program is simply equal to nbTicks / 100 MHz. The theoretical time for the maximal number of images (60'000) is shown in the result tables.
+
+<div align="center">
+
+<table>
+    <thead>
+        <tr>
+            <th>Input Dim1</th> 
+            <th>Input Dim2</th>     
+            <th>Output Dim1</th>
+            <th>Output Dim2</th>
+            <th>10'000 images</th>
+            <th>30'000 images</th>
+            <th>60'000 images</th>
+            <th>Theoretical time</th>
+        </tr>
+    </thead>
+    <tbody>      
+        <tr>
+            <td>1</td>
+            <td>1</td>
+            <td>1</td>
+            <td>1</td>
+            <td>60.28</td>
+            <td>179.31</td>
+            <td>364.64</td>
+            <td>365.87</td>
+        </tr>
+    </tbody>
+</table>
+
+</div>
+
+BETTER THAN THEORY BECAUSE SOME PARALELIZATION (THEORY IS JUST THE SUM HERE)
+
+add logic utilization
 
 ## Input vectors
-input different vec size
+Input vectors 
+add line to table
 
 ## Output vectors
 "loop unrolling"
 
 ## Loop tiling
+At low time the offset of transfering parameters is more important than the gain due to parallelization vs theory
 
 ## Fixed point implementation
 
