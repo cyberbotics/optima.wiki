@@ -155,6 +155,7 @@ Structure and computations of the kernel MAXJ file.
 
 </div>
 <br>
+
 The name of the kernel is FLinearLayerBasicKernel.maxj and can be found [here](https://github.com/cyberbotics/optima/blob/main/forward-test/basic-forward-test-DFE/src/forward/FLinearLayerBasicKernel.maxj).
 
 ## Manager
@@ -177,7 +178,7 @@ addMaxFileConstant("SIZE_LAYER_2", SIZE_LAYER_2);
 
 The depth of the network (which is equal to 2 for this application) is set by connecting the desired number of kernel in the custom manager (see next section). 
 
-The manager file is called ForwardPropBasicMAX5CManager.maxj and can be found [here](https://github.com/cyberbotics/optima/blob/main/forward-test/basic-forward-test-DFE/src/forward/ForwardPropBasicMAX5CManager.maxj). ADD LINK !!!!
+The manager file is called ForwardPropBasicMAX5CManager.maxj and can be found [here](https://github.com/cyberbotics/optima/blob/main/forward-test/basic-forward-test-DFE/src/forward/ForwardPropBasicMAX5CManager.maxj).
 
 ### Custom manager
 Because our desired application architecture involves multiple kernels and complex structure of input and output streams, we need to declare a custom manager in the main() function, named ForwardPropBasicMAX5CManager:
