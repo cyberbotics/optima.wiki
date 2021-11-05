@@ -358,4 +358,6 @@ When the execution terminates, the max file can be unloaded from the engine. The
 max_unload(max_engine);
 ```
 
+### Results and optimization
+This page is explaining the basic concepts and working principles of the DFE adaptation of the forward propagation. But this basic implementation yields bad results and is not optimized at all. For detailed results and optimization process, head to this page: [https://github.com/cyberbotics/optima/wiki/Forward-Propagation-on-DFE:-Results-and-Optimization](https://github.com/cyberbotics/optima/wiki/Forward-Propagation-on-DFE:-Results-and-Optimization)
  
