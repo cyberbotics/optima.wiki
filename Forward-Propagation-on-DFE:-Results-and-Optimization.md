@@ -1,5 +1,5 @@
 ## Goal
-The structure of the DFE implementation of the deep learning inference is detailed on the following page: [Forward Propagation on DFE: Structure](https://github.com/cyberbotics/optima/wiki/Forward-Propagation-on-DFE:-Structure). This design is not optimized and has very big execution time, far away from the CPU and from the best reachable FPGA performance. These results are shown in the next section named "Basic design".
+The structure of the DFE implementation of the deep learning inference is detailed on the following page: [Forward Propagation on DFE: Structure](https://github.com/cyberbotics/optima/wiki/Forward-Propagation-on-DFE:-Structure). This design is not optimized and has very large execution time, far away from the CPU and from the best reachable FPGA performance. These results are shown in the next section named "Basic design".
 
 This page shows the different approaches and solutions to optimize the application and improve the execution time. Each section explains the new approach used and the new intermediate results obtained.
 
