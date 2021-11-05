@@ -1,7 +1,7 @@
 ## Goal
 Now that the [results of executing the forward propagation on CPU](https://github.com/cyberbotics/optima/wiki/Forward-Propagation-on-CPU:-Tests-and-Results) for a simple net are known, the forward propagation is implemented on Maxeler DFEs to compare the execution time.
 
-This page explains the basic elements of the FPGA application. To understand further optimization steps and the final architecture, head to [Forward Propagation on DFE: Results and Optimization](https://github.com/cyberbotics/optima/wiki/Forward-Propagation-on-DFE:-Results-and-Optimization).
+This page explains the basic elements of the FPGA application (Kernels, manager and CPU code to run the program). To understand further optimization steps and the final architecture, head to [Forward Propagation on DFE: Results and Optimization](https://github.com/cyberbotics/optima/wiki/Forward-Propagation-on-DFE:-Results-and-Optimization).
 
 ## Kernel
 As seen in the [Basics of DFE Applications](https://github.com/cyberbotics/optima/wiki/Basics-of-DFE-Applications#programming-a-dfe-application) chapter, a Maxeler FPGA application is made of kernel blocks. In the case of deep learning inference, one block can represent one layer of the network.
@@ -160,6 +160,25 @@ The name of the kernel is FLinearLayerBasicKernel.maxj and can be found [here]()
 ## Manager
 As seen in the [Basics of DFE Applications](https://github.com/cyberbotics/optima/wiki/Basics-of-DFE-Applications#programming-a-dfe-application) chapter, a manager allows to define kernel blocks and to define input and output streams from and to the CPU. The manager is responsible for defining all the interactions between the resulting .max file of the application and the CPU code. It also allows to set the structure of the application by defining all needed kernels and their properties.
 
+It is important to understand that one manager will produce one .max file after compilation and represent one network architecture of a certain depth and number of neurons per layer. Here we make the choice to declare the size of each layer as hard-coded constants. 
+
+```
+private static final int SIZE_LAYER_0 = 784; // input layer
+private static final int SIZE_LAYER_1 = 64; // hidden layer
+private static final int SIZE_LAYER_2 = 10; // output layer
+```
+
+These constants can be used on the CPU side by adding the following lines of code to the custom manager:
+```
+addMaxFileConstant("SIZE_LAYER_0", SIZE_LAYER_0);
+addMaxFileConstant("SIZE_LAYER_1", SIZE_LAYER_1);
+addMaxFileConstant("SIZE_LAYER_2", SIZE_LAYER_2);
+```
+
+The depth of the network (which is equal to 2 for this application) is set by connecting the desired number of kernel in the custom manager (see next section). 
+
+The manager file is called ForwardPropBasicMAX5CManager.maxj and can be found [here](). ADD LINK !!!!
+
 ### Custom manager
 Because our desired application architecture involves multiple kernels and complex structure of input and output streams, we need to declare a custom manager in the main() function, named ForwardPropBasicMAX5CManager:
 ```
@@ -212,15 +231,103 @@ addStreamToCPU("s2") <== kernelBlock2.getOutput(FLinearLayerBasicKernel.S_NAME);
 addStreamToCPU("x2") <== kernelBlock2.getOutput(FLinearLayerBasicKernel.X_NAME);
 ```
 
+The following picture shows the constructed manager graph provided by MaxCompiler.
+<div align=center>
+ <img src="https://github.com/cyberbotics/optima/blob/main/docs/images/ForwardPropManagerGraph.png" alt="Kernel Schema MAXJ" width="400"/><br>
+Graph of the manager with the different input and output streams and defined kernels.
+</div>
+
+
 ### Engine interface
 The next step is to define the engine interface. This SLiC (Simple Live CPU) interface object defines all interactions with the CPU, the sizes of each kernel, allows to define scalar inputs to pass from the CPU to each kernel and to set the number of ticks for each kernel to run.
 
-The first task is to define the parameters that need to be given from the CPU code. In this case, the batch size (number of images in the input stream) needs to be passed as parameter. This parameter can then be used by the engine interface to set stream sizes and number of ticks (see below).
+The first task is to define the parameters that need to be given from the CPU code. In this case, the batch size (number of images in the input stream) needs to be passed as parameter from the CPU. This parameter can then be used by the engine interface to set stream sizes and number of ticks (see below).
 
 ```
 InterfaceParam BS = ei.addParam("BS", CPUTypes.INT64);  // batch size
 ```
-The values of the Autoloop offset (see  must also be known to set the number of ticks. To get them from the kernel
+The value of the Autoloop offset (see [Dot product computation](https://github.com/cyberbotics/optima/wiki/Forward-Propagation-on-DFE:-Structure#dot-product-computation)) must also be known to set the number of ticks. The following piece of code allows to set them as parameters:
+```
+InterfaceParam L1 = ei.getAutoLoopOffset(KERNEL_NAME1, FLinearLayerBasicKernel.OFFSET); // automatic offset for layer 1
+InterfaceParam L2 = ei.getAutoLoopOffset(KERNEL_NAME2, FLinearLayerBasicKernel.OFFSET); // automatic offset for layer 2
+```
+Now all necessary parameters are known and the settings of each kernel can be made. Each kernel must know for how many ticks it needs to run. For the layer kernels it corresponds to the time for writing the weights into the RAM added to the number of clock cycles needed for computing all dot products. Concerning the weights, it is simply equal to their amount. For the dot products, the outer loop chain counter must finish its loop a number of times equivalent to the batch size.
+
+```
+ei.setTicks(KERNEL_NAME1, SIZE_LAYER_0 * SIZE_LAYER_1 * L1 * BS + SIZE_LAYER_0 * SIZE_LAYER_1);
+ei.setTicks(KERNEL_NAME2, SIZE_LAYER_1 * SIZE_LAYER_2 * L2 * BS + SIZE_LAYER_1 * SIZE_LAYER_2);
+```
+
+Next the kernel scalars are set. Note that here we use the hard coded values, but these scalars could also have been parameters added from the CPU.
+```
+ei.setScalar(KERNEL_NAME1, FLinearLayerBasicKernel.INSIZE_NAME, SIZE_LAYER_0);
+ei.setScalar(KERNEL_NAME1, FLinearLayerBasicKernel.OUTSIZE_NAME, SIZE_LAYER_1);
+ei.setScalar(KERNEL_NAME2, FLinearLayerBasicKernel.INSIZE_NAME, SIZE_LAYER_1);
+ei.setScalar(KERNEL_NAME2, FLinearLayerBasicKernel.OUTSIZE_NAME, SIZE_LAYER_2);
+``` 
+
+The streams from and to the CPU must also be set to the engine interface. It allows to define their respective size.
+```
+private final CPUTypes cpuT = CPUTypes.FLOAT;
+
+ei.setStream("input", cpuT, cpuT.sizeInBytes() * SIZE_LAYER_0 * BS);
+ei.setStream("weights1", cpuT, cpuT.sizeInBytes() * SIZE_LAYER_0 * SIZE_LAYER_1);
+ei.setStream("biases1", cpuT, cpuT.sizeInBytes() * SIZE_LAYER_1 * BS);
+ei.setStream("s1", cpuT, cpuT.sizeInBytes() * SIZE_LAYER_1 * BS);
+ei.setStream("x1", cpuT, cpuT.sizeInBytes() * SIZE_LAYER_1 * BS);
+ei.setStream("weights2", cpuT, cpuT.sizeInBytes() * SIZE_LAYER_1 * SIZE_LAYER_2);
+ei.setStream("biases2", cpuT, cpuT.sizeInBytes() * SIZE_LAYER_2 * BS);
+ei.setStream("s2", cpuT, cpuT.sizeInBytes() * SIZE_LAYER_2 * BS);
+ei.setStream("x2", cpuT, cpuT.sizeInBytes() * SIZE_LAYER_2 * BS);
+```
+
+Finally, there is a way to tell the max file to ignore certain parameters and not request a value from the CPU side. This is the case for the Autoloop offset parameters, which are set from the kernel side.
+
+```
+ei.ignoreAutoLoopOffset(KERNEL_NAME1, FLinearLayerBasicKernel.OFFSET);
+ei.ignoreAutoLoopOffset(KERNEL_NAME2, FLinearLayerBasicKernel.OFFSET);
+```
+
+## CPU code
+The code to run the compiled .max file from the CPU is very similar to the one to test the [performance of the inference on CPU](https://github.com/cyberbotics/optima/wiki/Forward-Propagation-on-CPU:-Tests-and-Results). The main difference is that there is no network object defined, because the structure is already all created on the max file side. The inputs are loaded the same way from the MNIST dataset. 
+
+Two header files must be included to the application: 
+```
+#include <MaxSLiCInterface.h>
+#include "BasicForwardProp.h"
+```
+Note that the name of the forward propagation maxfile depends on the compilation settings. Head to [Build with multiple managers](https://github.com/cyberbotics/optima/wiki/Compile-with-MaxCompiler#build-with-multiple-managers).
+
+The function forward_prop_dfe() is specific to this file and allows to run the maxfile on the DFE. The next sections detail the steps performed by the function.
+
+### Maxfile and engine
+The maxfile is declared using a custom type and its value set with its init() method. An engine on which the max file is loaded is also declared.
+
+```
+max_file_t *max_file;
+max_engine_t *max_engine;
+
+max_file = BasicForwardProp_init();
+max_engine = max_load(max_file, "*");
+```
+### Loading weights and biases
+The trained weights and biases are loaded from the model text files into 2D vectors.
+```
+vector<vector<float>> allWeights = load_weights();
+vector<vector<float>> allBiases = load_biases(batchSize);
+```
+
+### SLiC interface actions
+The next step consists in setting the engine interface parameters that we defined on the manager side.
+
+We first need to declare output vectors of correct size.
+```
+vector<float> s1(BasicForwardProp_SIZE_LAYER_1 * batchSize);
+vector<float> x1(BasicForwardProp_SIZE_LAYER_1 * batchSize);
+vector<float> s2(BasicForwardProp_SIZE_LAYER_2 * batchSize);
+vector<float> x2(BasicForwardProp_SIZE_LAYER_2 * batchSize);
+```
+Note the constant values which were set in the custom manager (see.
 
 
-## CPU
+ 
