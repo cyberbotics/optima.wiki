@@ -48,10 +48,10 @@ DESCRIBE AND EXPLAIN LOGIC
     </thead>
     <tbody>      
         <tr>
-            <td>1.9</td>
-            <td>1.8</td>
-            <td>0.58</td>
-            <td>4.14</td>
+            <td>1.9%</td>
+            <td>1.8%</td>
+            <td>0.58%</td>
+            <td>4.14%</td>
         </tr>
     </tbody>
 </table>
