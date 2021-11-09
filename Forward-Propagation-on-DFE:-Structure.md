@@ -85,7 +85,7 @@ By analyzing the implementation so far, an important part allowing to compute th
 To reuse these values, they must be stored in the memory. DFEs provide a type of memory called FMEM, for Fast Memory, which allows to store variables at a given memory address. The size of memory needed must be specified at allocation. Then we can use a port on the memory to specify that we want to write first and read the memory at the same clock cycle. A boolean also allows to control at which ticks the memory is written.
 ```
 Memory<DFEVar> ibuf = mem.alloc(dfeFloat(8,24), inputDim);
-DFEVar port = ibuf.port(inCounter, input, outCounter.eq(0), RamWriteMode.WRITE_FIRST);
+DFEVar inPort = ibuf.port(inCounter, input, outCounter.eq(0), RamWriteMode.WRITE_FIRST);
 ```
 With the code above, the input is now being written to the RAM each time it is released from the CPU. The port variable contains the input at address inCounter. This way, the values can be reused multiple times for the next dot products.
 
