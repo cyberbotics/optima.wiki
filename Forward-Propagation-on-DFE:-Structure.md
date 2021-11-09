@@ -87,7 +87,7 @@ To reuse these values, they must be stored in the memory. DFEs provide a type of
 Memory<DFEVar> ibuf = mem.alloc(dfeFloat(8,24), inputDim);
 DFEVar inPort = ibuf.port(inCounter, input, outCounter.eq(0), RamWriteMode.WRITE_FIRST);
 ```
-With the code above, the input is now being written to the RAM each time it is released from the CPU. The port variable contains the input at address inCounter. This way, the values can be reused multiple times for the next dot products.
+With the code above, the input is now being written to the RAM each time it is released from the CPU. The inPort variable contains the input at address inCounter. This way, the values can be reused multiple times for the next dot products.
 
 ### Bias and activation function
 Once a dot product is calculated, its value can be propagated further to the two last operations: addition with the bias and application of the activation function. The following code shows that the bias must only be released at each new output (inCounter equals zero). The variable s is the synaptic weight and x the activation of the layer.
