@@ -66,6 +66,45 @@ DESCRIBE AND EXPLAIN LOGIC
         <tr>
             <th>Input Dim1</th> 
             <th>Input Dim2</th>     
+            <th>10'000 images</th>
+            <th>30'000 images</th>
+            <th>60'000 images</th>
+            <th>Theoretical time</th>
+        </tr>
+    </thead>
+    <tbody>      
+        <tr>
+            <td>1</td>
+            <td>1</td>
+            <td>60.28s</td>
+            <td>179.31s</td>
+            <td>364.64s</td>
+            <td>365.87s</td>
+        </tr>
+        <tr>
+            <td>8</td>
+            <td>8</td>
+            <td>s</td>
+            <td>s</td>
+            <td>s</td>
+            <td>s</td>
+        </tr>
+    </tbody>
+</table>
+
+</div>
+Input vectors 
+add line to table
+
+## Output vectors
+
+<div align="center">
+
+<table>
+    <thead>
+        <tr>
+            <th>Input Dim1</th> 
+            <th>Input Dim2</th>     
             <th>Output Dim1</th>
             <th>Output Dim2</th>
             <th>10'000 images</th>
@@ -85,14 +124,20 @@ DESCRIBE AND EXPLAIN LOGIC
             <td>364.64s</td>
             <td>365.87s</td>
         </tr>
+        <tr>
+            <td>8</td>
+            <td>8</td>
+            <td>1</td>
+            <td>1</td>
+            <td>s</td>
+            <td>s</td>
+            <td>s</td>
+            <td>s</td>
+        </tr>
     </tbody>
 </table>
 
 </div>
-Input vectors 
-add line to table
-
-## Output vectors
 "loop unrolling"
 
 ## Loop tiling
