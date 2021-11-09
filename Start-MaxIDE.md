@@ -6,10 +6,10 @@ To start MaxIDE a few modules are necessary:
 * maxcompiler/2018.3.1
 * maxide/2.0
 
-They can be loaded using the following command: `module load GCC vivado/2017.4 maxcompiler/2018.3.1 maxide/2.0` on the jumax machine.
+They can be loaded using the following command: `module load GCC vivado/2017.4 vivado/2020.1 maxcompiler/2020.2 maxide/2.0` on the jumax machine. Note that vivado needs to first be loaded in version 2017 and then in 2020. If 2017 version is omitted, the loading will return an error.
 
-These are essential modules so it is recommended to load them at the start of a session by adding the following line to the `~/.bash_profile` file: `module load GCC vivado/2017.4 maxcompiler/2018.3.1 maxide/2.0`.<br> 
-CAUTION: GCC module loading may have already been added at step 6 of the following tutorial: [Compile Webots on Jumax](https://github.com/cyberbotics/optima/wiki/Compile-Webots-on-Jumax) 
+These are essential modules so it is recommended to load them at the start of a session by adding the following line to the `~/.bash_profile` file: `module load GCC vivado/2017.4 vivado/2020.1 maxcompiler/2020.2 maxide/2.0`.<br> 
+**WARNING**: GCC module loading may have already been added at step 6 of the following tutorial: [Compile Webots on Jumax](https://github.com/cyberbotics/optima/wiki/Compile-Webots-on-Jumax) 
 
 Finally to launch MaxIDE, execute `maxide` on the jumax machine.
 
