@@ -141,7 +141,7 @@ add line to table
 "loop unrolling"
 
 ## Loop tiling
-At low time the offset of transfering parameters is more important than the gain due to parallelization vs theory
+At low time the offset of transferring parameters is more important than the gain due to parallelization vs theory -> can be calculated (show formula)
 
 ## Fixed point implementation
 
@@ -150,3 +150,14 @@ At low time the offset of transfering parameters is more important than the gain
 ## Higher DFE clock frequency
 
 ## Multiple DFEs
+
+## Fixed point type size
+
+## Conclusion
+Limits = i/o + logic on board. Here the design is relatively simple (1 layer of size 64). It means that the logic is only ... % and the computation time is negligible compared to the transfer of data which is large (205MB).
+
+Solution = better transfer bus
+
+Larger networks would lead to a larger gap with the CPU. Indeed, the calculation part would be more important than the data transfer and would leave more room for parallelization. 
+
+
