@@ -12,14 +12,18 @@ The following pages explain the basics of accelerated applications, how to start
 * [Start MaxIDE](https://github.com/cyberbotics/optima/wiki/Start-MaxIDE)
 * [Compile with MaxCompiler](https://github.com/cyberbotics/optima/wiki/Compile-with-MaxCompiler)
 
-## Machine Learning Applications
-To test the efficiency of the FPGAs on Jumax, the following workflow is applied:
-* C++ deep learning application:
-    * [Creation of a Deep Learning Framework in C++](https://github.com/cyberbotics/optima/wiki/Creation-of-a-Deep-Learning-Framework-in-CPP)
-    * [Forward Propagation on CPU: Tests and Results](https://github.com/cyberbotics/optima/wiki/Forward-Propagation-on-CPU:-Tests-and-Results)
-* Adapting the framework for FPGA:
-    * [Forward Propagation on DFE: Structure](https://github.com/cyberbotics/optima/wiki/Forward-Propagation-on-DFE:-Structure)
-    * [Forward Propagation on DFE: Results and Optimization](https://github.com/cyberbotics/optima/wiki/Forward-Propagation-on-DFE:-Results-and-Optimization)
+## Accelerated Multilayers Perceptrons
+In order to know the order of magnitude of the gain that can be obtained on the Jumax FPGAs, the following workflow is applied:
+* Implementation of multilayers perceptrons on CPU :
+    * [Creation of a MLP Deep Learning Framework in C++](https://github.com/cyberbotics/optima/wiki/Creation-of-a-MLP-Deep-Learning-Framework-in-CPP)
+    * [MLP Forward Propagation on CPU: Tests and Results](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-CPU:-Tests-and-Results)
+* Adapting the multilayers perceptron (MLP) inference for FPGA:
+    * [MLP Forward Propagation on DFE: Structure](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-DFE:-Structure)
+    * [MLP Forward Propagation on DFE: Results and Optimization](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-DFE:-Results-and-Optimization)
+
+## Robotic simulation using Convolutional Neural Networks:
+To test the impact of FPGAs on robot controllers using deep learning in simulation, the following steps 
+* Implementation of a state of the art robotic application in simulation
 * Robotic simulation using deep learning:
     * [Creation of a Deep Learning Simulation in Webots](https://github.com/cyberbotics/optima/wiki/Creation-of-a-Deep-Learning-Simulation-in-Webots)
  
