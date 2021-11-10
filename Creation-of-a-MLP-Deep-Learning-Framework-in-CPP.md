@@ -8,6 +8,8 @@ In a second stage (see [MLP Forward Propagation on CPU: Tests and Results
 
 In a further step, more complex neural networks, including convolutional layers, are tested in the context of a robot simulation. 
 
+This page also recalls some basics and principles of how deep learning works.
+ 
 ## Structure
 ### Classes
 There are 3 classes that allow to create a neural network:
