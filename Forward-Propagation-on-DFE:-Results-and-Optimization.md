@@ -271,7 +271,7 @@ The first solution consists in loop tiling. This process aims at accessing to we
 
 <div align=center>
  <img src="https://github.com/cyberbotics/optima/blob/main/docs/images/TileAccess.png  " alt="Tile Access" width="500"/><br>
-Basic schema of the weights memory access using loop-tiling.
+Basic schema of the weights memory access using loop-tiling. <br> The grey arrows show the previous linear access and the red ones the new reading direction in a tile. <br> This figure shows 3 different blocks of size <i>tile offset</i> accessed sequentially.
 
 </div>
 <br>
