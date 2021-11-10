@@ -13,6 +13,7 @@ The times can be predicted very accurately. The number of ticks is known and has
 <table>
     <thead>
         <tr>
+            <th>Result ID</th>            
             <th>10'000 images</th>
             <th>30'000 images</th>
             <th>60'000 images</th>
@@ -21,6 +22,7 @@ The times can be predicted very accurately. The number of ticks is known and has
     </thead>
     <tbody>      
         <tr>
+            <td>0</td>
             <td>60.28s</td>
             <td>179.31s</td>
             <td>364.64s</td>
@@ -40,6 +42,7 @@ The table below shows the percentage of logic used out of the total available on
 <table>
     <thead>
         <tr>
+            <th>Result ID</th>
             <th>LookUp Tables (LUTs)</th> 
             <th>FlipFlops (FFs)</th>     
             <th>Digital Signal Processors (DSPs)</th>
@@ -48,6 +51,7 @@ The table below shows the percentage of logic used out of the total available on
     </thead>
     <tbody>      
         <tr>
+            <td>0</td>
             <td>1.9%</td>
             <td>1.8%</td>
             <td>0.58%</td>
@@ -88,13 +92,14 @@ mul = dp.getOutput();
 
 The kernel code of the dot product is available here: [DotProductKernel.maxj]() ADD LINK!!!
 
-The table below shows the results of different input vector size for both layers compared to the previous basic implementation (first line of the table).
+The table below shows the results of different input vector size for both layers compared to the previous basic implementation (first line of the table). The input dimension of vectors can be set to different values for each layer.
 
 <div align="center">
 
 <table>
     <thead>
         <tr>
+            <th>Result ID</th>
             <th>Input Dim1</th> 
             <th>Input Dim2</th>     
             <th>10'000 images</th>
@@ -104,7 +109,8 @@ The table below shows the results of different input vector size for both layers
         </tr>
     </thead>
     <tbody>      
-        <tr>
+        <tr> 
+            <td>0</td>
             <td>1</td>
             <td>1</td>
             <td>60.28s</td>
@@ -113,6 +119,7 @@ The table below shows the results of different input vector size for both layers
             <td>365.87s</td>
         </tr>
         <tr>
+            <td>1</td>
             <td>8</td>
             <td>8</td>
             <td>s</td>
@@ -121,6 +128,7 @@ The table below shows the results of different input vector size for both layers
             <td>45.73s</td>
         </tr>
         <tr>
+            <td>2</td>
             <td>16</td>
             <td>16</td>
             <td>3.8s</td>
@@ -135,19 +143,41 @@ The table below shows the results of different input vector size for both layers
 The result is clear: by parallelizing the input data by 8, the runtime is divided by a factor 8. With vectors of size 16, the execution time is 16 times smaller. This is because the computation time is much larger and dominating the I/O transfer and memory access times. As seen before the computation time can be computed using the number of ticks. In this case the number of ticks is simply divided by the input vector size.
 
 ## Output vectors
-With the previous optimization, multiple multiplications are performed each clock cycle. But this is only for one single output at a time. The memory allows to reuse the inputs to compute the next output a few ticks later. Another idea of parallelization is to take advantage of the fact that an input vector enters the pipeline from the memory to execute several dot products with different weights for several outputs at each clock cycle. This behavior can be achieved using a for-loop and accessing the correct weights in memory.
+With the previous optimization, multiple multiplications are performed each clock cycle. But this is only for one single output at a time. The allocated memory is implemented to reuse the inputs to compute the next output a few ticks later (see [FMEM for multiple dot products](https://github.com/cyberbotics/optima/wiki/Forward-Propagation-on-DFE:-Structure#fmem-for-multiple-dot-products)). Another idea of parallelization is to take advantage of the fact that an input vector enters the pipeline from the memory to execute several dot products with different weights for several outputs at each clock cycle. This behavior can be achieved using a for-loop and accessing the correct weights in memory.
 
 ```
-FOR LOOP CODE
+for (int r = 0; r < outVecSize; r++) {
+    	address = wcount + r*nbVecI.cast(dfeUInt(32));
+    	
+    	// Read correct weight chunk in memory
+    	weight = wMem.read(address.cast(dfeUInt(MathUtils.bitsToAddress(nbWeightVec))));
+    	
+    	// Perform dot product between input and weights vector
+    	DotProductKernel dp = new DotProductKernel(getKernel(), inVecSize, dfeFloat(8,24));
+    	dp.setInputs(inPort, weight);
+    	tmp = dp.getOutput();
+    	
+    	// Add all corresponding dot products together
+    	DFEVar carriedSum = dfeFloat(8,24).newInstance(this);
+    	DFEVar sum = (w.eq(0)) ? constant.var(0).cast(dfeFloat(8,24)) : carriedSum;
+    	newSum = sum + tmp;	
+    	carriedSum.connect(stream.offset(newSum, -loopLatency));
+    	
+    	// Add corresponding bias and apply activation function
+    	s[r] <== newSum + biases[r];
+    	x[r] <== tanh(s[r]);	
+}
 ```
+The outVecSize variable represents the number of simultaneous dot products with the same input. The address variable allows to jump to the correct memory chunk for the current input. MaxCompiler allows to access vectors using the [] operator.
 
-PRESENT TABLE
+The following table shows the result of applying the parallelization implemented above on multiple input configurations. The first three lines are taken from the previous results table and serve as a comparison with the first implementations.
 
 <div align="center">
 
 <table>
     <thead>
         <tr>
+            <th>Result ID</th>
             <th>Input Dim1</th> 
             <th>Input Dim2</th>     
             <th>Output Dim1</th>
@@ -160,6 +190,7 @@ PRESENT TABLE
     </thead>
     <tbody>      
         <tr>
+            <td>0</td>
             <td>1</td>
             <td>1</td>
             <td>1</td>
@@ -170,6 +201,7 @@ PRESENT TABLE
             <td>365.87s</td>
         </tr>
        <tr>
+            <td>1</td>
             <td>8</td>
             <td>8</td>
             <td>1</td>
@@ -180,6 +212,7 @@ PRESENT TABLE
             <td>45.73s</td>
         </tr>
         <tr>
+            <td>2</td>
             <td>16</td>
             <td>16</td>
             <td>1</td>
@@ -190,48 +223,138 @@ PRESENT TABLE
             <td>22.86s</td>
         </tr>
         <tr>
+            <td>3</td>
             <td>16</td>
             <td>16</td>
             <td>2</td>
             <td>1</td> 
-            <td>s</td>
-            <td>s</td>
-            <td>s</td>
-            <td>s</td>
+            <td>1.93s</td>
+            <td>5.7s</td>
+            <td>11.37s</td>
+            <td>11.58s</td>
         </tr>
         <tr>
+            <td>4</td>
             <td>28</td>
             <td>32</td>
             <td>2</td>
             <td>1</td> 
-            <td>s</td>
-            <td>s</td>
-            <td>s</td>
-            <td>s</td>
+            <td>1.12s</td>
+            <td>3.29s</td>
+            <td>6.53s</td>
+            <td>6.59s</td>
         </tr>
          <tr>
+            <td>5</td>
             <td>28</td>
             <td>32</td>
             <td>4</td>
             <td>1</td> 
-            <td>s</td>
-            <td>s</td>
-            <td>s</td>
-            <td>s</td>
+            <td>0.58s</td>
+            <td>1.69s</td>
+            <td>3.3s</td>
+            <td>3.37s</td>
         </tr>
     </tbody>
 </table>
 
 </div>
 
-TABLE OBSERVATION
+Again, the results are very predictable. Since the number of simultaneous dot products are known, the number of ticks decreases accordingly. The output vector size is simply proportional to the execution time. 
+
+The kernel and manager codes implementing output and input vectors can be found here: [FLinearLayerFloatKernel.maxj]() and [ForwardPropFloatMAX5CManager.maxj](). The associated CPU file is here: [float-forward-test.cpp]() ADD LINKS !!!
+
 ## Loop tiling
+Before increasing further the size of input and output vectors, one of the main issues causing slower execution time should be considered, namely the latency offset. As seen before, the operations on floating point numbers are taking 12 ticks or more to perform. There exists solutions to counter the problem of this latency and compute a dot product each tick.
 
+The first solution consists in loop tiling. This process aims at accessing to weights in a tile manner. This means that instead of computing dot products one after another, the latency counter is replaced by a larger counter representing the size of the tile (tile offset) we access. To facilitate the access on the kernel side, the weights are already reorganized on the CPU side (see the C++ code here: [tile-forward-test.cpp]()). ADD LINK !!
 
+<div align=center>
+ <img src="https://github.com/cyberbotics/optima/blob/main/docs/images/TileAccess.png  " alt="Tile Access" width="500"/><br>
+Basic schema of the weights memory access using loop-tiling.
 
-At low time the offset of transferring parameters is more important than the gain due to parallelization vs theory -> can be calculated (show formula)
+</div>
+<br>
+
+This way the same input is used to directly compute multiple dot products, in the same fashion as the previous optimization with output vectors, but with the difference that they are not done at the same tick, but one after another. This technique simply replaces the latency counter by a way of performing one dot product at each tick instead of waiting for the operation offset. It is also important to choose a tile offset which is bigger than the floating point offset, because when the next input comes in the pipeline to sum the next dot product, the previous one should be finished, which would not be the case with a smaller tile offset. This also means that some padding should be added to the last layer, as the output size is smaller than the original latency. 
+
+This solution allows to remove the latency but the output parallelization seen in the last section is very limited with loop tiling and also really more complex to implement because of the non-intuitive disposition of weights in the memory and the additional padding. The next section explains another way to remove the latency without making the system more complex.
+
+The following table shows the results obtained using loop tiling. Previous results are up to ID #5 and are used for comparison.
+
+<div align="center">
+
+<table>
+    <thead>
+        <tr>
+            <th>Result ID</th>
+            <th>Input Dim1</th> 
+            <th>Input Dim2</th>     
+            <th>Output Dim1</th>
+            <th>Output Dim2</th>
+            <th>10'000 images</th>
+            <th>30'000 images</th>
+            <th>60'000 images</th>
+            <th>Theoretical time</th>
+        </tr>
+    </thead>
+    <tbody>      
+        <tr>
+            <td>0</td>
+            <td>1</td>
+            <td>1</td>
+            <td>1</td>
+            <td>1</td>
+            <td>60.28s</td>
+            <td>179.31s</td>
+            <td>364.64s</td>
+            <td>365.87s</td>
+        </tr>
+        <tr>
+            <td>4</td>
+            <td>28</td>
+            <td>32</td>
+            <td>2</td>
+            <td>1</td> 
+            <td>1.12s</td>
+            <td>3.29s</td>
+            <td>6.53s</td>
+            <td>6.59s</td>
+        </tr>
+        <tr>
+            <td>5</td>
+            <td>28</td>
+            <td>32</td>
+            <td>4</td>
+            <td>1</td> 
+            <td>0.58s</td>
+            <td>1.69s</td>
+            <td>3.3s</td>
+            <td>3.37s</td>
+        </tr>
+        <tr>
+            <td>6</td>
+            <td>28</td>
+            <td>32</td>
+            <td>16</td>
+            <td>12</td> 
+            <td>0.22s</td>
+            <td>0.6s</td>
+            <td>1.15s</td>
+            <td>1.09s</td>
+        </tr>
+    </tbody>
+</table>
+
+</div>
+
+We observe that the practical time is now higher than the theoretical one. The error due to asynchronous execution of each kernel is now negligible, but the impact of transferring parameters to the engine is more important and not taken in account in the calculation.
+The times obtained by loop-tiling are about 3 times better than those obtained previously, but, as described above, are limited for further improvements.
+
+The implementation of loop tiling can be found in the following kernel and managers: [FLinearLayerTileKernel.maxj]() and [ForwardPropTileMAX5CManager.maxj](). ADD LINKS !!!
 
 ## Fixed point implementation
+
 
 ## Higher DFE clock frequency
 
@@ -241,7 +364,6 @@ Send actual integer values and then apply normalization on DFE
 ## Multiple DFEs
 
 ## Resource Usage
-
 
 ## Conclusion
 Limits = i/o + logic on board. Here the design is relatively simple (1 layer of size 64). It means that the logic is only ... % and the computation time is negligible compared to the transfer of data which is large (205MB).
