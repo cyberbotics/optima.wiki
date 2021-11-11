@@ -21,9 +21,12 @@ In order to know the order of magnitude of the gain that can be obtained on the 
     * [MLP Forward Propagation on DFE: Structure](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-DFE:-Structure)
     * [MLP Forward Propagation on DFE: Results and Optimization](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-DFE:-Results-and-Optimization)
 
-## Robotic simulation using Convolutional Neural Networks:
-To test the impact of FPGAs on robot controllers using deep learning in simulation, the following steps 
-* Implementation of a state of the art robotic application in simulation
-* Robotic simulation using deep learning:
-    * [Creation of a Deep Learning Simulation in Webots](https://github.com/cyberbotics/optima/wiki/Creation-of-a-Deep-Learning-Simulation-in-Webots)
+## Robotic simulation using Convolutional Neural Networks
+The following steps show the implementation of a state-of-the-art robotic application in simulation which uses CNN and highlights the difference in performance between CPU and FPGA in this context.
+ 
+* Convolutional Neural Network inference on CPU
+* Implementation of a SOTA robotic application in simulation
+* Training CNN
+* Performances on CPU
+* Performances on FPGA
  
