@@ -20,4 +20,4 @@ The simulation duration is 60 seconds (real time) and we compare the real elapse
 | 400x400 | 3.9  | 5.0  |
 </div>
 
-The speed is improved by a factor of 1.4 on average, which is significantly high. Running headless is therefor a good option to gain some performance when running on Jumax CPU.
+The speed is improved by a factor of 1.4 on average, which is significantly high. Running headless is therefore a good option to gain some performance when running on Jumax CPU.
