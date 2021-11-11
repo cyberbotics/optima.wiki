@@ -26,7 +26,7 @@ The following steps show the implementation of a state-of-the-art robotic applic
  
 * Convolutional Neural Network inference on CPU
 * Implementation of a SOTA robotic application in simulation
-* Training CNN
+* Convolutional Neural Network: Architecture and Training
 * Performances on CPU
 * Performances on FPGA
  
