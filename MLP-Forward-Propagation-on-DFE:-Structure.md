@@ -153,7 +153,7 @@ DFEVar weight = wMem.read(wcount.cast(dfeUInt(MathUtils.bitsToAddress(nbWeight))
 ### Kernel structure schema
 The following schema summarizes all the details described above. It allows to have a global view of what is going on in the .maxj kernel file.
 <div align=center>
- <img src="https://github.com/cyberbotics/optima/blob/main/docs/images/SchemaKernelMAXJ.png" alt="Kernel Schema MAXJ" width="800"/><br>
+ <img src="https://github.com/cyberbotics/optima/blob/main/docs/images/SchemaKernelMAXJ2.png" alt="Kernel Schema MAXJ" width="800"/><br>
 Structure and computations of the kernel MAXJ file.
 
 </div>
