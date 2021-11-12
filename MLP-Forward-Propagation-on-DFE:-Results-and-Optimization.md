@@ -356,7 +356,97 @@ The implementation of loop tiling can be found in the following kernel and manag
 ## Fixed point implementation
 As already discussed several times, the cause of the latency between each new dot product comes from the operations done with numbers in floating point representation. One operation takes 12 ticks. One way to counter this latency would be to change the way numbers are represented. Indeed, operations on fixed-point numbers take only one clock cycle to be executed.
 
-We can simply take the original code with floating point numbers that included vector parallelization in input and output (see previous sections and replace the type of the streams with a fixed point representation.
+We can simply take the original code with floating point numbers that included vector parallelization in input and output (see previous sections [Input vectors](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-DFE:-Results-and-Optimization#input-vectors) and [Output vectors](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-DFE:-Results-and-Optimization#output-vectors)) and replace the type of the streams with a fixed point representation. A signed 32 bits number type including 16 bits for the fractional part can be declared the following way:
+
+```
+DFEFix fixedPtType = dfeFix(16, 16, SignMode.TWOSCOMPLEMENT);
+```
+
+As discussed in the [CPU section on fixed point representation](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-CPU:-Tests-and-Results#fixed-point-accuracy), using 16 bits for the fractional part is enough to reduce the loss of precision so that the results are equivalent to those in floating point.
+
+The manager is also adapted to transmit streams of INT32 type instead of FLOAT:
+```
+private final CPUTypes cpuT = CPUTypes.INT32;
+```
+
+Result with ID#7 shows the execution time with fixed point representation. Other results were already previously presented and serve as comparison. 
+
+<div align="center">
+
+<table>
+    <thead>
+        <tr>
+            <th>Result ID</th>
+            <th>Type</th> 
+            <th>Input Dim1</th> 
+            <th>Input Dim2</th>     
+            <th>Output Dim1</th>
+            <th>Output Dim2</th>
+            <th>10'000 images</th>
+            <th>30'000 images</th>
+            <th>60'000 images</th>
+            <th>Theoretical time</th>
+        </tr>
+    </thead>
+    <tbody>      
+        <tr>
+            <td>0</td>
+            <td>float</td>
+            <td>1</td>
+            <td>1</td>
+            <td>1</td>
+            <td>1</td>
+            <td>60.28s</td>
+            <td>179.31s</td>
+            <td>364.64s</td>
+            <td>365.87s</td>
+        </tr>
+        <tr>
+            <td>5</td>
+            <td>float</td>
+            <td>28</td>
+            <td>32</td>
+            <td>4</td>
+            <td>1</td> 
+            <td>0.58s</td>
+            <td>1.69s</td>
+            <td>3.3s</td>
+            <td>3.37s</td>
+        </tr>
+        <tr>
+            <td>6</td>
+            <td>float</td>
+            <td>28</td>
+            <td>32</td>
+            <td>16</td>
+            <td>12</td> 
+            <td>0.22s</td>
+            <td>0.6s</td>
+            <td>1.15s</td>
+            <td>1.09s</td>
+        </tr>
+        <tr>
+            <td>7</td>
+            <td>fixed</td>
+            <td>28</td>
+            <td>32</td>
+            <td>4</td>
+            <td>1</td> 
+            <td>0.094s</td>
+            <td>0.21s</td>
+            <td>0.35s</td>
+            <td>0.315s</td>
+        </tr>
+    </tbody>
+</table>
+
+</div>
+
+Note that from ID #7, the theoretical time takes the offset of transferring data to the FPGA in account and neglects the second kernel computation as it is executed in parallel of the first one and is significantly smaller in computation size. The execution times becoming of the order of the millisecond, the order of magnitude of these factors are the same and it becomes important to take them correctly in account to accurately make time predictions. 
+
+The transfer of the data can be accurately predicted: it is simply the size of the data divided by the bandwith of the PCIe connection between the CPU and the FPGA. Here, we transmit 60000 images of 784 int32 numbers. The weights and bias are negligible compared to the image data. The image data is coded on 32 bits integers and the PCIe connection has a bandwidth of 16Gb/s. This means that the transfer of all images takes ~47ms. 
+
+We can observe that the time is approximately divided by a factor of 12 between the floating point implementation and the equivalent fixed point one, which is consistent with the latency duration. There is still an offset of ~30 ms between the theory and the real elapsed time that is discussed in a further section: [Initialization offset]() ADD LINK!!.
 
 ## Higher DFE clock frequency
 
@@ -365,9 +455,13 @@ Send actual integer values and then apply normalization on DFE
 
 ## Multiple DFEs
 
-## Resource Usage
+## Initialization offset
+
+## Resource usage
 
 ## Conclusion
+Graph of overall improvement with CPU line 
+
 Limits = i/o + logic on board. Here the design is relatively simple (1 layer of size 64). It means that the logic is only ... % and the computation time is negligible compared to the transfer of data which is large (205MB).
 
 The input is not large -> vector of size 784 to avoid using RAM for the input. This way we win in memory space + memory timing. But here not really important because we have enough memory and bottleneck is transfer.
