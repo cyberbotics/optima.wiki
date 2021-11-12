@@ -90,11 +90,14 @@ DFEVar inPort = ibuf.port(inCounter, input, outCounter.eq(0), RamWriteMode.WRITE
 With the code above, the input is now being written to the RAM each time it is released from the CPU. The inPort variable contains the input at address inCounter. This way, the values can be reused multiple times for the next dot products.
 
 ### Bias and activation function
-Once a dot product is calculated, its value can be propagated further to the two last operations: addition with the bias and application of the activation function. The following code shows that the bias must only be released at each new output (inCounter equals zero). The variable s is the synaptic weight and x the activation of the layer.
+Once a dot product is calculated, its value can be propagated further to the two last operations: addition with the bias and application of the activation function. The following code shows that the bias are stored in a memory mapped to the CPU. This way, it must not be sent to the DFE as a stream. The bias is simply read at the address corresponding to the current output (tracked by variable outCounter). The variable s is the synaptic weight and x the activation of the layer.
 
 ```
-DFEVar biases = io.input(B_NAME, dfeFloat(8,24), inCounter.eq(0) & latCounter.eq(0));
-DFEVar s = newSum + biases;
+Memory<DFEVar> mappedBias = mem.alloc(dfeFloat(8,24), outputSize);
+mappedBias.mapToCPU("mappedBias");
+
+DFEVar bias = mappedBias.read(outCounter.cast(dfeUInt(MathUtils.bitsToAddress(outputSize))));
+DFEVar s = newSum + bias;
 DFEVar x = tanh(s); 
 ```
 The activation function is the hyperbolic tangent. MaxCompiler provides a kernel named KernelMath that allows to perform math operations. Tanh can be approximated using exponentials:
