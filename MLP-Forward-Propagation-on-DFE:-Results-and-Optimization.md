@@ -1,5 +1,5 @@
 ## Goal
-The structure of the DFE implementation of the deep learning inference is detailed on the following page: [Forward Propagation on DFE: Structure](https://github.com/cyberbotics/optima/wiki/Forward-Propagation-on-DFE:-Structure). This design is not optimized and has very large execution time, far away from the CPU and from the best reachable FPGA performance. These results are shown in the next section named "Basic design".
+The structure of the DFE implementation of the deep learning inference is detailed on the following page: [MLP Forward Propagation on DFE: Structure](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-DFE:-Structure). This design is not optimized and has very large execution time, far away from the CPU and from the best reachable FPGA performance. These results are shown in the next section named "Basic design".
 
 This page shows the different approaches and solutions to optimize the application and improve the execution time. Each section explains the new approach used and the new intermediate results obtained.
 
@@ -354,7 +354,9 @@ The times obtained by loop-tiling are about 3 times better than those obtained p
 The implementation of loop tiling can be found in the following kernel and managers: [FLinearLayerTileKernel.maxj]() and [ForwardPropTileMAX5CManager.maxj](). ADD LINKS !!!
 
 ## Fixed point implementation
+As already discussed several times, the cause of the latency between each new dot product comes from the operations done with numbers in floating point representation. One operation takes 12 ticks. One way to counter this latency would be to change the way numbers are represented. Indeed, operations on fixed-point numbers take only one clock cycle to be executed.
 
+We can simply take the original code with floating point numbers that included vector parallelization in input and output (see previous sections and replace the type of the streams with a fixed point representation.
 
 ## Higher DFE clock frequency
 
