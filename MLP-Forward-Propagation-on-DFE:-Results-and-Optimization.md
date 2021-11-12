@@ -449,9 +449,85 @@ The transfer of the data can be accurately predicted: it is simply the size of t
 We can observe that the time is approximately divided by a factor of 12 between the floating point implementation and the equivalent fixed point one, which is consistent with the latency duration. There is still an offset of ~30 ms between the theory and the real elapsed time that is discussed in a further section: [Initialization offset]() ADD LINK!!.
 
 ## Higher DFE clock frequency
+The execution time can also be improved by simply increasing the frequency of the FPGA. The default clock frequency is 100 MHz. For the MAX5C engine, the frequency can be set up to 300 MHz for a simple design which takes less than 80% of the chip.
+
+The following table shows the improvement in the results with higher clock frequencies.
+
+<table>
+    <thead>
+        <tr>
+            <th>Result ID</th>
+            <th>Frequency</th> 
+            <th>Input Dim1</th> 
+            <th>Input Dim2</th>     
+            <th>Output Dim1</th>
+            <th>Output Dim2</th>
+            <th>10'000 images</th>
+            <th>30'000 images</th>
+            <th>60'000 images</th>
+            <th>Theoretical time</th>
+        </tr>
+    </thead>
+    <tbody>      
+        <tr>
+            <td>7</td>
+            <td>100 MHz</td>
+            <td>28</td>
+            <td>32</td>
+            <td>4</td>
+            <td>1</td> 
+            <td>0.094s</td>
+            <td>0.21s</td>
+            <td>0.35s</td>
+            <td>0.315s</td>
+        </tr>
+        <tr>
+            <td>8</td>
+            <td>200 MHz</td>
+            <td>28</td>
+            <td>32</td>
+            <td>4</td>
+            <td>1</td> 
+            <td>0.071s</td>
+            <td>0.13s</td>
+            <td>0.21s</td>
+            <td>0.18s</td>
+        </tr>
+        <tr>
+            <td>9</td>
+            <td>300 MHz</td>
+            <td>28</td>
+            <td>32</td>
+            <td>4</td>
+            <td>1</td> 
+            <td>0.070s</td>
+            <td>0.118s</td>
+            <td>0.17s</td>
+            <td>0.13s</td>
+        </tr>
+        <tr>
+            <td>10</td>
+            <td>300 MHz</td>
+            <td>28</td>
+            <td>32</td>
+            <td>8</td>
+            <td>1</td> 
+            <td>0.062s</td>
+            <td>0.096s</td>
+            <td>0.144s</td>
+            <td>0.091s</td>
+        </tr>
+    </tbody>
+</table>
+
+</div>
+
+Only the computation time is divided by a factor of 2 for 200MHz and 3 for 300MHz so the total execution time (which includes the data transfer and the remaining offset discussed in section [Initialization offset]() ADD LINK !!!) isn't proportional to the frequency. The last result of the table (ID #10) is executed with a bigger output vector size.
 
 ## Fixed point type size
 Send actual integer values and then apply normalization on DFE
+
+## Stream Replication
 
 ## Multiple DFEs
 
@@ -459,8 +535,10 @@ Send actual integer values and then apply normalization on DFE
 
 ## Resource usage
 
+Graph (1 curve for each type) of resource usage for some results
+
 ## Conclusion
-Graph of overall improvement with CPU line 
+Graph of overall improvement with CPU line
 
 Limits = i/o + logic on board. Here the design is relatively simple (1 layer of size 64). It means that the logic is only ... % and the computation time is negligible compared to the transfer of data which is large (205MB).
 
