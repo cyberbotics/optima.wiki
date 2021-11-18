@@ -453,6 +453,8 @@ The execution time can also be improved by simply increasing the frequency of th
 
 The following table shows the improvement in the results with higher clock frequencies.
 
+<div align=center>
+
 <table>
     <thead>
         <tr>
@@ -525,7 +527,86 @@ The following table shows the improvement in the results with higher clock frequ
 Only the computation time is divided by a factor of 2 for 200MHz and 3 for 300MHz so the total execution time (which includes the data transfer and the remaining offset discussed in section [Initialization offset]() ADD LINK !!!) isn't proportional to the frequency. The last result of the table (ID #10) is executed with a bigger output vector size.
 
 ## Fixed point type size
-Send actual integer values and then apply normalization on DFE
+The execution time is becoming shorter and shorter and the I/O transfer is slowly turning into a main bottleneck. The current implementation consists in normalizing the images on CPU side and sending them in fixed point representation to the DFE. As seen in previous sections, the integers are stored in 32 bits and it takes approximately 50ms for this transfer. 
+
+Originally, the images are represented by pixels in 8 bits. A way to decrease the transfer offset is to keep this storage size and to realize the normalization on FPGA. This way, the data is sent in 8 bits integers, decreasing the transfer time by 75%.
+
+A few modifications must be performed on the code to allow that, particularly because the data should be in 8 bits for the first layer but not for the next ones. An option would have been to create a specific normalization layer which only performs this operation but in this case the application is quiet simple and the modifications can directly be performed on existing kernels.
+
+In the manager, the type of the input stream can be changed to UINT8 and the mean and standard deviation are sent as parameters:
+
+```
+InterfaceParam MU = ei.addParam("MU", CPUTypes.FLOAT);  // mean
+InterfaceParam STD = ei.addParam("STD", CPUTypes.FLOAT); // standard deviation
+
+ei.setStream("input", CPUTypes.UINT8, CPUTypes.UINT8.sizeInBytes() * SIZE_LAYER_0 * BS);
+```
+
+On the kernel side, a java condition allows to choose between 2 different types of inputs. The normalization is performed in the pipeline.
+```
+this.inVec = new DFEVectorType<DFEVar>(dfeUInt(8), vecSize);
+this.parallelVec = new DFEVectorType<DFEVar>(fixedPtType, vecSize);
+
+// Types differ in function of layer
+if(firstLayer == 1){
+    input = io.input(IN_NAME, inVec, ~readingW & h.eq(0) & l.eq(0));
+else{
+    input = io.input(IN_NAME, parallelVec, ~readingW & h.eq(0) & l.eq(0));
+
+// Normalize input
+    DFEVector<DFEVar> normalInPort = (inPort.cast(parallelVec) - mu) / std;
+```
+
+The following table shows the gain in time between the previous best implementation and the new transfer type.
+
+<div align=center>
+
+<table>
+    <thead>
+        <tr>
+            <th>Result ID</th>
+            <th>Input Type</th> 
+            <th>Input Dim1</th> 
+            <th>Input Dim2</th>     
+            <th>Output Dim1</th>
+            <th>Output Dim2</th>
+            <th>10'000 images</th>
+            <th>30'000 images</th>
+            <th>60'000 images</th>
+            <th>Theoretical time</th>
+        </tr>
+    </thead>
+    <tbody>      
+        <tr>
+            <td>10</td>
+            <td>INT32</td>
+            <td>28</td>
+            <td>32</td>
+            <td>8</td>
+            <td>1</td> 
+            <td>0.062s</td>
+            <td>0.096s</td>
+            <td>0.144s</td>
+            <td>0.091s</td>
+        </tr>
+        <tr>
+            <td>11</td>
+            <td>INT8</td>
+            <td>28</td>
+            <td>32</td>
+            <td>8</td>
+            <td>1</td> 
+            <td>0.057s</td>
+            <td>0.082s</td>
+            <td>0.112s</td>
+            <td>0.0565s</td>
+        </tr>
+    </tbody>
+</table>
+
+</div>
+
+We observe that the execution time is ~35ms shorter and that the transfer is now only taking ~11ms. As mentioned previously, the large visible offset between observed and theoretical time will be discussed in the [Initialization offset]() ADD LINK!! section.
 
 ## Stream Replication
 
