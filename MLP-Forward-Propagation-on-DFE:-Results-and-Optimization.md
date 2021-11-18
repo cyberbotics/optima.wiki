@@ -446,7 +446,7 @@ Note that from ID #7, the theoretical time takes the offset of transferring data
 
 The transfer of the data can be accurately predicted: it is simply the size of the data divided by the bandwith of the PCIe connection between the CPU and the FPGA. Here, we transmit 60000 images of 784 int32 numbers. The weights and bias are negligible compared to the image data. The image data is coded on 32 bits integers and the PCIe connection has a bandwidth of 16Gb/s. This means that the transfer of all images takes ~47ms. 
 
-We can observe that the time is approximately divided by a factor of 12 between the floating point implementation and the equivalent fixed point one, which is consistent with the latency duration. There is still an offset of ~30 ms between the theory and the real elapsed time that is discussed in a further section: [Initialization offset]() ADD LINK!!.
+We can observe that the time is approximately divided by a factor of 12 between the floating point implementation and the equivalent fixed point one, which is consistent with the latency duration. There is still an offset of ~30 ms between the theory and the real elapsed time that is discussed in a further section: [Initialization offset](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-DFE:-Results-and-Optimization#initialization-offset).
 
 ## Higher DFE clock frequency
 The execution time can also be improved by simply increasing the frequency of the FPGA. The default clock frequency is 100 MHz. For the MAX5C engine, the frequency can be set up to 300 MHz for a simple design which takes less than 80% of the chip.
@@ -524,7 +524,7 @@ The following table shows the improvement in the results with higher clock frequ
 
 </div>
 
-Only the computation time is divided by a factor of 2 for 200MHz and 3 for 300MHz so the total execution time (which includes the data transfer and the remaining offset discussed in section [Initialization offset]() ADD LINK !!!) isn't proportional to the frequency. The last result of the table (ID #10) is executed with a bigger output vector size.
+Only the computation time is divided by a factor of 2 for 200MHz and 3 for 300MHz so the total execution time (which includes the data transfer and the remaining offset discussed in section [Initialization offset](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-DFE:-Results-and-Optimization#initialization-offset)) isn't proportional to the frequency. The last result of the table (ID #10) is executed with a bigger output vector size.
 
 ## Fixed point type size
 The execution time is becoming shorter and shorter and the I/O transfer is slowly turning into a main bottleneck. The current implementation consists in normalizing the images on CPU side and sending them in fixed point representation to the DFE. As seen in previous sections, the integers are stored in 32 bits and it takes approximately 50ms for this transfer. 
@@ -606,7 +606,7 @@ The following table shows the gain in time between the previous best implementat
 
 </div>
 
-We observe that the execution time is ~35ms shorter and that the transfer is now only taking ~11ms. As mentioned previously, the large visible offset between observed and theoretical time will be discussed in the [Initialization offset]() ADD LINK!! section.
+We observe that the execution time is ~35ms shorter and that the transfer is now only taking ~11ms. As mentioned previously, the large visible offset between observed and theoretical time will be discussed in the [Initialization offset](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-DFE:-Results-and-Optimization#initialization-offset) section.
 
 ## Stream Replication
 
