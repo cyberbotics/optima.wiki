@@ -620,12 +620,15 @@ Replicating the streams uses a lot of logic, as it physically reproduces the cal
 TABLE of results and comment on them
 
 ## Multiple DFEs
+Decrease time but overhead for a simple application like this one.
 
 ## Initialization offset
+Offset for first stream. Not a problem for our future applications in real time. Bigger computation and images coming one after another and not in block to be evaluated.
 
 ## Resource usage
+Section ... presented the logic usage for the basic implementation. The following graph shows the evaluation of usage for each previous new optimization result.
 
-Graph (1 curve for each type) of resource usage for some results
+Graph (1 curve for each type) of resource usage for some results (use IDs + landmarks)
 
 ## Conclusion
 Graph of overall improvement with CPU line
