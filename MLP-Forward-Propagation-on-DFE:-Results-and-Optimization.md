@@ -609,6 +609,15 @@ The following table shows the gain in time between the previous best implementat
 We observe that the execution time is ~35ms shorter and that the transfer is now only taking ~11ms for 60'000 images. As mentioned previously, the large visible offset between observed and theoretical time will be discussed in the [Initialization offset](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-DFE:-Results-and-Optimization#initialization-offset) section.
 
 ## Stream Replication
+All the previous implementations are parallelizing the operations in a single pipeline, taking advantage of logic availability to perform multiple simultaneous operations on a single input vector during one single clock cycle. This idea can be extended even further by replicating the pipeline multiple times to use more available logic on the engine. The complete pipeline can be replicated to perform all the previously described operations on other inputs at the same time.
+
+SCHEMA of replication -> take schema and copy/paste + show batch separated in 2
+
+In this case, this solution is used to perform the classifaction on multiple input images at a time. In case of convolutional networks it could be used to compute multiple output channels for example.
+
+Replicating the streams uses a lot of logic, as it physically reproduces the calculation pipeline in parallel on the engine. But it is a good solution when other ways can't be improved due to timing failures. Indeed, multiplying operations on the same stream can induce timing problems as the same number or vector has to be reused in many different places on the DFE. It is possible that if the clock frequency is set too high, the system is not able to perform the calculations in time. In this case we talk about timing failure. Stream replication allows to perform calculations on mutliple separate and independant streams avoiding timing problems.
+
+TABLE of results and comment on them
 
 ## Multiple DFEs
 
