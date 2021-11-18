@@ -606,7 +606,7 @@ The following table shows the gain in time between the previous best implementat
 
 </div>
 
-We observe that the execution time is ~35ms shorter and that the transfer is now only taking ~11ms. As mentioned previously, the large visible offset between observed and theoretical time will be discussed in the [Initialization offset](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-DFE:-Results-and-Optimization#initialization-offset) section.
+We observe that the execution time is ~35ms shorter and that the transfer is now only taking ~11ms for 60'000 images. As mentioned previously, the large visible offset between observed and theoretical time will be discussed in the [Initialization offset](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-DFE:-Results-and-Optimization#initialization-offset) section.
 
 ## Stream Replication
 
