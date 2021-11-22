@@ -619,6 +619,8 @@ Replicating the streams uses a lot of logic, as it physically reproduces the cal
 
 TABLE of results and comment on them
 
+Code implementation
+
 ## Multiple DFEs
 Decrease time but overhead for a simple application like this one.
 
