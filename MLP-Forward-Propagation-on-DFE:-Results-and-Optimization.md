@@ -79,12 +79,12 @@ A first very intuitive possible parallelization is using vector type as input. M
 The original multiplication between one input and one weight becomes now a dot product between two vectors. The dot product is simply the multiplication of both vectors and then using a recursive sum over the elements of the vector to add them together. This operation can be performed during one single tick, at the cost of more logic usage. The global product detailed in the basic application is now grouped into multiple dot product parts which are computed in one single tick.
 
 The inputs are now of a vector type defined with the following piece of code. Vector size must be a divider of the input size of one sample.
-```
+``` java
 DFEVectorType<DFEVar> parallelVec = new DFEVectorType<DFEVar>(dfeFloat(8,24), vecSize);
 ```
 
 The dot product is achieved using an external Kernel component:
-```
+``` java
 DotProductKernel dp = new DotProductKernel(getKernel(), vecSize, dfeFloat(8,24));
 dp.setInputs(inPort, weight);
 mul = dp.getOutput();
@@ -145,7 +145,7 @@ The result is clear: by parallelizing the input data by 8, the runtime is divide
 ## Output vectors
 With the previous optimization, multiple multiplications are performed each clock cycle. But this is only for one single output at a time. The allocated memory is implemented to reuse the inputs to compute the next output a few ticks later (see [FMEM for multiple dot products](https://github.com/cyberbotics/optima/wiki/Forward-Propagation-on-DFE:-Structure#fmem-for-multiple-dot-products)). Another idea of parallelization is to take advantage of the fact that an input vector enters the pipeline from the memory to execute several dot products with different weights for several outputs at each clock cycle. This behavior can be achieved using a for-loop and accessing the correct weights in memory.
 
-```
+``` java
 for (int r = 0; r < outVecSize; r++) {
     	address = wcount + r*nbVecI.cast(dfeUInt(32));
     	
@@ -260,7 +260,7 @@ The following table shows the result of applying the parallelization implemented
 
 </div>
 
-Again, the results are very predictable. Since the number of simultaneous dot products are known, the number of ticks decreases accordingly. The output vector size is simply proportional to the execution time. 
+Again, the results are very predictable. Since the number of simultaneous dot products are known, the number of ticks decreases accordingly. The execution time is simply proportional to the output vector size. 
 
 The kernel and manager codes implementing output and input vectors can be found here: [FLinearLayerFloatKernel.maxj]() and [ForwardPropFloatMAX5CManager.maxj](). The associated CPU file is here: [float-forward-test.cpp]() ADD LINKS !!!
 
@@ -358,14 +358,14 @@ As already discussed several times, the cause of the latency between each new do
 
 We can simply take the original code with floating point numbers that included vector parallelization in input and output (see previous sections [Input vectors](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-DFE:-Results-and-Optimization#input-vectors) and [Output vectors](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-DFE:-Results-and-Optimization#output-vectors)) and replace the type of the streams with a fixed point representation. A signed 32 bits number type including 16 bits for the fractional part can be declared the following way:
 
-```
+``` java
 DFEFix fixedPtType = dfeFix(16, 16, SignMode.TWOSCOMPLEMENT);
 ```
 
 As discussed in the [CPU section on fixed point representation](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-CPU:-Tests-and-Results#fixed-point-accuracy), using 16 bits for the fractional part is enough to reduce the loss of precision so that the results are equivalent to those in floating point.
 
 The manager is also adapted to transmit streams of INT32 type instead of FLOAT:
-```
+``` java
 private final CPUTypes cpuT = CPUTypes.INT32;
 ```
 
@@ -535,7 +535,7 @@ A few modifications must be performed on the code to allow that, particularly be
 
 In the manager, the type of the input stream can be changed to UINT8 and the mean and standard deviation are sent as parameters:
 
-```
+``` java
 InterfaceParam MU = ei.addParam("MU", CPUTypes.FLOAT);  // mean
 InterfaceParam STD = ei.addParam("STD", CPUTypes.FLOAT); // standard deviation
 
@@ -543,7 +543,7 @@ ei.setStream("input", CPUTypes.UINT8, CPUTypes.UINT8.sizeInBytes() * SIZE_LAYER_
 ```
 
 On the kernel side, a java condition allows to choose between 2 different types of inputs. The normalization is performed in the pipeline.
-```
+``` java
 this.inVec = new DFEVectorType<DFEVar>(dfeUInt(8), vecSize);
 this.parallelVec = new DFEVectorType<DFEVar>(fixedPtType, vecSize);
 
@@ -554,7 +554,7 @@ else{
     input = io.input(IN_NAME, parallelVec, ~readingW & h.eq(0) & l.eq(0));
 
 // Normalize input
-    DFEVector<DFEVar> normalInPort = (inPort.cast(parallelVec) - mu) / std;
+DFEVector<DFEVar> normalInPort = (inPort.cast(parallelVec) - mu) / std;
 ```
 
 The following table shows the gain in time between the previous best implementation and the new transfer type.
@@ -611,26 +611,104 @@ We observe that the execution time is ~35ms shorter and that the transfer is now
 ## Stream Replication
 All the previous implementations are parallelizing the operations in a single pipeline, taking advantage of logic availability to perform multiple simultaneous operations on a single input vector during one single clock cycle. This idea can be extended even further by replicating the pipeline multiple times to use more available logic on the engine. The complete pipeline can be replicated to perform all the previously described operations on other inputs at the same time.
 
-SCHEMA of replication -> take schema and copy/paste + show batch separated in 2
+<div align=center>
+ <img src="https://github.com/cyberbotics/optima/blob/main/docs/images/SchemaStreamRepl.png  " alt="Stream Replication" width="500"/><br>
+Schema of the input splitting and the parallel processing of each part of the stream using replication of the operation pipeline.
 
-In this case, this solution is used to perform the classifaction on multiple input images at a time. In case of convolutional networks it could be used to compute multiple output channels for example.
+</div>
+<br>
 
-Replicating the streams uses a lot of logic, as it physically reproduces the calculation pipeline in parallel on the engine. But it is a good solution when other ways can't be improved due to timing failures. Indeed, multiplying operations on the same stream can induce timing problems as the same number or vector has to be reused in many different places on the DFE. It is possible that if the clock frequency is set too high, the system is not able to perform the calculations in time. In this case we talk about timing failure. Stream replication allows to perform calculations on mutliple separate and independant streams avoiding timing problems.
+In this case, this solution is used to perform the classifaction on multiple input images at a time. In case of convolutional networks it could be used to compute multiple output channels simultaneously for example.
 
-TABLE of results and comment on them
+To implement stream replication, Java for-loops can be used in the kernels. The memories allocated for biases and weights don't have to be replicated, so they stay out of the loop. Input and output streams are named according to the looping index (see code below). Each iteration represents a replicated stream. The number of pipelines _P_ is passed as argument to the kernel from the manager.
 
-Code implementation
+``` java
+// Stream Replication loop
+for(int p = 0; p< P; p++){
+	    
+        // Types differ in function of layer
+	if(firstLayer == 1){
+	    input = io.input(IN_NAME+p, inVec, ~readingW & h.eq(0) & l.eq(0));
+	    [...]
+	else{
+	    input = io.input(IN_NAME+p, parallelVec, ~readingW & h.eq(0) & l.eq(0));
+	    [...]
+        
+        [...]       
+		
+	// Compute oVecSize dot products at each clock cycle
+	for (int r = 0; r < oVecSize; r++) {
+	    [...]    	
+	}
 
-## Multiple DFEs
-Decrease time but overhead for a simple application like this one.
+	// Only enable output when all operations have been done for 1 input vector
+        DFEVar outEnable = w.eq(nbVecI - 1) & l.eq(loopLatencyVal - 1);	
+		
+	io.output(S_NAME + p, outVec, outEnable).connect(s);
+	io.output(X_NAME + p, outVec, outEnable).connect(x);
+    }
+}
+```
+
+A for-loop is also implemented in the manager to handle all inputs and outputs.
+``` java
+// Kernel definitions
+for (int p = 0; p < P; p++) {
+	kernelBlock1.getInput(FLinearLayerFixed8Kernel.IN_NAME + p) <== addStreamFromCPU("input" + p);
+		
+	addStreamToCPU("s1") <== kernelBlock1.getOutput(FLinearLayerFixed8Kernel.S_NAME + p);
+	Fanout x1Fanout = fanout("x1Fanout"+p); //Redirect output to CPU and 2nd kernel with a fanout
+	x1Fanout.getInput() <== kernelBlock1.getOutput(FLinearLayerFixed8Kernel.X_NAME + p);
+			
+	addStreamToCPU("x1") <== x1Fanout.addOutput("x11"+p);
+			
+	kernelBlock2.getInput(FLinearLayerFixed8Kernel.IN_NAME + p) <== x1Fanout.addOutput("x12"+p); 
+			
+	addStreamToCPU("s2") <== kernelBlock2.getOutput(FLinearLayerFixed8Kernel.S_NAME + p);
+	addStreamToCPU("x2") <== kernelBlock2.getOutput(FLinearLayerFixed8Kernel.X_NAME + p);
+}
+
+// Engine interface definition
+for(int p = 0; p < P; p++){
+	ei.setStream("input" + p, CPUTypes.UINT8, CPUTypes.UINT8.sizeInBytes() * LS0 * BFS);
+			 
+	ei.setStream("s1"+p, cpuT, cpuT.sizeInBytes() * LS1 * BFS);
+	ei.setStream("x1"+p, cpuT, cpuT.sizeInBytes() * LS1 * BFS);
+	ei.setStream("s2"+p, cpuT, cpuT.sizeInBytes() * LS2 * BFS);
+	ei.setStream("x2"+p, cpuT, cpuT.sizeInBytes() * LS2 * BFS);
+}
+```
+
+Replicating the streams uses a lot of logic, as it physically reproduces the calculation pipeline in parallel on the engine. In fact, in this particular application, there is no advantage of using this solution over a larger input or output vector size. The majority of the logic is located in the computation of the dot product, so increasing the size of the output or input vectors would increase the logic in an almost similar quantity compared to full stream replication (see [Resource usage](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-DFE:-Results-and-Optimization#resource-usage)). This solution is therefore less efficient and complicates the code considerably, making the compilation time longer than for an equivalent optimization using larger vectors.
+
+In addition, it adds a large number of input and output streams to handle from the CPU, which are limited to 16 anyway. This solution would be more suitable for applications like convolutions where the results of each pipeline are combined and directly reused on the DFE and not sent back to the CPU.
+
+The results are not computed, as the solution is not efficient and interesting for this application. We can still guess that the computation time is proportional to the number of replicated streams. Logic usage is exposed in the [Resource usage](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-DFE:-Results-and-Optimization#resource-usage) section.
 
 ## Initialization offset
-Offset for first stream. Not a problem for our future applications in real time. Bigger computation and images coming one after another and not in block to be evaluated.
+In the last few sections, a quiet large difference between the practical and theoretical values can be observed. This offset is neither linked to the I/O transfer, nor the computation as these are already taken in account. It turns out that there is an initialization offset on the engines. This latency is the same, whatever the size of the input stream. It is equal to 40-45 ms. It can easily be observed by using the DFE several times without unloading it from its .max file. In this case only the first execution has this offset, the following ones are very close to the theoretical value.
+
+``` cpp
+max_engine_t *max_engine;
+max_engine = max_load(max_file, "*");
+
+ForwardProp_run(max_engine, &actions); // Exec time = I/O transfer + computation + init
+ForwardProp_run(max_engine, &actions); // Exec time = I/O transfer + computation
+ForwardProp_run(max_engine, &actions); // Exec time = I/O transfer + computation
+
+max_unload(max_engine);
+```
+TABLE of 11 = preivous and 12 = same but after multiple executions
+
+Not a problem for our future applications in real time. Bigger computation and images coming one after another and not in block to be evaluated.
 
 ## Resource usage
 Section ... presented the logic usage for the basic implementation. The following graph shows the evaluation of usage for each previous new optimization result.
 
 Graph (1 curve for each type) of resource usage for some results (use IDs + landmarks)
+
+## Multiple DFEs
+Decrease time but overhead for a simple application like this one.
 
 ## Conclusion
 Graph of overall improvement with CPU line
