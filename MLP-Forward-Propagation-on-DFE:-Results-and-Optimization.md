@@ -608,7 +608,7 @@ The following table shows the gain in time between the previous best implementat
 
 We observe that the execution time is ~35ms shorter and that the transfer is now only taking ~11ms for 60'000 images. As mentioned previously, the large visible offset between observed and theoretical time will be discussed in the [Initialization offset](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-DFE:-Results-and-Optimization#initialization-offset) section.
 
-## Stream Replication
+## Stream replication
 All the previous implementations are parallelizing the operations in a single pipeline, taking advantage of logic availability to perform multiple simultaneous operations on a single input vector during one single clock cycle. This idea can be extended even further by replicating the pipeline multiple times to use more available logic on the engine. The complete pipeline can be replicated to perform all the previously described operations on other inputs at the same time.
 
 <div align=center>
@@ -670,6 +670,7 @@ for (int p = 0; p < P; p++) {
 
 // Engine interface definition
 for(int p = 0; p < P; p++){
+        // BFS is a parameter equal to the size of an input fpart
 	ei.setStream("input" + p, CPUTypes.UINT8, CPUTypes.UINT8.sizeInBytes() * LS0 * BFS);
 			 
 	ei.setStream("s1"+p, cpuT, cpuT.sizeInBytes() * LS1 * BFS);
@@ -698,14 +699,65 @@ ForwardProp_run(max_engine, &actions); // Exec time = I/O transfer + computation
 
 max_unload(max_engine);
 ```
-TABLE of 11 = preivous and 12 = same but after multiple executions
 
-Not a problem for our future applications in real time. Bigger computation and images coming one after another and not in block to be evaluated.
+Result #12 shows the execution time of the second (and next) _ForwardProp\_run()_ commnand. The initialization latency is not visible anymore.
+
+<div align=center>
+
+<table>
+    <thead>
+        <tr>
+            <th>Result ID</th>
+            <th>Input Dim1</th> 
+            <th>Input Dim2</th>     
+            <th>Output Dim1</th>
+            <th>Output Dim2</th>
+            <th>10'000 images</th>
+            <th>30'000 images</th>
+            <th>60'000 images</th>
+            <th>Theoretical time</th>
+        </tr>
+    </thead>
+    <tbody>      
+        <tr>
+            <td>11</td>
+            <td>28</td>
+            <td>32</td>
+            <td>8</td>
+            <td>1</td> 
+            <td>0.057s</td>
+            <td>0.082s</td>
+            <td>0.112s</td>
+            <td>0.0565s</td>
+        </tr>
+        <tr>
+            <td>12</td>
+            <td>28</td>
+            <td>32</td>
+            <td>8</td>
+            <td>1</td> 
+            <td>s</td>
+            <td>s</td>
+            <td>s</td>
+            <td>0.0565s</td>
+        </tr>
+    </tbody>
+</table>
+
+</div>
+
+This offset is usually not a problem for DFE applications. In general, they are larger and the offset becomes negligible compared to the execution time of the compuation part. In the context of this work, this is not a problem either, because the future goal is to implement forward propagation in real-time simulation. This means that the input evaluation is done for each image individually and sequentially. The initialization offset will therefore only be present for the first image when the robot is launched.
+
+## Final optimization
 
 ## Resource usage
-Section ... presented the logic usage for the basic implementation. The following graph shows the evaluation of usage for each previous new optimization result.
+In the [Basic design section](#basic-design), a first overview of the resources used is presented, as well as the role of each type on the FPGA. The following graph shows the resources usage for each previous presented optimization result. The corresponding optimization solution is labelled under the graph for clarity.
 
-Graph (1 curve for each type) of resource usage for some results (use IDs + landmarks)
+GRAPH
+
+5 first results = linear scaling of logic DSP and ram when doubling in and out vectors. Loop tiling is low. increasing freq = nothing. DSP are used in the Dot product so it grows proportionally to the number of dot products done each clock cycle. RAM is also growing because if the number of ports used is larger -> the memory is duplicated. Memory are also FIFOs and for input vectors so it doesn't scale as fast DSP but still has a affine relation with design and nb calculations. #11 is the fixed8 implementation. DSP and RAM are not impacted, but logic yes -> normalization process involves casting the input to fixed point + mu and std from float + applying a division which is highly computational intensive.
+
+Results 13 and 14 compare stream replication with larger vector size. As exposed in the [Stream replication](#stream-replication) section, the resources are significantly higher for the same execution time. Therefore stream replication is not an interesting solution for this application.
 
 ## Multiple DFEs
 Decrease time but overhead for a simple application like this one.
