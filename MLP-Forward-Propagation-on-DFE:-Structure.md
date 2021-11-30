@@ -26,7 +26,7 @@ A basic Maxcompiler kernel takes an input stream of a given dimension and lets o
 In the case of this forward propagation application, the input is not of the same size as the output. MaxCompiler allows to control at which clock cycles an input or an output must be released using a boolean value. 
 
 Another useful tool for our application is the chain counter. The value of a counter is incremented each clock cycle, allowing to keep track of where we are in the computation. Chain counters allow to create nested loops to count multiple times over a defined maximal number of ticks. Once the counter has reached the maximum, it begins again at zero. Chain counters are defined the following way:
-```
+``` java
 CounterChain chain = control.count.makeCounterChain();
 DFEVar outter = chain.addCounter(outter-max, incremental-value1);
 DFEVar inner = chain.addCounter(inner-max, incremental-value2);
@@ -35,7 +35,7 @@ For each value of outter, inner is incremented by incremental-value1 until inner
 With the help of these chain counters and controlled inputs/outputs, we can loop over the output and input sizes and choose when to release an input or an output into or out of the pipeline. For more information about these 2 topics, the MaxCompiler documentation provides complementary explanations: [Controlled Inputs and Outputs](http://home.etf.rs/~vm/os/vlsi/razno/maxcompiler-tutorial%20(3).pdf#page=143) and [Nested loops](http://home.etf.rs/~vm/os/vlsi/razno/maxcompiler-tutorial%20(3).pdf#page=113).
 
 The following chain counter allows to loop over outputs and inputs and release inputs at the correct moment.
-```
+``` java
 CounterChain chain = control.count.makeCounterChain();
 DFEVar outCounter = chain.addCounter(outputDim, 1);
 DFEVar inCounter = chain.addCounter(inputDim, 1);
@@ -43,7 +43,7 @@ DFEVar inCounter = chain.addCounter(inputDim, 1);
 DFEVar input = io.input(IN_NAME, dfeFloat(8,24), outCounter.eq(0));
 ```
 outputDim and inputDim are scalar input values which can be passed from the manager. They are declared the following way:
-```
+``` java
 DFEVar inputDim = io.scalarInput(INSIZE_NAME, dfeUInt(MathUtils.bitsToAddress(inputSize+1))); 
 DFEVar outputDim = io.scalarInput(OUTSIZE_NAME, dfeUInt(MathUtils.bitsToAddress(outputSize+1))); 
 ```
@@ -54,7 +54,7 @@ The next step consists in computing the dot product between these input values a
 
 By releasing the input only when outCounter is equal to zero, every input values are released during the first inputDim ticks. Each input value can therefore be multiplied by a weight at each clock cycle and summed up with the previous multiplication. This sum value must be carried along inputDim ticks before being reset to zero (when inCounter is set back to zero). 
 
-```
+``` java
 DFEVar mul = input * weight;
 	    	
 DFEVar carriedSum = dfeFloat(8,24).newInstance(this);
@@ -66,12 +66,12 @@ carriedSum.connect(stream.offset(newSum, -loopLatency));
 The code above shows how to reuse a sum which is carried along multiple ticks. We can observe that it is reset when inCounter is equal to zero, which means the dot product for the next output should be computed. We can also see the stream.offset() function allowing to get the value of a variable from a certain number of ticks before the current one.<br> 
 The particularity here is the loopLatency variable. The naive implementation would be to use `carriedSum.connect(stream.offset(newSum, -1));` because we want the value of the previous tick. In fact the multiplication of two floating point values is not taking only one tick but 12. But this value may vary between implementations. Hopefully MaxCompiler provides a tool called AutoLoop Offset, allowing to automatically calculate the lowest valid offset for a cycle in the graph. It is declared the following way:
 
-```
+``` java
 OffsetExpr loopLatency = stream.makeOffsetAutoLoop("loop_offset_name");
 DFEVar loopLatencyVal = loopLatency.getDFEVar(getKernel(), dfeUInt(32));
 ```
 In addition a latency counter must be added to our previous chain counter:
-```
+``` java
 CounterChain chain = control.count.makeCounterChain();
 DFEVar outCounter = chain.addCounter(outputDim, 1);
 DFEVar inCounter = chain.addCounter(inputDim, 1);
@@ -83,7 +83,7 @@ Additional information about loops and automatic offsets can be found in the Max
 By analyzing the implementation so far, an important part allowing to compute the dot products of the next outputs is missing. The input values used so far are consumed for the first dot product but they are also needed to compute the dot product with the next weights.
 
 To reuse these values, they must be stored in the memory. DFEs provide a type of memory called FMEM, for Fast Memory, which allows to store variables at a given memory address. The size of memory needed must be specified at allocation. Then we can use a port on the memory to specify that we want to write first and read the memory at the same clock cycle. A boolean also allows to control at which ticks the memory is written.
-```
+``` java
 Memory<DFEVar> ibuf = mem.alloc(dfeFloat(8,24), inputDim);
 DFEVar inPort = ibuf.port(inCounter, input, outCounter.eq(0), RamWriteMode.WRITE_FIRST);
 ```
@@ -92,7 +92,7 @@ With the code above, the input is now being written to the RAM each time it is r
 ### Bias and activation function
 Once a dot product is calculated, its value can be propagated further to the two last operations: addition with the bias and application of the activation function. The following code shows that the bias are stored in a memory mapped to the CPU. This way, it must not be sent to the DFE as a stream. The bias is simply read at the address corresponding to the current output (tracked by variable outCounter). The variable s is the synaptic weight and x the activation of the layer.
 
-```
+``` java
 Memory<DFEVar> mappedBias = mem.alloc(dfeFloat(8,24), outputSize);
 mappedBias.mapToCPU("mappedBias");
 
@@ -102,7 +102,7 @@ DFEVar x = tanh(s);
 ```
 The activation function is the hyperbolic tangent. MaxCompiler provides a kernel named KernelMath that allows to perform math operations. Tanh can be approximated using exponentials:
 
-```
+``` java
 public DFEVar tanh(DFEVar input) {
     DFEVar x = input;
     DFEVar Exp2xPlus1 = KernelMath.exp(2*x, dfeFloat(8,24)) + 1.0;
@@ -114,7 +114,7 @@ public DFEVar tanh(DFEVar input) {
 ### Output
 The values s and x are defined as output from the kernel. We must be careful to output the values only when all their respective operations have been performed. That is, when inCounter reaches its last value, just before incrementing outCounter.
 
-```
+``` java
 DFEVar outEnable = inCounter.eq(inputDim - 1) & l.eq(loopLatencyVal - 1);	
 io.output(S_NAME, s, dfeFloat(8,24), outEnable);
 io.output(X_NAME, x, dfeFloat(8,24), outEnable);
@@ -125,7 +125,7 @@ The sections above explain the flow for all the streams except one: the weights.
 
 To do this, even before the first image is released, the weights are all written to RAM first. 
 
-```
+``` java
 Params wCounterParams = control.count.makeParams (MathUtils.bitsToAddress(nbWeight) + 1).withMax(nbWeight).withWrapMode(WrapMode.STOP_AT_MAX);
 Counter wCounter = control.count.makeCounter(wCounterParams);
 DFEVar readingW = wCounter.getCount() < nbWeight ? constant.var(true) : constant.var(false);
@@ -138,14 +138,14 @@ wMem.write(wCounter.getCount().cast(dfeUInt(MathUtils.bitsToAddress(nbWeight))),
 First, we create a counter that will count during a number of ticks equivalent to the number of weights. A boolean checks if the number of elapsed ticks is smaller than the number of weights. Weights are controlled in input to only be released when this condition is true. Finally, the weights are written in the memory at the address corresponding to the value of the counter.
 
 Some of our previous implementations must be adapted to only begin once the weights have been written to memory using the ~readingW condition:
-```
+``` java
 CounterChain chain = control.count.makeCounterChain(~readingW);
 DFEVector<DFEVar> input = io.input(IN_NAME, dfeFloat(8,24), ~readingW & h.eq(0) & l.eq(0));
 DFEVector<DFEVar> biases = io.input(B_NAME, outVec, ~readingW & w.eq(0) & l.eq(0));
 ```
 
 Each time a multiplication has to be performed between a weight and an input, the memory containing the weights is read at the corresponding address. The address depends on the input number and which output's dot product is being computed:
-```
+``` java
 DFEVar wcount = outCounter * inputDim + inCounter;
 DFEVar weight = wMem.read(wcount.cast(dfeUInt(MathUtils.bitsToAddress(nbWeight))));
 ```
@@ -166,14 +166,14 @@ As seen in the [Basics of DFE Applications](https://github.com/cyberbotics/optim
 
 It is important to understand that one manager will produce one .max file after compilation and represent one network architecture of a certain depth and number of neurons per layer. Here we make the choice to declare the size of each layer as hard-coded constants. 
 
-```
+``` java
 private static final int SIZE_LAYER_0 = 784; // input layer
 private static final int SIZE_LAYER_1 = 64; // hidden layer
 private static final int SIZE_LAYER_2 = 10; // output layer
 ```
 
 These constants can be used on the CPU side by adding the following lines of code to the custom manager:
-```
+``` java
 addMaxFileConstant("SIZE_LAYER_0", SIZE_LAYER_0);
 addMaxFileConstant("SIZE_LAYER_1", SIZE_LAYER_1);
 addMaxFileConstant("SIZE_LAYER_2", SIZE_LAYER_2);
@@ -185,7 +185,7 @@ The manager file is called ForwardPropBasicMAX5CManager.maxj and can be found [h
 
 ### Custom manager
 Because our desired application architecture involves multiple kernels and complex structure of input and output streams, we need to declare a custom manager in the main() function, named ForwardPropBasicMAX5CManager:
-```
+``` java
 EngineParameters params = new EngineParameters(args);
 ForwardPropBasicMAX5CManager mgr = new ForwardPropBasicMAX5CManager(params);
 ```
@@ -193,7 +193,7 @@ This manager object allows to define the structure and connections between all t
 
 The first step to perform in the custom manager is to define the kernels for our network. In our case we want two layers, therefore two kernels are declared. Integer values are passed as arguments to the kernels. These java variables allow to set the size of the scalar inputs and the size of the memories on the kernel side. They can be find in the Kernel sections above on this page.  
 
-```
+``` java
 private final String KERNEL_NAME1 = "FHIDDENLAYER_KERNEL";
 private final String KERNEL_NAME2 = "FOUTPUTLAYER_KERNEL";
 
@@ -204,19 +204,19 @@ KernelBlock kernelBlock2 = addKernel(kernel2);
 ```
 
 Then we need to set the input streams for the first kernel. As seen in the description of the kernel, the inputs are the weights, biases and input images. The following piece of code allows to get stream from the CPU and head them to the first kernel:
-```
+``` java
 kernelBlock1.getInput(FLinearLayerBasicKernel.IN_NAME) <== addStreamFromCPU("input");
 kernelBlock1.getInput(FLinearLayerBasicKernel.W_NAME) <== addStreamFromCPU("weights1");
 kernelBlock1.getInput(FLinearLayerBasicKernel.B_NAME) <== addStreamFromCPU("biases1");
 ```
 
 Then we need to get the synaptic weight s output of the first kernel and connect it to the CPU:
-```
+``` java
 addStreamToCPU("s1") <== kernelBlock1.getOutput(FLinearLayerBasicKernel.S_NAME);
 ```
 
 There is a particularity for the activation x output. It needs to be connected to two different streams: one to the CPU and the other one to the second layer as input. To perform this, Maxcompiler provides the Fanout block. It allows to create two connections from one output.
-```
+``` java
 // Create Fanout and get the output of the first layer
 Fanout x1Fanout = fanout("x1Fanout"); 
 x1Fanout.getInput() <== kernelBlock1.getOutput(FLinearLayerBasicKernel.X_NAME);
@@ -227,7 +227,7 @@ kernelBlock2.getInput(FLinearLayerBasicKernel.IN_NAME) <== x1Fanout.addOutput("x
 ```
 
 Finally, we connect the two other inputs and the outputs of the second kernel to the CPU:
-```
+``` java
 kernelBlock2.getInput(FLinearLayerBasicKernel.W_NAME) <== addStreamFromCPU("weights2");
 kernelBlock2.getInput(FLinearLayerBasicKernel.B_NAME) <== addStreamFromCPU("biases2");
 		
@@ -247,23 +247,23 @@ The next step is to define the engine interface. This SLiC (Simple Live CPU) int
 
 The first task is to define the parameters that need to be given from the CPU code. In this case, the batch size (number of images in the input stream) needs to be passed as parameter from the CPU. This parameter can then be used by the engine interface to set stream sizes and number of ticks (see below).
 
-```
+``` java
 InterfaceParam BS = ei.addParam("BS", CPUTypes.INT64);  // batch size
 ```
 The value of the Autoloop offset (see [Dot product computation](https://github.com/cyberbotics/optima/wiki/Forward-Propagation-on-DFE:-Structure#dot-product-computation)) must also be known to set the number of ticks. The following piece of code allows to set them as parameters:
-```
+``` java
 InterfaceParam L1 = ei.getAutoLoopOffset(KERNEL_NAME1, FLinearLayerBasicKernel.OFFSET); // automatic offset for layer 1
 InterfaceParam L2 = ei.getAutoLoopOffset(KERNEL_NAME2, FLinearLayerBasicKernel.OFFSET); // automatic offset for layer 2
 ```
 Now all necessary parameters are known and the settings of each kernel can be made. Each kernel must know for how many ticks it needs to run. For the layer kernels it corresponds to the time for writing the weights into the RAM added to the number of clock cycles needed for computing all dot products. Concerning the weights, it is simply equal to their amount. For the dot products, the outer loop chain counter must finish its loop a number of times equivalent to the batch size.
 
-```
+``` java
 ei.setTicks(KERNEL_NAME1, SIZE_LAYER_0 * SIZE_LAYER_1 * L1 * BS + SIZE_LAYER_0 * SIZE_LAYER_1);
 ei.setTicks(KERNEL_NAME2, SIZE_LAYER_1 * SIZE_LAYER_2 * L2 * BS + SIZE_LAYER_1 * SIZE_LAYER_2);
 ```
 
 Next the kernel scalars are set. Note that here we use the hard coded values, but these scalars could also have been parameters added from the CPU.
-```
+``` java
 ei.setScalar(KERNEL_NAME1, FLinearLayerBasicKernel.INSIZE_NAME, SIZE_LAYER_0);
 ei.setScalar(KERNEL_NAME1, FLinearLayerBasicKernel.OUTSIZE_NAME, SIZE_LAYER_1);
 ei.setScalar(KERNEL_NAME2, FLinearLayerBasicKernel.INSIZE_NAME, SIZE_LAYER_1);
@@ -271,7 +271,7 @@ ei.setScalar(KERNEL_NAME2, FLinearLayerBasicKernel.OUTSIZE_NAME, SIZE_LAYER_2);
 ``` 
 
 The streams from and to the CPU must also be set to the engine interface. It allows to define their respective size.
-```
+``` java
 private final CPUTypes cpuT = CPUTypes.FLOAT;
 
 ei.setStream("input", cpuT, cpuT.sizeInBytes() * SIZE_LAYER_0 * BS);
@@ -287,7 +287,7 @@ ei.setStream("x2", cpuT, cpuT.sizeInBytes() * SIZE_LAYER_2 * BS);
 
 Finally, there is a way to tell the max file to ignore certain parameters and not request a value from the CPU side. This is the case for the Autoloop offset parameters, which are set from the kernel side.
 
-```
+``` java
 ei.ignoreAutoLoopOffset(KERNEL_NAME1, FLinearLayerBasicKernel.OFFSET);
 ei.ignoreAutoLoopOffset(KERNEL_NAME2, FLinearLayerBasicKernel.OFFSET);
 ```
@@ -296,7 +296,7 @@ ei.ignoreAutoLoopOffset(KERNEL_NAME2, FLinearLayerBasicKernel.OFFSET);
 The code to run the compiled .max file from the CPU is very similar to the one to test the [performance of the inference on CPU](https://github.com/cyberbotics/optima/wiki/Forward-Propagation-on-CPU:-Tests-and-Results). The main difference is that there is no network object defined, because the structure is already all created on the max file side. The inputs are loaded the same way from the MNIST dataset. 
 
 Two header files must be included to the application: 
-```
+``` cpp
 #include <MaxSLiCInterface.h>
 #include "BasicForwardProp.h"
 ```
@@ -307,7 +307,7 @@ The function forward_prop_dfe() is specific to this file and allows to run the m
 ### Maxfile and engine
 The maxfile is declared using a custom type and its value set with its init() method. An engine on which the max file is loaded is also declared.
 
-```
+``` cpp
 max_file_t *max_file;
 max_engine_t *max_engine;
 
@@ -316,7 +316,7 @@ max_engine = max_load(max_file, "*");
 ```
 ### Loading weights and biases
 The trained weights and biases are loaded from the model text files into 2D vectors.
-```
+``` cpp
 vector<vector<float>> allWeights = load_weights();
 vector<vector<float>> allBiases = load_biases(batchSize);
 ```
@@ -325,7 +325,7 @@ vector<vector<float>> allBiases = load_biases(batchSize);
 The next step consists in setting the engine interface parameters that we defined on the manager side.
 
 We first need to declare output vectors of correct size.
-```
+``` cpp
 vector<float> s1(BasicForwardProp_SIZE_LAYER_1 * batchSize);
 vector<float> x1(BasicForwardProp_SIZE_LAYER_1 * batchSize);
 vector<float> s2(BasicForwardProp_SIZE_LAYER_2 * batchSize);
@@ -335,7 +335,7 @@ Note the constant values which were set in the custom manager (see [Manager](htt
 
 An action object allows to define all the input and output streams and parameters. The use of a fanout block implies that we have to tell it which connections to enable from the CPU side. In this case we want all of them to be enabled. Therefore the routing_string contains both outputs of the fanout.
 
-```
+``` cpp
 BasicForwardProp_actions_t actions;
 
 actions.instream_weights1 = allWeights[0].data();
@@ -354,11 +354,11 @@ actions.param_BS = batchSize;
 ```
 ### Run the DFE application
 The following command runs the engine with the actions defined above.
-```
+``` cpp
 BasicForwardProp_run(max_engine, &actions);
 ```
 When the execution terminates, the max file can be unloaded from the engine. The output vectors now contain the data from the DFE.
-```
+``` cpp
 max_unload(max_engine);
 ```
 
