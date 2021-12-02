@@ -746,7 +746,7 @@ Result #12 shows the execution time of the second (and next) _ForwardProp\_run()
 
 </div>
 
-This offset is usually not a problem for DFE applications. In general, they are larger and the offset becomes negligible compared to the execution time of the compuation part. In the context of this work, this is not a problem either, because the future goal is to implement forward propagation in real-time simulation. This means that the input evaluation is done for each image individually and sequentially. The initialization offset will therefore only be present for the first image when the robot is launched.
+This offset is usually not a problem for DFE applications. In general, applications are larger and the offset becomes negligible compared to the execution time of the compuation part. In the context of this work, this is not a problem either, because the future goal is to implement forward propagation in real-time simulation. This means that the input evaluation is done for each image individually and sequentially. The initialization offset will therefore only be present for the first image when the robot is launched.
 
 ## Final optimization
 
