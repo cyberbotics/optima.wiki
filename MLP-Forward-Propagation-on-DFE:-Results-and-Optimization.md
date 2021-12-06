@@ -444,9 +444,9 @@ Result with ID#7 shows the execution time with fixed point representation. Other
 
 Note that from ID #7, the theoretical time takes the offset of transferring data to the FPGA in account and neglects the second kernel computation as it is executed in parallel of the first one and is significantly smaller in computation size. The execution times becoming of the order of the millisecond, the order of magnitude of these factors are the same and it becomes important to take them correctly in account to accurately make time predictions. 
 
-The transfer of the data can be accurately predicted: it is simply the size of the data divided by the bandwith of the PCIe connection between the CPU and the FPGA. Here, we transmit 60000 images of 784 int32 numbers. The weights and bias are negligible compared to the image data. The image data is coded on 32 bits integers and the PCIe connection has a bandwidth of 16Gb/s. This means that the transfer of all images takes ~47ms. 
+The transfer of the data can be accurately predicted: it is simply the size of the data divided by the bandwith of the PCIe connection between the CPU and the FPGA. Here, we transmit 60000 images of 784 int32 numbers. The weights and bias are negligible compared to the image data. The image data is coded on 32 bits integers and the PCIe connection has a bandwidth of 32Gb/s. This means that the transfer of all images takes ~47ms. 
 
-We can observe that the time is approximately divided by a factor of 12 between the floating point implementation and the equivalent fixed point one, which is consistent with the latency duration. There is still an offset of ~30 ms between the theory and the real elapsed time that is discussed in a further section: [Initialization offset](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-DFE:-Results-and-Optimization#initialization-offset).
+We can observe that the time is approximately divided by a factor of 12 between the floating point implementation and the equivalent fixed point one, which is consistent with the latency duration. There is still an offset of ~30 ms between the theory and the real elapsed time that is discussed in a further section: [Initialization offset](#initialization-offset).
 
 ## Higher DFE clock frequency
 The execution time can also be improved by simply increasing the frequency of the FPGA. The default clock frequency is 100 MHz. For the MAX5C engine, the frequency can be set up to 300 MHz for a simple design which takes less than 80% of the chip.
@@ -524,7 +524,7 @@ The following table shows the improvement in the results with higher clock frequ
 
 </div>
 
-Only the computation time is divided by a factor of 2 for 200MHz and 3 for 300MHz so the total execution time (which includes the data transfer and the remaining offset discussed in section [Initialization offset](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-DFE:-Results-and-Optimization#initialization-offset)) isn't proportional to the frequency. The last result of the table (ID #10) is executed with a bigger output vector size.
+Only the computation time is divided by a factor of 2 for 200MHz and 3 for 300MHz so the total execution time (which includes the data transfer and the remaining offset discussed in section [Initialization offset](#initialization-offset)) isn't proportional to the frequency. The last result of the table (ID #10) is executed with a bigger output vector size.
 
 ## Fixed point type size
 The execution time is becoming shorter and shorter and the I/O transfer is slowly turning into a main bottleneck. The current implementation consists in normalizing the images on CPU side and sending them in fixed point representation to the DFE. As seen in previous sections, the integers are stored in 32 bits and it takes approximately 50ms for this transfer. 
@@ -599,14 +599,76 @@ The following table shows the gain in time between the previous best implementat
             <td>0.057s</td>
             <td>0.082s</td>
             <td>0.112s</td>
-            <td>0.0565s</td>
+            <td>0.056s</td>
         </tr>
     </tbody>
 </table>
 
 </div>
 
-We observe that the execution time is ~35ms shorter and that the transfer is now only taking ~11ms for 60'000 images. As mentioned previously, the large visible offset between observed and theoretical time will be discussed in the [Initialization offset](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-DFE:-Results-and-Optimization#initialization-offset) section.
+We observe that the execution time is ~35ms shorter and that the transfer is now only taking ~11ms for 60'000 images. As mentioned previously, the large visible offset between observed and theoretical time will be discussed in the [Initialization offset](#initialization-offset) section.
+
+## Initialization offset
+In the last few sections, a quiet large difference between the practical and theoretical values can be observed. This offset is neither linked to the I/O transfer, nor the computation as these are already taken in account. It turns out that there is an initialization offset on the engines. This latency is the same, whatever the size of the input stream. It is equal to 40-45 ms. It can easily be observed by using the DFE several times without unloading it from its .max file. In this case only the first execution has this offset, the following ones are very close to the theoretical value.
+
+``` cpp
+max_engine_t *max_engine;
+max_engine = max_load(max_file, "*");
+
+ForwardProp_run(max_engine, &actions); // Exec time = I/O transfer + computation + init
+ForwardProp_run(max_engine, &actions); // Exec time = I/O transfer + computation
+ForwardProp_run(max_engine, &actions); // Exec time = I/O transfer + computation
+
+max_unload(max_engine);
+```
+
+Result #11a shows the execution time of the first _ForwardProp\_run()_ command. Result #11b shows the execution time of the second (and next) _ForwardProp\_run()_ command(s). The initialization latency is not visible anymore. There is still a small overhead caused by the interface between the CPU and the engine. This offset is related to the size of the input.
+
+<div align=center>
+
+<table>
+    <thead>
+        <tr>
+            <th>Result ID</th>
+            <th>Input Dim1</th> 
+            <th>Input Dim2</th>     
+            <th>Output Dim1</th>
+            <th>Output Dim2</th>
+            <th>10'000 images</th>
+            <th>30'000 images</th>
+            <th>60'000 images</th>
+            <th>Theoretical time</th>
+        </tr>
+    </thead>
+    <tbody>      
+        <tr>
+            <td>11a</td>
+            <td>28</td>
+            <td>32</td>
+            <td>8</td>
+            <td>1</td> 
+            <td>0.057s</td>
+            <td>0.082s</td>
+            <td>0.112s</td>
+            <td>0.056s</td>
+        </tr>
+        <tr>
+            <td>11b</td>
+            <td>28</td>
+            <td>32</td>
+            <td>8</td>
+            <td>1</td> 
+            <td>0.014s</td>
+            <td>0.036s</td>
+            <td>0.061s</td>
+            <td>0.056s</td>
+        </tr>
+    </tbody>
+</table>
+
+</div>
+
+The big initialization offset is usually not a problem for DFE applications. In general, applications are larger and the offset becomes negligible compared to the execution time of the compuation part. In the context of this work, this is not a problem either, because the future goal is to implement forward propagation in real-time simulation. This means that the input evaluation is done for each image individually and sequentially. The initialization offset will therefore only be present for the first image when the robot is launched.
 
 ## Stream replication
 All the previous implementations are parallelizing the operations in a single pipeline, taking advantage of logic availability to perform multiple simultaneous operations on a single input vector during one single clock cycle. This idea can be extended even further by replicating the pipeline multiple times to use more available logic on the engine. The complete pipeline can be replicated to perform all the previously described operations on other inputs at the same time.
@@ -680,27 +742,11 @@ for(int p = 0; p < P; p++){
 }
 ```
 
-Replicating the streams uses a lot of logic, as it physically reproduces the calculation pipeline in parallel on the engine. In fact, in this particular application, there is no advantage of using this solution over a larger input or output vector size. The majority of the logic is located in the computation of the dot product, so increasing the size of the output or input vectors would increase the logic in an almost similar quantity compared to full stream replication (see [Resource usage](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-DFE:-Results-and-Optimization#resource-usage)). This solution is therefore less efficient and complicates the code considerably, making the compilation time longer than for an equivalent optimization using larger vectors.
+Replicating the streams uses a lot of logic, as it physically reproduces the calculation pipeline in parallel on the engine. In fact, in this particular application, there is no advantage of using this solution over a larger input or output vector size. The majority of the logic is located in the computation of the dot product, so increasing the size of the output or input vectors would increase the logic in an almost similar quantity compared to full stream replication (see [Resource usage](#resources-usage)). This solution is therefore less efficient and complicates the code considerably, making the compilation time longer than for an equivalent optimization using larger vectors.
 
 In addition, it adds a large number of input and output streams to handle from the CPU, which are limited to 16 anyway. This solution would be more suitable for applications like convolutions where the results of each pipeline are combined and directly reused on the DFE and not sent back to the CPU.
 
-The results are not computed, as the solution is not efficient and interesting for this application. We can still guess that the computation time is proportional to the number of replicated streams. Logic usage is exposed in the [Resource usage](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-DFE:-Results-and-Optimization#resource-usage) section.
-
-## Initialization offset
-In the last few sections, a quiet large difference between the practical and theoretical values can be observed. This offset is neither linked to the I/O transfer, nor the computation as these are already taken in account. It turns out that there is an initialization offset on the engines. This latency is the same, whatever the size of the input stream. It is equal to 40-45 ms. It can easily be observed by using the DFE several times without unloading it from its .max file. In this case only the first execution has this offset, the following ones are very close to the theoretical value.
-
-``` cpp
-max_engine_t *max_engine;
-max_engine = max_load(max_file, "*");
-
-ForwardProp_run(max_engine, &actions); // Exec time = I/O transfer + computation + init
-ForwardProp_run(max_engine, &actions); // Exec time = I/O transfer + computation
-ForwardProp_run(max_engine, &actions); // Exec time = I/O transfer + computation
-
-max_unload(max_engine);
-```
-
-Result #12 shows the execution time of the second (and next) _ForwardProp\_run()_ commnand. The initialization latency is not visible anymore.
+The following table compares both approaches: result ID #12 is using a higher output vector size and result ID #13 is using stream replication.
 
 <div align=center>
 
@@ -708,6 +754,7 @@ Result #12 shows the execution time of the second (and next) _ForwardProp\_run()
     <thead>
         <tr>
             <th>Result ID</th>
+            <th>Nb streams</th> 
             <th>Input Dim1</th> 
             <th>Input Dim2</th>     
             <th>Output Dim1</th>
@@ -721,49 +768,209 @@ Result #12 shows the execution time of the second (and next) _ForwardProp\_run()
     <tbody>      
         <tr>
             <td>11</td>
+            <td>1</td>
             <td>28</td>
             <td>32</td>
             <td>8</td>
             <td>1</td> 
-            <td>0.057s</td>
-            <td>0.082s</td>
-            <td>0.112s</td>
-            <td>0.0565s</td>
+            <td>0.014s</td>
+            <td>0.036s</td>
+            <td>0.061s</td>
+            <td>0.056s</td>
+        </tr>
+         <tr>
+            <td>12</td>
+            <td>1</td>
+            <td>28</td>
+            <td>32</td>
+            <td>16</td>
+            <td>1</td> 
+            <td>0.013s</td>
+            <td>0.032s</td>
+            <td>0.052s</td>
+            <td>0.045s</td>
         </tr>
         <tr>
-            <td>12</td>
+            <td>13</td>
+            <td>2</td>
             <td>28</td>
             <td>32</td>
             <td>8</td>
             <td>1</td> 
-            <td>s</td>
-            <td>s</td>
-            <td>s</td>
-            <td>0.0565s</td>
+            <td>0.015s</td>
+            <td>0.03s</td>
+            <td>0.053s</td>
+            <td>0.045s</td>
         </tr>
     </tbody>
 </table>
 
 </div>
 
-This offset is usually not a problem for DFE applications. In general, applications are larger and the offset becomes negligible compared to the execution time of the compuation part. In the context of this work, this is not a problem either, because the future goal is to implement forward propagation in real-time simulation. This means that the input evaluation is done for each image individually and sequentially. The initialization offset will therefore only be present for the first image when the robot is launched.
+The two implementations lead to the same execution time. The complexity of stream replication should therefore be avoided for this design, as a better and lighter solution exists. Logic usage is exposed in the [Resource usage](#resources-usage) section.
 
-## Final optimization
+## Limitations and final optimization
+A large number of solutions to optimize the DFE desing have been described in the previous sections. Unfortunately these are limited by several factors and cannot simply be extended indefinitely, including the size of the input and output vectors.
 
-## Resource usage
+The limiting factors discussed so far are the data transfer between the CPU and the FPGA chip, and the overhead involved in interfacing the two components. The number of available resources also limits the design optimization. This aspect is discussed in more detail in the [Resources Usage](#resources-usage) section. 
+
+Another important factor to take into account is the timing. Indeed, in the [Higher DFE clock frequency](#higher-dfe-clock-frequency) section, the frequency was increased to 300MHz. A high clock rate and a complex design can lead to a timing failure when performing operations in the pipeline. If two registers that store the values of two consecutive pipeline operations are too far apart, the time between two clock cycles may be too short (3.333 ns for 300MHz for example). Logical operations and interconnections induce delay. The frequency must be adapted accordingly to avoid timing failures.
+
+Taking all these factors into account, the most optimized design found and compiled for this work is result ID #14 and shown in the following table. It is compared to the best [CPU results](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-CPU:-Tests-and-Results#timing) obtained.
+
+<div align=center>
+
+<table>
+    <thead>
+        <tr>
+            <th>Result ID</th>
+            <th>Clock Frequency</th>
+            <th>Input Dim1</th> 
+            <th>Input Dim2</th>     
+            <th>Output Dim1</th>
+            <th>Output Dim2</th>
+            <th>10'000 images</th>
+            <th>30'000 images</th>
+            <th>60'000 images</th>
+        </tr>
+    </thead>
+    <tbody>      
+        <tr>
+            <td>14</td> 
+            <td>180</td>
+            <td>49</td>
+            <td>32</td>
+            <td>16</td>
+            <td>1</td> 
+            <td>0.011s</td>
+            <td>0.025s</td>
+            <td>0.041s</td>
+        </tr>
+        <tr>
+            <td>CPU</td> 
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td> 
+            <td>0.043s</td>
+            <td>0.075s</td>
+            <td>0.110s</td>
+        </tr>
+        <tr>
+            <td>Gain</td> 
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td> 
+            <td>3.9x</td>
+            <td>3x</td>
+            <td>2.68x</td>
+        </tr>
+    </tbody>
+</table>
+
+</div>
+
+It involves respectively vectors of size 49 and 32 as input and 32 and 1 as output. The clock frequency is set to 180MHz. Gain factors are between 2,5 and 4. The interfacing between CPU and FPGA is related to the size
+
+## Multiple DFEs
+Eight DFEs are available on Jumax. Spreading the inputs over several DFEs still allows a fair comparison since both CPUs were used for the CPU results.
+
+Using multiple engines decreases the execution time but not significantly either. For such a simple design, the overhead of data transmission and CPU interfacing is too high to make a difference. This is because the Infiniband transfer bus is shared between each DFE. Two DFEs are sufficient to obtain the optimal result. 
+
+<div align=center>
+
+<table>
+    <thead>
+        <tr>
+            <th>Result ID</th>
+            <th>Nb DFEs</th>
+            <th>Clock Frequency</th>
+            <th>Input Dim1</th> 
+            <th>Input Dim2</th>     
+            <th>Output Dim1</th>
+            <th>Output Dim2</th>
+            <th>10'000 images</th>
+            <th>30'000 images</th>
+            <th>60'000 images</th>
+        </tr>
+    </thead>
+    <tbody>      
+        <tr>
+            <td>14</td> 
+            <td>1</td> 
+            <td>180</td>
+            <td>49</td>
+            <td>32</td>
+            <td>16</td>
+            <td>1</td> 
+            <td>0.011s</td>
+            <td>0.025s</td>
+            <td>0.041s</td>
+        </tr>
+        <tr>
+            <td>15</td> 
+            <td>2-8</td> 
+            <td>180</td>
+            <td>49</td>
+            <td>32</td>
+            <td>16</td>
+            <td>1</td> 
+            <td>0.009s</td>
+            <td>0.017s</td>
+            <td>0.033s</td>
+        </tr>
+        <tr>
+            <td>CPU</td> 
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td> 
+            <td>0.043s</td>
+            <td>0.075s</td>
+            <td>0.110s</td>
+        </tr>
+        <tr>
+            <td>Gain</td>
+            <td>-</td> 
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td> 
+            <td>4.78x</td>
+            <td>4.41x</td>
+            <td>3.33x</td>
+        </tr>
+    </tbody>
+</table>
+
+</div>
+
+## Resources usage
 In the [Basic design section](#basic-design), a first overview of the resources used is presented, as well as the role of each type on the FPGA. The following graph shows the resources usage for each previous presented optimization result. The corresponding optimization solution is labelled under the graph for clarity.
 
-GRAPH
+<div align=center>
+ <img src="https://github.com/cyberbotics/optima/blob/main/docs/images/resources_usage_graph.png" alt="Stream Replication" width="800"/><br>
+Schema of the input splitting and the parallel processing of each part of the stream using replication of the operation pipeline.
+
+</div>
 
 5 first results = linear scaling of logic DSP and ram when doubling in and out vectors. Loop tiling is low. increasing freq = nothing. DSP are used in the Dot product so it grows proportionally to the number of dot products done each clock cycle. RAM is also growing because if the number of ports used is larger -> the memory is duplicated. Memory are also FIFOs and for input vectors so it doesn't scale as fast DSP but still has a affine relation with design and nb calculations. #11 is the fixed8 implementation. DSP and RAM are not impacted, but logic yes -> normalization process involves casting the input to fixed point + mu and std from float + applying a division which is highly computational intensive.
 
 Results 13 and 14 compare stream replication with larger vector size. As exposed in the [Stream replication](#stream-replication) section, the resources are significantly higher for the same execution time. Therefore stream replication is not an interesting solution for this application.
 
-## Multiple DFEs
-Decrease time but overhead for a simple application like this one.
-
 ## Conclusion
-Graph of overall improvement with CPU line
+The following graph summarizes the results obtained through the complete optimization process. It shows the execution time for 60'000 images on the DFEs. The orange dashed line corresponds to the best CPU results (see [CPU results](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-CPU:-Tests-and-Results#timing) for more details). Vector sizes and clock frequency is also displayed.
+
+<div align=center>
+ <img src="https://github.com/cyberbotics/optima/blob/main/docs/images/resources_usage_graph.png" alt="Stream Replication" width="800"/><br>
+Schema of the input splitting and the parallel processing of each part of the stream using replication of the operation pipeline.
+</div>
 
 Limits = i/o + logic on board. Here the design is relatively simple (1 layer of size 64). It means that the logic is only ... % and the computation time is negligible compared to the transfer of data which is large (205MB).
 
@@ -772,5 +979,4 @@ The input is not large -> vector of size 784 to avoid using RAM for the input. T
 Solution = better transfer bus
 
 Larger networks would lead to a larger gap with the CPU. Indeed, the calculation part would be more important than the data transfer and would leave more room for parallelization. 
-
 
