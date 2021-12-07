@@ -1015,6 +1015,7 @@ The following graph summarizes the results obtained through the complete optimiz
  <img src="https://github.com/cyberbotics/optima/blob/main/docs/images/execution_time_graph.png" alt="Execution times" width="800"/><br>
  Execution times for each presented result on 60'000 MNIST images along with corresponding clock frequency and vector sizes. The corresponding CPU best result is shown with the orange dashed line.
 </div>
+<br>
 
 The following graph shows the same curve but for the three different quantities of images (10'000, 30'000 and 60'000). The dashed lines show the corresponding best CPU results.
 
@@ -1022,6 +1023,7 @@ The following graph shows the same curve but for the three different quantities 
  <img src="https://github.com/cyberbotics/optima/blob/main/docs/images/exec_times_images.png" alt="Execution times" width="800"/><br>
 Execution times for each presented result on different MNIST images numbers with the corresponding CPU best result (dashed lines).
 </div>
+<br>
 
 As explained, CPU multithreading would be more efficient with a larger problem size. This explains why 60'000 images give a smaller gain than 10'000 inputs. But, at a very high number of inputs, this would also be compensated by memory growth and slower access to it. The overhead of using multiple threads would increase as well as the CPU general efficiency. In general, CPU doesn't scale linearly with problem size.
 
