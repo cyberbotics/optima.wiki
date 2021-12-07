@@ -746,7 +746,7 @@ Replicating the streams uses a lot of logic, as it physically reproduces the cal
 
 In addition, it adds a large number of input and output streams to handle from the CPU, which are limited to 16 anyway. This solution would be more suitable for applications like convolutions where the results of each pipeline are combined and directly reused on the DFE and not sent back to the CPU.
 
-The following table compares both approaches: result ID #12 is using a higher output vector size and result ID #13 is using stream replication.
+The following table compares both approaches: result ID #12 is using a higher output vector size and result ID #13 is using 2 replicated streams.
 
 <div align=center>
 
@@ -952,6 +952,39 @@ Using multiple engines decreases the execution time but not significantly either
 </div>
 
 With multiple engines, the gains are between 3.33 and 5, depending on the number of images for the same reason as explained in the previous section.
+
+Max files can be loaded on multiple engines using a for-loop:
+
+``` c
+max_file_t *max_file;
+max_engine_t *max_engines[numEngines];
+max_file = FixedForwardProp_init();
+for(int i = 0; i < numEngines; i++){
+    max_engines[i] = max_load(max_file, "*");
+}
+```
+
+A non-blocking run command exists to execute actions on the engine and waiting for the result. This way all engines are executed simultaneously.
+
+```c
+max_run_t *runs[numEngines];
+
+for(int i = 0; i < numEngines; i++){
+    runs[i] = ForwardProp_run_nonblock(max_engines[i], &actions[i]);
+}
+for(int i = 0; i < numEngines; i++){
+    max_wait(runs[i]);
+}
+```
+
+Finally to unload all engines:
+```c
+for(int i = 0; i < numEngines; i++){
+    max_unload(max_engines[i]);
+}
+```
+
+The kernel and manager codes implementing results #7 to #15 can be found here: [FLinearLayerFixedKernel.maxj]() and [ForwardPropFixedMAX5CManager.maxj](). The associated CPU file is here: [fixed-forward-test.cpp]() ADD LINKS !!!
 
 ## Resources usage
 In the [Basic design section](#basic-design), a first overview of the resources used is presented, as well as the role of each type on the FPGA. The following graph shows the resources usage for each previous presented optimization result. The corresponding optimization solution is labelled under the graph for clarity.
