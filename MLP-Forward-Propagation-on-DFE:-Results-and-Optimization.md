@@ -955,7 +955,7 @@ With multiple engines, the gains are between 3.33 and 5, depending on the number
 
 Max files can be loaded on multiple engines using a for-loop:
 
-``` c
+``` cpp
 max_file_t *max_file;
 max_engine_t *max_engines[numEngines];
 max_file = FixedForwardProp_init();
@@ -966,7 +966,7 @@ for(int i = 0; i < numEngines; i++){
 
 A non-blocking run command exists to execute actions on the engine and waiting for the result. This way all engines are executed simultaneously.
 
-```c
+```cpp
 max_run_t *runs[numEngines];
 
 for(int i = 0; i < numEngines; i++){
@@ -978,7 +978,7 @@ for(int i = 0; i < numEngines; i++){
 ```
 
 Finally to unload all engines:
-```c
+```cpp
 for(int i = 0; i < numEngines; i++){
     max_unload(max_engines[i]);
 }
@@ -1013,7 +1013,7 @@ The following graph summarizes the results obtained through the complete optimiz
 
 <div align=center>
  <img src="https://github.com/cyberbotics/optima/blob/main/docs/images/execution_time_graph.png" alt="Execution times" width="800"/><br>
-Execution times for each presented result on 60'000 MNIST images along with corresponding clock frequency and vector sizes. The corresponding CPU best result is shown with the orange dashed line.
+ Execution times for each presented result on 60'000 MNIST images along with corresponding clock frequency and vector sizes. The corresponding CPU best result is shown with the orange dashed line.
 </div>
 
 The following graph shows the same curve but for the three different quantities of images (10'000, 30'000 and 60'000). The dashed lines show the corresponding best CPU results.
@@ -1025,7 +1025,7 @@ Execution times for each presented result on different MNIST images numbers with
 
 As explained, CPU multithreading would be more efficient with a larger problem size. This explains why 60'000 images give a smaller gain than 10'000 inputs. But, at a very high number of inputs, this would also be compensated by memory growth and slower access to it. The overhead of using multiple threads would increase as well as the CPU general efficiency. In general, CPU doesn't scale linearly with problem size.
 
-Limits = i/o + logic on board. This is a rather simple design. Larger networks would lead to a larger gap with the CPU. Indeed, the calculation part would be more important than the data transfer and would leave more room for parallelization. 
+As mentioned in a previous section, limits are not only the computation part but also by the data transfer and by some interfacing between the CPU and the FPGA. The toy example presented in this chapter is a rather simple design. Larger networks would lead to a larger gap with the CPU. Indeed, the calculation part would be more important than the data transfer. 
 
 Problem of going higher even if logic available. Solutions (but also downsides) to still improve.
 
