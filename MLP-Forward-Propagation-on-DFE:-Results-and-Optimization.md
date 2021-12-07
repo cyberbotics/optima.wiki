@@ -873,7 +873,7 @@ Taking all these factors into account, the most optimized design found and compi
 
 </div>
 
-It involves respectively vectors of size 49 and 32 as input and 32 and 1 as output. The clock frequency is set to 180MHz. Gain factors are between 2,5 and 4. The interfacing between CPU and FPGA is related to the size
+It involves respectively vectors of size 49 and 32 as input and 32 and 1 as output. The clock frequency is set to 180MHz. Gain factors are between 2,5 and 4. For a smaller number of images, the gain is a bit larger, probably because the times are so low that the threads of the CPU don't work at full efficiency for long enough. For a larger number of images, the threads run for a longer time, inducing a higher efficiency and therefore a better CPU performance.
 
 ## Multiple DFEs
 Eight DFEs are available on Jumax. Spreading the inputs over several DFEs still allows a fair comparison since both CPUs were used for the CPU results.
@@ -951,32 +951,50 @@ Using multiple engines decreases the execution time but not significantly either
 
 </div>
 
+With multiple engines, the gains are between 3.33 and 5, depending on the number of images for the same reason as explained in the previous section.
+
 ## Resources usage
 In the [Basic design section](#basic-design), a first overview of the resources used is presented, as well as the role of each type on the FPGA. The following graph shows the resources usage for each previous presented optimization result. The corresponding optimization solution is labelled under the graph for clarity.
 
 <div align=center>
- <img src="https://github.com/cyberbotics/optima/blob/main/docs/images/resources_usage_graph.png" alt="Stream Replication" width="800"/><br>
-Schema of the input splitting and the parallel processing of each part of the stream using replication of the operation pipeline.
+ <img src="https://github.com/cyberbotics/optima/blob/main/docs/images/resources_usage_graph.png" alt="Resources usage" width="800"/><br>
+Graph of the resources usage per result in percentage of the available resources on a Jumax DFE.
 
 </div>
+<br>
 
-5 first results = linear scaling of logic DSP and ram when doubling in and out vectors. Loop tiling is low. increasing freq = nothing. DSP are used in the Dot product so it grows proportionally to the number of dot products done each clock cycle. RAM is also growing because if the number of ports used is larger -> the memory is duplicated. Memory are also FIFOs and for input vectors so it doesn't scale as fast DSP but still has a affine relation with design and nb calculations. #11 is the fixed8 implementation. DSP and RAM are not impacted, but logic yes -> normalization process involves casting the input to fixed point + mu and std from float + applying a division which is highly computational intensive.
+The five first results show a linear scaling of logic blocks, DSPs and RAM when doubling input and output vectors. This result is very intuitive, as the compiler duplicates the logic usage to perform parallelized operations. DSPs are used in the dot product computation for multiplications so it grows linearly with the number of dot products done at each clock cycle. Memory is also growing because if the increasing the output vector implies adding multiple read ports to the memory and therefore it gets duplicated. Memory also includes FIFOs and storing the input vectors so it doesn't scale as fast as DSPs but still has an affine relation with design and computation size. 
 
-Results 13 and 14 compare stream replication with larger vector size. As exposed in the [Stream replication](#stream-replication) section, the resources are significantly higher for the same execution time. Therefore stream replication is not an interesting solution for this application.
+Loop tiling optimization gets rid of the latency but doesn't perform any simultaneous dot products. Therefore the number of DSPs drops for this solution. 
+
+Increasing the frequency doesn't impact the resources usage.
+
+Result ID #11 corresponds to the implementation of the 8 bits-sized data for I/O transfer. DSPs and Memory are not impacted, but LookUp Tables and Flip-Flops are. This behavior comes from the normalization that is now done on the FPGA. Casting the values of the mean and standard deviation in fixed-point representation and performing a high number of divisions are two very expensive operations in logic.
+
+Results ID #13 and #14 compare stream replication with larger vector size. As exposed in the [Stream replication](#stream-replication) section, the resources are significantly higher for the same execution time. Therefore stream replication is not an interesting solution for this application.
+
+The final resources usage is around 20% of logic blocks, 50% of DSPs and 33% of RAM.
 
 ## Conclusion
-The following graph summarizes the results obtained through the complete optimization process. It shows the execution time for 60'000 images on the DFEs. The orange dashed line corresponds to the best CPU results (see [CPU results](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-CPU:-Tests-and-Results#timing) for more details). Vector sizes and clock frequency is also displayed.
+The following graph summarizes the results obtained through the complete optimization process. It shows the execution time for 60'000 images on the DFEs. The orange dashed line corresponds to the best CPU results (see [CPU results](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-CPU:-Tests-and-Results#timing) for more details). Vector sizes and clock frequency are also displayed.
 
 <div align=center>
- <img src="https://github.com/cyberbotics/optima/blob/main/docs/images/resources_usage_graph.png" alt="Stream Replication" width="800"/><br>
-Schema of the input splitting and the parallel processing of each part of the stream using replication of the operation pipeline.
+ <img src="https://github.com/cyberbotics/optima/blob/main/docs/images/execution_time_graph.png" alt="Execution times" width="800"/><br>
+Execution times for each presented result on 60'000 MNIST images along with corresponding clock frequency and vector sizes. The corresponding CPU best result is shown with the orange dashed line.
 </div>
 
-Limits = i/o + logic on board. Here the design is relatively simple (1 layer of size 64). It means that the logic is only ... % and the computation time is negligible compared to the transfer of data which is large (205MB).
+The following graph shows the same curve but for the three different quantities of images (10'000, 30'000 and 60'000). The dashed lines show the corresponding best CPU results.
 
-The input is not large -> vector of size 784 to avoid using RAM for the input. This way we win in memory space + memory timing. But here not really important because we have enough memory and bottleneck is transfer.
+<div align=center>
+ <img src="https://github.com/cyberbotics/optima/blob/main/docs/images/exec_times_images.png" alt="Execution times" width="800"/><br>
+Execution times for each presented result on different MNIST images numbers with the corresponding CPU best result (dashed lines).
+</div>
 
-Solution = better transfer bus
+As explained, CPU multithreading would be more efficient with a larger problem size. This explains why 60'000 images give a smaller gain than 10'000 inputs. But, at a very high number of inputs, this would also be compensated by memory growth and slower access to it. The overhead of using multiple threads would increase as well as the CPU general efficiency. In general, CPU doesn't scale linearly with problem size.
 
-Larger networks would lead to a larger gap with the CPU. Indeed, the calculation part would be more important than the data transfer and would leave more room for parallelization. 
+Limits = i/o + logic on board. This is a rather simple design. Larger networks would lead to a larger gap with the CPU. Indeed, the calculation part would be more important than the data transfer and would leave more room for parallelization. 
+
+Problem of going higher even if logic available. Solutions (but also downsides) to still improve.
+
+Not really important here, as the problems are very specific to this particular implementation and the improvement wouldn't be very high. Also focusing on the next part involving simulation is much more important.
 
