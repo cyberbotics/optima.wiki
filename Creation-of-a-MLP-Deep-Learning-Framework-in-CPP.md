@@ -154,7 +154,7 @@ To reproduce these output files, the following procedure can be applied:
 * Run the produced executable files
 * Execute the following command for each executable: `gprof executable >location/to/txt/results`
 
-The remaining bottlenecks are forward and back propagation. These two functions are optimized using FPGAs (see [Forward Propagation on DFE: Structure](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-DFE:-Structure)).
+The remaining bottlenecks are forward and back propagation.
 
 ## Results
 The framework is tested for 2 different networks with the following parameters:
