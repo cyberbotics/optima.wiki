@@ -18,7 +18,7 @@ There are 3 classes that allow to create a neural network:
 
 To create a Network object, the number of layers must be specified, as well as a vector of LinearLayer objects. To create a LinearLayer object, the number of neurons is specified as well as the size of the previous layer to initialize the number of weights for each neuron.
 
-The weights and biases of each neurons are automatically initialized using a normal distribution around zero with a small standard deviation. This way, the activations don't explode or vanish during training. It becomes particularly important for deeper networks (see [Results](https://github.com/cyberbotics/optima/wiki/Creation-of-a-Deep-Learning-Framework-in-CPP#results)).
+The weights and biases of each neurons are automatically initialized using a normal distribution around zero with a small standard deviation. This way, the activations don't explode or vanish during training. It becomes particularly important for deeper networks (see [Results](#results)).
 
 ### Loading Dataset
 The MNIST dataset is used to evaluate the performance of the networks. It consists of hand-written digits (28x28 images) associated with their respective labels (zero to nine). 
