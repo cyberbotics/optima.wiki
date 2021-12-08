@@ -26,7 +26,7 @@ Notice the reduction pragma. Because each thread is incrementing the _nb\_test\_
 A last thing that needs to be changed for this optimization is the way the synaptic weights and activations are stored. Until now and in the training framework, they were stored in the global Network object. This was not a problem, because each image was computing its result independently and sequentially. But with multi-threading, multiple results are computed at the same time. The activations must now be stored locally in the current scope and output at the end only.
 
 ## Fixed-point adaptation 
-One key point to improve the execution time of neural networks inference is to use fixed point variables instead of floating point precision (see also [Forward Propagation on DFE: Results and Optimization](https://github.com/cyberbotics/optima/wiki/Forward-Propagation-on-DFE:-Results-and-Optimization)).
+One key point to improve the execution time of neural networks inference is to use fixed point variables instead of floating point precision (see also [Forward Propagation on DFE: Results and Optimization](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-DFE:-Results-and-Optimization#fixed-point-implementation)).
 
 The idea is to load floating point inputs, trained weights and biases and to convert them to a lower precision, using the following function: 
 ```
