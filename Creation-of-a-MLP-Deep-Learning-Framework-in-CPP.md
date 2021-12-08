@@ -138,7 +138,7 @@ At the end of the training, the program saves the computed weights and biases to
 ## Optimization
 Using a C++ profiler, the bottlenecks of the code can be observed. In the case of this project, the goal is to reduce the bottlenecks to get the fastest CPU code possible and also removing C++ functions bottlenecks that could not be improved using FPGAs.
 
-The first naive implementation of the framework can be found in the [MLP-train-framework-naive.cpp](https://github.com/cyberbotics/optima/blob/main/framework-dl-CPU/src/MLP-train-framework.cpp) source file. With the help of [Gprof](https://ftp.gnu.org/old-gnu/Manuals/gprof-2.9.1/html_mono/gprof.html), the time used by each function is listed in the [naive.txt](https://github.com/cyberbotics/optima/blob/main/framework-dl-CPU/optimization/naive.txt) file. These data correspond to a training of 10 epochs, on 6000 images and 1 hidden layer of 50 neurons.
+The first naive implementation of the framework can be found in the [MLP-train-framework-naive.cpp](https://github.com/cyberbotics/optima/blob/main/framework-dl-CPU/src/MLP-train-framework-naive.cpp) source file. With the help of [Gprof](https://ftp.gnu.org/old-gnu/Manuals/gprof-2.9.1/html_mono/gprof.html), the time used by each function is listed in the [naive.txt](https://github.com/cyberbotics/optima/blob/main/framework-dl-CPU/optimization/naive.txt) file. These data correspond to a training of 10 epochs, on 6000 images and 1 hidden layer of 50 neurons.
 
 The first bottleneck to solve is the call to the Network, LinearLayer and Neuron object vectors. Indeed, these values are retrieved several billion times in the _back_prop_ and _forward_prop_ functions. To counter this, a local neuron object is created in forward and backward propagation.
 
