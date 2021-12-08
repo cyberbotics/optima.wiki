@@ -123,8 +123,8 @@ The table below shows the results of different input vector size for both layers
             <td>8</td>
             <td>8</td>
             <td>7.95s</td>
-            <td>11.35s</td>
-            <td>22.65s</td>
+            <td>22.45s</td>
+            <td>45.47s</td>
             <td>45.73s</td>
         </tr>
         <tr>
