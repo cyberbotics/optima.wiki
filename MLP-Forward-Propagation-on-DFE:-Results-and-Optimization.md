@@ -873,7 +873,7 @@ Taking all these factors into account, the most optimized design found and compi
 
 </div>
 
-It involves respectively vectors of size 49 and 32 as input and 32 and 1 as output. The clock frequency is set to 180MHz. Gain factors are between 2,5 and 4. For a smaller number of images, the gain is a bit larger, probably because the times are so low that the threads of the CPU don't work at full efficiency for long enough. For a larger number of images, the threads run for a longer time, inducing a higher efficiency and therefore a better CPU performance.
+It involves respectively vectors of size 49 and 32 as input and 16 and 1 as output. The clock frequency is set to 180MHz. Gain factors are between 2,5 and 4. For a smaller number of images, the gain is a bit larger, probably because the times are so low that the threads of the CPU don't work at full efficiency for long enough. For a larger number of images, the threads run for a longer time, inducing a higher efficiency and therefore a better CPU performance.
 
 ## Multiple DFEs
 Eight DFEs are available on Jumax. Spreading the inputs over several DFEs still allows a fair comparison since both CPUs were used for the CPU results.
@@ -1004,7 +1004,7 @@ Increasing the frequency doesn't impact the resources usage.
 
 Result ID #11 corresponds to the implementation of the 8 bits-sized data for I/O transfer. DSPs and Memory are not impacted, but LookUp Tables and Flip-Flops are. This behavior comes from the normalization that is now done on the FPGA. Casting the values of the mean and standard deviation in fixed-point representation and performing a high number of divisions are two very expensive operations in logic.
 
-Results ID #13 and #14 compare stream replication with larger vector size. As exposed in the [Stream replication](#stream-replication) section, the resources are significantly higher for the same execution time. Therefore stream replication is not an interesting solution for this application.
+Results ID #12 and #13 compare stream replication with larger vector size. As exposed in the [Stream replication](#stream-replication) section, the resources are significantly higher for the same execution time. Therefore stream replication is not an interesting solution for this application.
 
 The final resources usage is around 20% of logic blocks, 50% of DSPs and 33% of RAM.
 
