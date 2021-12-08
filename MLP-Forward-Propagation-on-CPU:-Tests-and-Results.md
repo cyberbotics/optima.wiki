@@ -10,7 +10,7 @@ Two main differences can be noted. The first one is that the trained weights and
 
 As in the training framework, the number of misclassified images is computed and displayed at the end of the execution. 
 
-The complete implementation of the inference can be found in the [C++ code](https://github.com/cyberbotics/optima/blob/main/forward-test/src/forward-test-CPU.cpp).
+The complete implementation of the inference can be found in the [C++ code](https://github.com/cyberbotics/optima/blob/main/MLP-forward/src/forward-test-CPU.cpp).
 
 ## Multi-thread adaptation
 In order to perform a fair comparison between the CPU and FPGA implementations, adapting the application to multi-threading is almost mandatory. Multi-threaded programming allows to parallelize the execution of an application to a given number of threads of the CPU. In our case, parallelizing the execution of the forward propagation of each image is already a good way to optimize the execution time. On a 8-thread CPU, the application could compute the classification of 8 images (maybe a bit less, depending on CPU usage) at the same time.
