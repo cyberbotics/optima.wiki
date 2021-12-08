@@ -303,7 +303,7 @@ Two header files must be included to the application:
 #include <MaxSLiCInterface.h>
 #include "BasicForwardProp.h"
 ```
-Note that the name of the forward propagation maxfile depends on the compilation settings. Head to [Build with multiple managers](https://github.com/cyberbotics/optima/wiki/Compile-with-MaxCompiler#build-with-multiple-managers).
+Note that the name of the forward propagation maxfile depends on the compilation settings. Head to [Build with multiple managers](https://github.com/cyberbotics/optima/wiki/Compile-with-MaxCompiler#build-with-multiple-managers) for more information.
 
 The function forward_prop_dfe() is specific to this file and allows to run the maxfile on the DFE. The next sections detail the steps performed by the function.
 
