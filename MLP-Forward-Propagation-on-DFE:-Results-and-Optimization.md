@@ -990,7 +990,7 @@ The kernel and manager codes implementing results #7 to #15 can be found here: [
 In the [Basic design section](#basic-design), a first overview of the resources used is presented, as well as the role of each type on the FPGA. The following graph shows the resources usage for each previous presented optimization result. The corresponding optimization solution is labelled under the graph for clarity.
 
 <div align=center>
- <img src="https://github.com/cyberbotics/optima/blob/main/docs/images/resources_usage_graph.png" alt="Resources usage" width="800"/><br>
+ <img src="https://github.com/cyberbotics/optima/blob/main/docs/images/resources_usage_graph1.png" alt="Resources usage" width="800"/><br>
 Graph of the resources usage per result in percentage of the available resources on a Jumax DFE.
 
 </div>
@@ -1012,7 +1012,7 @@ The final resources usage is around 20% of logic blocks, 50% of DSPs and 33% of 
 The following graph summarizes the results obtained through the complete optimization process. It shows the execution time for 60'000 images on the DFEs. The orange dashed line corresponds to the best CPU results (see [CPU results](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-CPU:-Tests-and-Results#timing) for more details). Vector sizes and clock frequency are also displayed.
 
 <div align=center>
- <img src="https://github.com/cyberbotics/optima/blob/main/docs/images/execution_time_graph.png" alt="Execution times" width="800"/><br>
+ <img src="https://github.com/cyberbotics/optima/blob/main/docs/images/execution_time_graph1.png" alt="Execution times" width="800"/><br>
  Execution times for each presented result on 60'000 MNIST images along with corresponding clock frequency and vector sizes. The corresponding CPU best result is shown with the orange dashed line.
 </div>
 <br>
