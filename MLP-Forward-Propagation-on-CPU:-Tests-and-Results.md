@@ -133,7 +133,7 @@ The following table shows the number of misclassified images and the correspondi
 The results show that using a too small number of fractional bits to represent the floating point numbers leads to a too big loss in parameter accuracy which implies a bigger number of misclassified images. The use of 16 fractional bits is already sufficient to obtain almost the same correct classification rate as using floating points.
 
 ### Timing
-The following table shows the time in seconds needed to perform the complete forward propagation on the given number of images using the given type of variables (8 and 16 bits fixed-points and floats). The double AMD CPU is located on Jumax, while the Intel® one is from a local machine.
+The following table shows the time in seconds needed to perform the complete forward propagation on the given number of images using the given type of variables (16 bits fixed-points and floats). The double AMD CPU is located on Jumax, while the Intel® one is from a local machine.
 
 <div align="center">
 
