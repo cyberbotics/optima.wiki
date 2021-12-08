@@ -273,17 +273,17 @@ ei.setScalar(KERNEL_NAME2, FLinearLayerBasicKernel.INSIZE_NAME, SIZE_LAYER_1);
 ei.setScalar(KERNEL_NAME2, FLinearLayerBasicKernel.OUTSIZE_NAME, SIZE_LAYER_2);
 ``` 
 
-The streams from and to the CPU must also be set to the engine interface. It allows to define their respective size.
+The streams from and to the CPU must also be set to the engine interface. It allows to define their respective size. Notice the padding on the biases stream of the second layer. This is because the size of streams must be a multiple of 16, which is not the case without the additional padding.
 ``` java
 private final CPUTypes cpuT = CPUTypes.FLOAT;
 
 ei.setStream("input", cpuT, cpuT.sizeInBytes() * SIZE_LAYER_0 * BS);
 ei.setStream("weights1", cpuT, cpuT.sizeInBytes() * SIZE_LAYER_0 * SIZE_LAYER_1);
-ei.setStream("biases1", cpuT, cpuT.sizeInBytes() * SIZE_LAYER_1 * BS);
+ei.setStream("biases1", cpuT, cpuT.sizeInBytes() * SIZE_LAYER_1);
 ei.setStream("s1", cpuT, cpuT.sizeInBytes() * SIZE_LAYER_1 * BS);
 ei.setStream("x1", cpuT, cpuT.sizeInBytes() * SIZE_LAYER_1 * BS);
 ei.setStream("weights2", cpuT, cpuT.sizeInBytes() * SIZE_LAYER_1 * SIZE_LAYER_2);
-ei.setStream("biases2", cpuT, cpuT.sizeInBytes() * SIZE_LAYER_2 * BS);
+ei.setStream("biases2", cpuT, cpuT.sizeInBytes() * (SIZE_LAYER_2 + PADDING));
 ei.setStream("s2", cpuT, cpuT.sizeInBytes() * SIZE_LAYER_2 * BS);
 ei.setStream("x2", cpuT, cpuT.sizeInBytes() * SIZE_LAYER_2 * BS);
 ```
@@ -321,7 +321,7 @@ max_engine = max_load(max_file, "*");
 The trained weights and biases are loaded from the model text files into 2D vectors.
 ``` cpp
 vector<vector<float>> allWeights = load_weights();
-vector<vector<float>> allBiases = load_biases(batchSize);
+vector<vector<float>> allBiases = load_biases();
 ```
 
 ### SLiC interface actions
