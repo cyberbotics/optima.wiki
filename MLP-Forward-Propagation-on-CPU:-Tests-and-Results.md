@@ -18,7 +18,7 @@ In order to perform a fair comparison between the CPU and FPGA implementations, 
 [OpenMP](https://www.openmp.org/) is a library that allows to perform such adaptation easily. To import it, we simply include the _omp.h_ header file: `#include <omp.h>`.
 
 OpenMP provides a way to easily parallelize for-loops over all available threads. Placing the following line just before the for instruction looping over all images does the trick:
-``` cpp
+```cpp
 #pragma omp parallel for reduction(+:nb_test_errors)
 ```
 Notice the reduction pragma. Because each thread is incrementing the _nb\_test\_error_ variable, this may imply conflicts and wrong output values for this variable. The reduction pragma allows to tell the multi-threading to sum each variable independently on each thread and sum them together at the end.
@@ -29,7 +29,7 @@ A last thing that needs to be changed for this optimization is the way the synap
 One key point to improve the execution time of neural networks inference is to use fixed point variables instead of floating point precision (see also [Forward Propagation on DFE: Results and Optimization](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-DFE:-Results-and-Optimization#fixed-point-implementation)).
 
 The idea is to load floating point inputs, trained weights and biases and to convert them to a lower precision, using the following function: 
-```
+```cpp
 #define FIXED_POINT_FRACTIONAL_BITS 16
 typedef int32_t fixed_point_t;
 fixed_point_t float_to_fixedpt(float input)
@@ -40,7 +40,7 @@ fixed_point_t float_to_fixedpt(float input)
 The [conversion](https://embeddedartistry.com/blog/2018/07/12/simple-fixed-point-conversion-in-c/) is simply done by multiplying the input by the desired precision and round the obtained result. This rounding operation is where the loss of precision is occurring. To obtain a precision of 16 bits and handle signs, an int32 type must be used to avoid overflow.
 
 The multiplication of fixed point variables must also be reconsidered. The result of the multiplication must be divided by 2<sup>FIXED_POINT_FRACTIONAL_BITS</sup>. A rounding step is also useful to avoid losing to much accuracy. The following function shows how to perform these operations:
-```
+```cpp
 fixed_point_t fixed_mul(fixed_point_t a, fixed_point_t b)
 {
     fixed_point_t result;
@@ -59,7 +59,7 @@ The rest of the code is simply changed from float type to fixed_point_t type.
 The classification error result is not very important here. Therefore it is not a problem to load some images that were already used for the training part. This way, up to 60000 images can be loaded from the MNIST training dataset. 
 
 The most important point in these tests is the execution time. The tests are made on different number of images. The performance measurement is the execution time of the complete forward propagation of all loaded images. To measure precisely the time, the following piece of code can be used:
-```
+```cpp
 #include <sys/time.h>
 float elapsed_time = 0;
 struct timeval start;
