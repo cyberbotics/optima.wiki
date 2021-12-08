@@ -47,7 +47,7 @@ outputDim and inputDim are scalar input values which can be passed from the mana
 DFEVar inputDim = io.scalarInput(INSIZE_NAME, dfeUInt(MathUtils.bitsToAddress(inputSize+1))); 
 DFEVar outputDim = io.scalarInput(OUTSIZE_NAME, dfeUInt(MathUtils.bitsToAddress(outputSize+1))); 
 ```
-`MathUtils.bitsToAddress()` is a method which return the number of bits needed to store the value passed as argument (here inputSize and outputSize). These two arguments are java integers passed to the kernel at their initialization in the manager. For more information, head to this section: [Manager: Custom Manager](https://github.com/cyberbotics/optima/wiki/Forward-Propagation-on-DFE:-Structure#custom-manager).
+`MathUtils.bitsToAddress()` is a method which return the number of bits needed to store the value passed as argument (here inputSize and outputSize). These two arguments are java integers passed to the kernel at their initialization in the manager. For more information, head to this section: [Manager: Custom Manager](#custom-manager).
 
 ### Dot product computation
 The next step consists in computing the dot product between these input values and weights.
