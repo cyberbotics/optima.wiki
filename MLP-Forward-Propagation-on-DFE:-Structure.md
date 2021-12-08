@@ -1,5 +1,5 @@
 ## Goal
-Now that the [results of executing the forward propagation on CPU](https://github.com/cyberbotics/optima/wiki/Forward-Propagation-on-CPU:-Tests-and-Results) for a simple net are known, the forward propagation is implemented on Maxeler DFEs to compare the execution time.
+Now that the [results of executing the forward propagation on CPU](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-CPU:-Tests-and-Results) for a simple net are known, the forward propagation is implemented on Maxeler DFEs to compare the execution time.
 
 This page explains the basic elements of the FPGA application (kernels, manager and CPU code to run the program). To understand further optimization steps and the final architecture, head to [Forward Propagation on DFE: Results and Optimization](https://github.com/cyberbotics/optima/wiki/Forward-Propagation-on-DFE:-Results-and-Optimization).
 
