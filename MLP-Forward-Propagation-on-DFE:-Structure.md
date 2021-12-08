@@ -334,7 +334,7 @@ vector<float> x1(BasicForwardProp_SIZE_LAYER_1 * batchSize);
 vector<float> s2(BasicForwardProp_SIZE_LAYER_2 * batchSize);
 vector<float> x2(BasicForwardProp_SIZE_LAYER_2 * batchSize);
 ```
-Note the constant values which were set in the custom manager (see [Manager](https://github.com/cyberbotics/optima/wiki/Forward-Propagation-on-DFE:-Structure#manager)). 
+Note the constant values which were set in the custom manager (see [Manager](#manager)). 
 
 An action object allows to define all the input and output streams and parameters. The use of a fanout block implies that we have to tell it which connections to enable from the CPU side. In this case we want all of them to be enabled. Therefore the routing_string contains both outputs of the fanout.
 
@@ -365,8 +365,8 @@ When the execution terminates, the max file can be unloaded from the engine. The
 max_unload(max_engine);
 ```
 
-The name of the CPU code is basic-forward-test-DFE.cpp and can be found [here](https://github.com/cyberbotics/optima/blob/main/forward-test/basic-forward-test-CPU/src/basic-forward-test/basic-forward-test-DFE.cpp).
+The name of the CPU code is basic-forward-test-DFE.cpp and can be found [here](https://github.com/cyberbotics/optima/blob/main/MLP-forward/basic-forward-test-CPU/src/basic-forward-test/basic-forward-test-DFE.cpp).
 
 ## Results and optimization
-This page is explaining the basic concepts and working principles of the DFE adaptation of the forward propagation. But this basic implementation yields bad results and is not optimized at all. For detailed results and optimization process, head to this page: [Forward Propagation on DFE: Results and Optimization](https://github.com/cyberbotics/optima/wiki/Forward-Propagation-on-DFE:-Results-and-Optimization).
+This page is explaining the basic concepts and working principles of the DFE adaptation of the forward propagation. But this basic implementation yields bad results and is not optimized at all. For detailed results and optimization process, head to this page: [Forward Propagation on DFE: Results and Optimization](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-DFE:-Results-and-Optimization).
  
