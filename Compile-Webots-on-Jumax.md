@@ -2,7 +2,7 @@
 `module load GCC libGLU libjpeg-turbo`
 
 2. Clone the webots repository:
-    ```
+    ``` bash
     git clone --recurse-submodules https://github.com/cyberbotics/webots.git
     cd webots
     ```
@@ -14,7 +14,7 @@ and 125:
 
 5. Add the 2 following lines to your `~/.bash_profile` file so you don’t have to load the modules each
 time you connect to Jumax:
-```
+``` bash
 export WEBOTS_HOME=$HOME/webots<br>
 module load GCC libGLU libjpeg-turbo
 ```
