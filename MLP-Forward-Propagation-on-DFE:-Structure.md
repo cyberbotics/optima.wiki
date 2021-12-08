@@ -116,28 +116,31 @@ io.output(S_NAME, s, dfeFloat(8,24), outEnable);
 io.output(X_NAME, x, dfeFloat(8,24), outEnable);
 ```
 
-### Store the weights
-The sections above explain the flow for all the streams except one: the weights. The goal is to input a batch of multiple images in the kernel. Once a series of inputs corresponding to one single image have been processed by the operations described above, the next one must be able to follow the same procedure but the weights remain the same.
+### Store the weights and biases
+The sections above explain the flow for all the streams except two: the weights and biases. The goal is to input a batch of multiple images in the kernel. Once a series of inputs corresponding to one single image have been processed by the operations described above, the next one must be able to follow the same procedure but the weights remain the same.
 
-To do this, even before the first image is released, the weights are all written to RAM first. 
+To do this, even before the first image is released, the weights and biases are all written to RAM first. 
 
 ``` java
 Params wCounterParams = control.count.makeParams (MathUtils.bitsToAddress(nbWeight) + 1).withMax(nbWeight).withWrapMode(WrapMode.STOP_AT_MAX);
 Counter wCounter = control.count.makeCounter(wCounterParams);
 DFEVar readingW = wCounter.getCount() < nbWeight ? constant.var(true) : constant.var(false);
+DFEVar readingB = wCounter.getCount() < nbBiases ? constant.var(true) : constant.var(false);
 
-DFEVector<DFEVar> weights = io.input(W_NAME, dfeFloat(8,24), readingW);
+DFEVar weights = io.input(W_NAME, dfeFloat(8,24), readingW);
+DFEVar biases = io.input(B_NAME, dfeFloat(8,24), readingB);
 
 Memory<DFEVar> wMem = mem.alloc(dfeFloat(8,24), nbWeights);
+Memory<DFEVar> bMem = mem.alloc(dfeFloat(8,24), nbBiases);
 wMem.write(wCounter.getCount().cast(dfeUInt(MathUtils.bitsToAddress(nbWeight))), weights, readingW);
+bMem.write(wCounter.getCount().cast(dfeUInt(MathUtils.bitsToAddress(nbBiases))), biases, readingB);
 ```
-First, we create a counter that will count during a number of ticks equivalent to the number of weights. A boolean checks if the number of elapsed ticks is smaller than the number of weights. Weights are controlled in input to only be released when this condition is true. Finally, the weights are written in the memory at the address corresponding to the value of the counter.
+First, we create a counter that will count during a number of ticks equivalent to the number of weights. A boolean checks if the number of elapsed ticks is smaller than the number of weights. Weights are controlled in input to only be released when this condition is true. Finally, the weights are written in the memory at the address corresponding to the value of the counter. The same process is used for bias values.
 
 Some of our previous implementations must be adapted to only begin once the weights have been written to memory using the ~readingW condition:
 ``` java
 CounterChain chain = control.count.makeCounterChain(~readingW);
 DFEVector<DFEVar> input = io.input(IN_NAME, dfeFloat(8,24), ~readingW & h.eq(0) & l.eq(0));
-DFEVector<DFEVar> biases = io.input(B_NAME, outVec, ~readingW & w.eq(0) & l.eq(0));
 ```
 
 Each time a multiplication has to be performed between a weight and an input, the memory containing the weights is read at the corresponding address. The address depends on the input number and which output's dot product is being computed:
@@ -146,6 +149,10 @@ DFEVar wcount = outCounter * inputDim + inCounter;
 DFEVar weight = wMem.read(wcount.cast(dfeUInt(MathUtils.bitsToAddress(nbWeight))));
 ```
 
+The bias value is read at the outCounter address.
+``` java
+DFEVar bias = bMem.read(outCounter.cast(dfeUInt(MathUtils.bitsToAddress(nbBiases))));
+```
 ### Kernel structure schema
 The following schema summarizes all the details described above. It allows to have a global view of what is going on in the .maxj kernel file.
 <div align=center>
