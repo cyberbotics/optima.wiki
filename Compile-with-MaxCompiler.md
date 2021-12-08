@@ -49,7 +49,7 @@ The following workflow is a potential way to create a new DFE project on MaxIDE.
 
 ### Copy and rename project
 The idea is to take an example project from MaxCompiler and adapt it to our needs. First copy an existing project into your MaxIDE workspace
-```
+``` bash
 cp -r /opt/Software/maxeler/maxcompiler-2018.3.1/examples/maxcompiler-tutorial/examples/Tutorial-chap05-example01-watches-CPU /path/to/your/workspace
 cp -r /opt/Software/maxeler/maxcompiler-2018.3.1/examples/maxcompiler-tutorial/examples/Tutorial-chap05-example01-watches-DFE /path/to/your/workspace
 ```
@@ -64,11 +64,11 @@ In `your-project-name-DFE/src/your-package-name`, delete all the managers, excep
 
 ### Copy your CPU source file
 If your C/C++ source file is located on your local computer, use the following command in a local terminal:
-```
+``` bash
 scp path/to/your/src/file.c user1@jumax:/path/to/your/workspace/your-project-name-CPU/src/your-project-name
 ```
 If your C/C++ source file is already located on jumax, use the following command on jumax:
-```
+``` bash
 cp path/to/your/src/file.c /path/to/your/workspace/your-project-name-CPU/src/your-project-name
 ```
 
