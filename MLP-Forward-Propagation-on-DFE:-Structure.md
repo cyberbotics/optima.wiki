@@ -6,7 +6,7 @@ This page explains the basic elements of the FPGA application (kernels, manager 
 ## Kernel
 As seen in the [Basics of DFE Applications](https://github.com/cyberbotics/optima/wiki/Basics-of-DFE-Applications#programming-a-dfe-application) chapter, a Maxeler FPGA application is made of kernel blocks. In the case of deep learning inference, one block can represent one layer of the network.
 
-The following sections explain how the .maxj file of a kernel is constructed and how it works. It may be complicated to understand some concepts with words and code only. You can always refer to the detailed schema below which shows the complete process of the kernel in an illustrative way: [Kernel structure schema](https://github.com/cyberbotics/optima/wiki/Forward-Propagation-on-DFE:-Structure#kernel-structure-schema).
+The following sections explain how the .maxj file of a kernel is constructed and how it works. It may be complicated to understand some concepts with words and code only. You can always refer to the detailed schema below which shows the complete process of the kernel in an illustrative way: [Kernel structure schema](kernel-structure-schema).
 
 ### Operations to perform
 Each kernel should apply the following operations: take inputs of dimension equal to the layer input size, perform a dot product between each input and all weights of the layer, sum the bias values and apply the activation function. Outputs are the synaptic weights and the activations with a dimension equal to the output size of the layer.
