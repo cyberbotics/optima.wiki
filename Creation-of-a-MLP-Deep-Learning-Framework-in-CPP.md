@@ -149,8 +149,8 @@ Finally, to optimize further the loops of forward and backward propagation and a
 The result of the optimized code can be found in the [optimized.txt](https://github.com/cyberbotics/optima/blob/main/framework-dl-CPU/optimization/optimized.txt) file. The training runs approximately 35 times faster after optimization.
 
 To reproduce these output files, the following procedure can be applied:
-* Compile with `g++ -O3 -g -I/mnist DNN-Framework.cpp -o DNN-Framework -pg`
-* Compile with `g++ -g -I/mnist DNN-Framework-naive.cpp -o DNN-Framework-naive -pg`
+* Compile with `g++ -O3 -g -I/mnist MLP-train-framework.cpp -o MLP-train-framework -pg`
+* Compile with `g++ -g -I/mnist MLP-train-framework-naive.cpp -o MLP-train-framework-naive -pg`
 * Run the produced executable files
 * Execute the following command for each executable: `gprof executable >location/to/txt/results`
 
