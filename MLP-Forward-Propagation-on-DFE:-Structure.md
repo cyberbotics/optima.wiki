@@ -296,7 +296,7 @@ ei.ignoreAutoLoopOffset(KERNEL_NAME2, FLinearLayerBasicKernel.OFFSET);
 ```
 
 ## CPU code
-The code to run the compiled .max file from the CPU is very similar to the one to test the [performance of the inference on CPU](https://github.com/cyberbotics/optima/wiki/Forward-Propagation-on-CPU:-Tests-and-Results). The main difference is that there is no network object defined, because the structure is already all created on the max file side. The inputs are loaded the same way from the MNIST dataset. 
+The code to run the compiled .max file from the CPU is very similar to the one to test the [performance of the inference on CPU](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-CPU:-Tests-and-Results). The main difference is that there is no network object defined, because the structure is already all created on the max file side. The inputs are loaded the same way from the MNIST dataset. 
 
 Two header files must be included to the application: 
 ``` cpp
