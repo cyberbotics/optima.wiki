@@ -33,7 +33,7 @@ The times can be predicted very accurately. The number of ticks is known and has
 
 </div>
 
-We can observe that the value obtained in practice is very close to the theoretical one. In fact, it is even a bit smaller. This is because the theoretical calculation is naive and is the sum of each layer times. In reality the blocks in the manager work asynchronously. This means that output values from the first kernel are buffered inside FIFO memory blocks until it can be used by the second one. Once a complete vector is available the second kernel computes the first dot product. This means that in reality the time is a bit lower than the one computed in the table.
+We can observe that the value obtained in practice is very close to the theoretical one. In fact, it is even a bit smaller. This is because the theoretical calculation is naive and sums the execution of each layer sequentially. In reality the blocks in the manager work asynchronously. This means that output values from the first kernel are buffered inside FIFO memory blocks until it can be used by the second one. Once a complete vector is available the second kernel computes the first dot product. This means that in reality the time is a bit lower than the one computed in the table.
 
 The table below shows the percentage of logic used out of the total available on the engine.
 
@@ -122,9 +122,9 @@ The table below shows the results of different input vector size for both layers
             <td>1</td>
             <td>8</td>
             <td>8</td>
-            <td>s</td>
-            <td>s</td>
-            <td>s</td>
+            <td>7.95s</td>
+            <td>11.35s</td>
+            <td>22.65s</td>
             <td>45.73s</td>
         </tr>
         <tr>
