@@ -1,7 +1,7 @@
 ## Goal
 Now that the [results of executing the forward propagation on CPU](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-CPU:-Tests-and-Results) for a simple net are known, the forward propagation is implemented on Maxeler DFEs to compare the execution time.
 
-This page explains the basic elements of the FPGA application (kernels, manager and CPU code to run the program). To understand further optimization steps and the final architecture, head to [Forward Propagation on DFE: Results and Optimization](https://github.com/cyberbotics/optima/wiki/Forward-Propagation-on-DFE:-Results-and-Optimization).
+This page explains the basic elements of the FPGA application (kernels, manager and CPU code to run the program). To understand further optimization steps and the final architecture, head to [MLP Forward Propagation on DFE: Results and Optimization](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-DFE:-Results-and-Optimization).
 
 ## Kernel
 As seen in the [Basics of DFE Applications](https://github.com/cyberbotics/optima/wiki/Basics-of-DFE-Applications#programming-a-dfe-application) chapter, a Maxeler FPGA application is made of kernel blocks. In the case of deep learning inference, one block can represent one layer of the network.
