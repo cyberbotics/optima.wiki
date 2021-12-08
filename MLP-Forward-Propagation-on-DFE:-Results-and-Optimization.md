@@ -206,9 +206,9 @@ The following table shows the result of applying the parallelization implemented
             <td>8</td>
             <td>1</td>
             <td>1</td>           
-            <td>s</td>
-            <td>s</td>
-            <td>s</td>
+            <td>7.95s</td>
+            <td>22.45s</td>
+            <td>45.47s</td>
             <td>45.73s</td>
         </tr>
         <tr>
@@ -529,7 +529,7 @@ Only the computation time is divided by a factor of 2 for 200MHz and 3 for 300MH
 ## Fixed point type size
 The execution time is becoming shorter and shorter and the I/O transfer is slowly turning into a main bottleneck. The current implementation consists in normalizing the images on CPU side and sending them in fixed point representation to the DFE. As seen in previous sections, the integers are stored in 32 bits and it takes approximately 50ms for this transfer. 
 
-Originally, the images are represented by pixels in 8 bits. A way to decrease the transfer offset is to keep this storage size and to realize the normalization on FPGA. This way, the data is sent in 8 bits integers, decreasing the transfer time by 75%.
+Originally, the images are represented by pixels in 8 bits. A way to decrease the transfer offset is to keep this storage size and to carry out the normalization on FPGA. This way, the data is sent in 8 bits integers, decreasing the transfer time by 75%.
 
 A few modifications must be performed on the code to allow that, particularly because the data should be in 8 bits for the first layer but not for the next ones. An option would have been to create a specific normalization layer which only performs this operation but in this case the application is quiet simple and the modifications can directly be performed on existing kernels.
 
@@ -552,6 +552,8 @@ if(firstLayer == 1){
     input = io.input(IN_NAME, inVec, ~readingW & h.eq(0) & l.eq(0));
 else{
     input = io.input(IN_NAME, parallelVec, ~readingW & h.eq(0) & l.eq(0));
+
+[...]
 
 // Normalize input
 DFEVector<DFEVar> normalInPort = (inPort.cast(parallelVec) - mu) / std;
@@ -615,9 +617,9 @@ In the last few sections, a quiet large difference between the practical and the
 max_engine_t *max_engine;
 max_engine = max_load(max_file, "*");
 
-ForwardProp_run(max_engine, &actions); // Exec time = I/O transfer + computation + init
-ForwardProp_run(max_engine, &actions); // Exec time = I/O transfer + computation
-ForwardProp_run(max_engine, &actions); // Exec time = I/O transfer + computation
+FixedForwardProp_run(max_engine, &actions); // Exec time = I/O transfer + computation + init
+FixedForwardProp_run(max_engine, &actions); // Exec time = I/O transfer + computation
+FixedForwardProp_run(max_engine, &actions); // Exec time = I/O transfer + computation
 
 max_unload(max_engine);
 ```
@@ -742,7 +744,7 @@ for(int p = 0; p < P; p++){
 }
 ```
 
-Replicating the streams uses a lot of logic, as it physically reproduces the calculation pipeline in parallel on the engine. In fact, in this particular application, there is no advantage of using this solution over a larger input or output vector size. The majority of the logic is located in the computation of the dot product, so increasing the size of the output or input vectors would increase the logic in an almost similar quantity compared to full stream replication (see [Resource usage](#resources-usage)). This solution is therefore less efficient and complicates the code considerably, making the compilation time longer than for an equivalent optimization using larger vectors.
+Replicating the streams uses a lot of logic, as it physically reproduces the calculation pipeline in parallel on the engine. In fact, in this particular application, there is no advantage of using this solution over a larger input or output vector size. The overall resources usage is higher with stream replication than an equivalent optimization with higher output vector size (see [Resource usage](#resources-usage)). This solution is therefore less efficient and complicates the code considerably, making the compilation time longer than for an equivalent optimization using larger vectors.
 
 In addition, it adds a large number of input and output streams to handle from the CPU, which are limited to 16 anyway. This solution would be more suitable for applications like convolutions where the results of each pipeline are combined and directly reused on the DFE and not sent back to the CPU.
 
@@ -810,7 +812,7 @@ The following table compares both approaches: result ID #12 is using a higher ou
 The two implementations lead to the same execution time. The complexity of stream replication should therefore be avoided for this design, as a better and lighter solution exists. Logic usage is exposed in the [Resource usage](#resources-usage) section.
 
 ## Limitations and final optimization
-A large number of solutions to optimize the DFE desing have been described in the previous sections. Unfortunately these are limited by several factors and cannot simply be extended indefinitely, including the size of the input and output vectors.
+A large number of solutions to optimize the DFE design have been described in the previous sections. Unfortunately these are limited by several factors and cannot simply be extended indefinitely, including the size of the input and output vectors.
 
 The limiting factors discussed so far are the data transfer between the CPU and the FPGA chip, and the overhead involved in interfacing the two components. The number of available resources also limits the design optimization. This aspect is discussed in more detail in the [Resources Usage](#resources-usage) section. 
 
@@ -996,7 +998,7 @@ Graph of the resources usage per result in percentage of the available resources
 </div>
 <br>
 
-The five first results show a linear scaling of logic blocks, DSPs and RAM when doubling input and output vectors. This result is very intuitive, as the compiler duplicates the logic usage to perform parallelized operations. DSPs are used in the dot product computation for multiplications so it grows linearly with the number of dot products done at each clock cycle. Memory is also growing because if the increasing the output vector implies adding multiple read ports to the memory and therefore it gets duplicated. Memory also includes FIFOs and storing the input vectors so it doesn't scale as fast as DSPs but still has an affine relation with design and computation size. 
+The five first results show a linear scaling of logic blocks, DSPs and RAM when doubling input and output vectors. This result is very intuitive, as the compiler duplicates the logic usage to perform parallelized operations. DSPs are used in the dot product computation for multiplications so it grows linearly with the number of dot products done at each clock cycle. Memory is also growing because increasing the output vector implies adding multiple read ports to the memory and therefore the compiler duplicates it. Memory also includes FIFOs and storing the input vectors so it doesn't scale as fast as DSPs but still has an affine relation with design and computation size. 
 
 Loop tiling optimization gets rid of the latency but doesn't perform any simultaneous dot products. Therefore the number of DSPs drops for this solution. 
 
