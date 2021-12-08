@@ -18,7 +18,7 @@ In order to perform a fair comparison between the CPU and FPGA implementations, 
 [OpenMP](https://www.openmp.org/) is a library that allows to perform such adaptation easily. To import it, we simply include the _omp.h_ header file: `#include <omp.h>`.
 
 OpenMP provides a way to easily parallelize for-loops over all available threads. Placing the following line just before the for instruction looping over all images does the trick:
-```
+``` cpp
 #pragma omp parallel for reduction(+:nb_test_errors)
 ```
 Notice the reduction pragma. Because each thread is incrementing the _nb\_test\_error_ variable, this may imply conflicts and wrong output values for this variable. The reduction pragma allows to tell the multi-threading to sum each variable independently on each thread and sum them together at the end.
