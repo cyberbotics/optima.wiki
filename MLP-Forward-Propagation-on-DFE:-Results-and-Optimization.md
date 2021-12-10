@@ -147,25 +147,25 @@ With the previous optimization, multiple multiplications are performed each cloc
 
 ``` java
 for (int r = 0; r < outVecSize; r++) {
-    	address = wcount + r*nbVecI.cast(dfeUInt(32));
+  address = wcount + r*nbVecI.cast(dfeUInt(32));
     	
-    	// Read correct weight chunk in memory
-    	weight = wMem.read(address.cast(dfeUInt(MathUtils.bitsToAddress(nbWeightVec))));
+  // Read correct weight chunk in memory
+  weight = wMem.read(address.cast(dfeUInt(MathUtils.bitsToAddress(nbWeightVec))));
     	
-    	// Perform dot product between input and weights vector
-    	DotProductKernel dp = new DotProductKernel(getKernel(), inVecSize, dfeFloat(8,24));
-    	dp.setInputs(inPort, weight);
-    	tmp = dp.getOutput();
+  // Perform dot product between input and weights vector
+  DotProductKernel dp = new DotProductKernel(getKernel(), inVecSize, dfeFloat(8,24));
+  dp.setInputs(inPort, weight);
+  tmp = dp.getOutput();
     	
-    	// Add all corresponding dot products together
-    	DFEVar carriedSum = dfeFloat(8,24).newInstance(this);
-    	DFEVar sum = (w.eq(0)) ? constant.var(0).cast(dfeFloat(8,24)) : carriedSum;
-    	newSum = sum + tmp;	
-    	carriedSum.connect(stream.offset(newSum, -loopLatency));
+  // Add all corresponding dot products together
+  DFEVar carriedSum = dfeFloat(8,24).newInstance(this);
+  DFEVar sum = (w.eq(0)) ? constant.var(0).cast(dfeFloat(8,24)) : carriedSum;
+  newSum = sum + tmp;	
+  carriedSum.connect(stream.offset(newSum, -loopLatency));
     	
-    	// Add corresponding bias and apply activation function
-    	s[r] <== newSum + biases[r];
-    	x[r] <== tanh(s[r]);	
+  // Add corresponding bias and apply activation function
+  s[r] <== newSum + biases[r];
+  x[r] <== tanh(s[r]);	
 }
 ```
 The outVecSize variable represents the number of simultaneous dot products with the same input. The address variable allows to jump to the correct memory chunk for the current input. MaxCompiler allows to access vectors using the [] operator.
@@ -549,9 +549,11 @@ this.parallelVec = new DFEVectorType<DFEVar>(fixedPtType, vecSize);
 
 // Types differ in function of layer
 if(firstLayer == 1){
-    input = io.input(IN_NAME, inVec, ~readingW & h.eq(0) & l.eq(0));
+  input = io.input(IN_NAME, inVec, ~readingW & h.eq(0) & l.eq(0));
+  [...] }
 else{
-    input = io.input(IN_NAME, parallelVec, ~readingW & h.eq(0) & l.eq(0));
+  input = io.input(IN_NAME, parallelVec, ~readingW & h.eq(0) & l.eq(0));
+  [...] }
 
 [...]
 
@@ -690,27 +692,26 @@ To implement stream replication, Java for-loops can be used in the kernels. The 
 // Stream Replication loop
 for(int p = 0; p< P; p++){
 	    
-        // Types differ in function of layer
-	if(firstLayer == 1){
-	    input = io.input(IN_NAME+p, inVec, ~readingW & h.eq(0) & l.eq(0));
-	    [...]
-	else{
-	    input = io.input(IN_NAME+p, parallelVec, ~readingW & h.eq(0) & l.eq(0));
-	    [...]
+  // Types differ in function of layer
+  if(firstLayer == 1){
+    input = io.input(IN_NAME+p, inVec, ~readingW & h.eq(0) & l.eq(0));
+    [...] }
+  else{
+    input = io.input(IN_NAME+p, parallelVec, ~readingW & h.eq(0) & l.eq(0));
+    [...] }
         
-        [...]       
+  [...]       
 		
-	// Compute oVecSize dot products at each clock cycle
-	for (int r = 0; r < oVecSize; r++) {
-	    [...]    	
-	}
+  // Compute oVecSize dot products at each clock cycle
+  for (int r = 0; r < oVecSize; r++) {
+    [...]   
+  }
 
-	// Only enable output when all operations have been done for 1 input vector
-        DFEVar outEnable = w.eq(nbVecI - 1) & l.eq(loopLatencyVal - 1);	
+  // Only enable output when all operations have been done for 1 input vector
+  DFEVar outEnable = w.eq(nbVecI - 1) & l.eq(loopLatencyVal - 1);	
 		
-	io.output(S_NAME + p, outVec, outEnable).connect(s);
-	io.output(X_NAME + p, outVec, outEnable).connect(x);
-    }
+  io.output(S_NAME + p, outVec, outEnable).connect(s);
+  io.output(X_NAME + p, outVec, outEnable).connect(x);
 }
 ```
 
@@ -718,29 +719,29 @@ A for-loop is also implemented in the manager to handle all inputs and outputs.
 ``` java
 // Kernel definitions
 for (int p = 0; p < P; p++) {
-	kernelBlock1.getInput(FLinearLayerFixed8Kernel.IN_NAME + p) <== addStreamFromCPU("input" + p);
+  kernelBlock1.getInput(FLinearLayerFixed8Kernel.IN_NAME + p) <== addStreamFromCPU("input" + p);
 		
-	addStreamToCPU("s1") <== kernelBlock1.getOutput(FLinearLayerFixed8Kernel.S_NAME + p);
-	Fanout x1Fanout = fanout("x1Fanout"+p); //Redirect output to CPU and 2nd kernel with a fanout
-	x1Fanout.getInput() <== kernelBlock1.getOutput(FLinearLayerFixed8Kernel.X_NAME + p);
+  addStreamToCPU("s1") <== kernelBlock1.getOutput(FLinearLayerFixed8Kernel.S_NAME + p);
+  Fanout x1Fanout = fanout("x1Fanout"+p); //Redirect output to CPU and 2nd kernel with a fanout
+  x1Fanout.getInput() <== kernelBlock1.getOutput(FLinearLayerFixed8Kernel.X_NAME + p);
 			
-	addStreamToCPU("x1") <== x1Fanout.addOutput("x11"+p);
+  addStreamToCPU("x1") <== x1Fanout.addOutput("x11"+p);
 			
-	kernelBlock2.getInput(FLinearLayerFixed8Kernel.IN_NAME + p) <== x1Fanout.addOutput("x12"+p); 
+  kernelBlock2.getInput(FLinearLayerFixed8Kernel.IN_NAME + p) <== x1Fanout.addOutput("x12"+p); 
 			
-	addStreamToCPU("s2") <== kernelBlock2.getOutput(FLinearLayerFixed8Kernel.S_NAME + p);
-	addStreamToCPU("x2") <== kernelBlock2.getOutput(FLinearLayerFixed8Kernel.X_NAME + p);
+  addStreamToCPU("s2") <== kernelBlock2.getOutput(FLinearLayerFixed8Kernel.S_NAME + p);
+  addStreamToCPU("x2") <== kernelBlock2.getOutput(FLinearLayerFixed8Kernel.X_NAME + p);
 }
 
 // Engine interface definition
 for(int p = 0; p < P; p++){
-        // BFS is a parameter equal to the size of an input fpart
-	ei.setStream("input" + p, CPUTypes.UINT8, CPUTypes.UINT8.sizeInBytes() * LS0 * BFS);
+  // BFS is a parameter equal to the size of an input fpart
+  ei.setStream("input" + p, CPUTypes.UINT8, CPUTypes.UINT8.sizeInBytes() * LS0 * BFS);
 			 
-	ei.setStream("s1"+p, cpuT, cpuT.sizeInBytes() * LS1 * BFS);
-	ei.setStream("x1"+p, cpuT, cpuT.sizeInBytes() * LS1 * BFS);
-	ei.setStream("s2"+p, cpuT, cpuT.sizeInBytes() * LS2 * BFS);
-	ei.setStream("x2"+p, cpuT, cpuT.sizeInBytes() * LS2 * BFS);
+  ei.setStream("s1"+p, cpuT, cpuT.sizeInBytes() * LS1 * BFS);
+  ei.setStream("x1"+p, cpuT, cpuT.sizeInBytes() * LS1 * BFS);
+  ei.setStream("s2"+p, cpuT, cpuT.sizeInBytes() * LS2 * BFS);
+  ei.setStream("x2"+p, cpuT, cpuT.sizeInBytes() * LS2 * BFS);
 }
 ```
 
@@ -962,7 +963,7 @@ max_file_t *max_file;
 max_engine_t *max_engines[numEngines];
 max_file = FixedForwardProp_init();
 for(int i = 0; i < numEngines; i++){
-    max_engines[i] = max_load(max_file, "*");
+  max_engines[i] = max_load(max_file, "*");
 }
 ```
 
@@ -972,17 +973,17 @@ A non-blocking run command exists to execute actions on the engine and waiting f
 max_run_t *runs[numEngines];
 
 for(int i = 0; i < numEngines; i++){
-    runs[i] = ForwardProp_run_nonblock(max_engines[i], &actions[i]);
+  runs[i] = ForwardProp_run_nonblock(max_engines[i], &actions[i]);
 }
 for(int i = 0; i < numEngines; i++){
-    max_wait(runs[i]);
+  max_wait(runs[i]);
 }
 ```
 
 Finally to unload all engines:
 ```cpp
 for(int i = 0; i < numEngines; i++){
-    max_unload(max_engines[i]);
+  max_unload(max_engines[i]);
 }
 ```
 
