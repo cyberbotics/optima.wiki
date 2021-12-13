@@ -90,7 +90,7 @@ dp.setInputs(inPort, weight);
 mul = dp.getOutput();
 ```
 
-The kernel code of the dot product is available here: [DotProductKernel.maxj]() ADD LINK!!!
+The kernel code of the dot product is available here: [DotProductKernel.maxj](https://github.com/cyberbotics/optima/blob/main/MLP-forward/DFE/basic-forward-test-DFE/src/utils/DotProductKernel.maxj).
 
 The table below shows the results of different input vector size for both layers compared to the previous basic implementation (first line of the table). The input dimension of vectors can be set to different values for each layer.
 
@@ -262,12 +262,12 @@ The following table shows the result of applying the parallelization implemented
 
 Again, the results are very predictable. Since the number of simultaneous dot products are known, the number of ticks decreases accordingly. The execution time is simply proportional to the output vector size. 
 
-The kernel and manager codes implementing output and input vectors can be found here: [FLinearLayerFloatKernel.maxj]() and [ForwardPropFloatMAX5CManager.maxj](). The associated CPU file is here: [float-forward-test.cpp]() ADD LINKS !!!
+The kernel and manager codes implementing output and input vectors can be found here: [FLinearLayerFloatKernel.maxj](https://github.com/cyberbotics/optima/blob/main/MLP-forward/DFE/float-forward-test-DFE/src/forward/FLinearLayerFloatKernel.maxj) and [ForwardPropFloatMAX5CManager.maxj](https://github.com/cyberbotics/optima/blob/main/MLP-forward/DFE/float-forward-test-DFE/src/forward/ForwardPropFloatMAX5CManager.maxj). The associated CPU file is here: [float-forward-test.cpp](https://github.com/cyberbotics/optima/blob/main/MLP-forward/DFE/float-forward-test-CPU/src/float-forward-test/float-forward-test-DFE.cpp).
 
 ## Loop tiling
 Before increasing further the size of input and output vectors, one of the main issues causing slower execution time should be considered, namely the latency offset. As seen before, the operations on floating point numbers are taking 12 ticks or more to perform. There exists solutions to counter the problem of this latency and compute a dot product each tick.
 
-The first solution consists in loop tiling. This process aims at accessing to weights in a tile manner. This means that instead of computing dot products one after another, the latency counter is replaced by a larger counter representing the size of the tile (tile offset) we access. To facilitate the access on the kernel side, the weights are already reorganized on the CPU side (see the C++ code here: [tile-forward-test.cpp]()). ADD LINK !!
+The first solution consists in loop tiling. This process aims at accessing to weights in a tile manner. This means that instead of computing dot products one after another, the latency counter is replaced by a larger counter representing the size of the tile (tile offset) we access. To facilitate the access on the kernel side, the weights are already reorganized on the CPU side (see the C++ code here: [tile-forward-test.cpp](https://github.com/cyberbotics/optima/blob/main/MLP-forward/DFE/tile-forward-test-CPU/src/tile-forward-test/tile-forward-test-DFE.cpp)).
 
 <div align=center>
  <img src="https://github.com/cyberbotics/optima/blob/main/docs/images/TileAccess.png  " alt="Tile Access" width="500"/><br>
@@ -351,7 +351,7 @@ The following table shows the results obtained using loop tiling. Previous resul
 We observe that the practical time is now higher than the theoretical one. The error due to asynchronous execution of each kernel is now negligible, but the impact of transferring parameters to the engine is more important and not taken in account in the calculation.
 The times obtained by loop-tiling are about 3 times better than those obtained previously, but, as described above, are limited for further improvements.
 
-The implementation of loop tiling can be found in the following kernel and managers: [FLinearLayerTileKernel.maxj]() and [ForwardPropTileMAX5CManager.maxj](). ADD LINKS !!!
+The implementation of loop tiling can be found in the following kernel and managers: [FLinearLayerTileKernel.maxj](https://github.com/cyberbotics/optima/blob/main/MLP-forward/DFE/tile-forward-test-DFE/src/forward/FLinearLayerTileKernel.maxj) and [ForwardPropTileMAX5CManager.maxj](https://github.com/cyberbotics/optima/blob/main/MLP-forward/DFE/tile-forward-test-DFE/src/forward/ForwardPropTileMAX5CManager.maxj).
 
 ## Fixed point implementation
 As already discussed several times, the cause of the latency between each new dot product comes from the operations done with numbers in floating point representation. One operation takes 12 ticks. One way to counter this latency would be to change the way numbers are represented. Indeed, operations on fixed-point numbers take only one clock cycle to be executed.
@@ -987,7 +987,7 @@ for(int i = 0; i < numEngines; i++){
 }
 ```
 
-The kernel and manager codes implementing results #7 to #15 can be found here: [FLinearLayerFixedKernel.maxj]() and [ForwardPropFixedMAX5CManager.maxj](). The associated CPU file is here: [fixed-forward-test.cpp]() ADD LINKS !!!
+The kernel and manager codes implementing results #7 to #15 can be found here: [FLinearLayerFixedKernel.maxj](https://github.com/cyberbotics/optima/blob/main/MLP-forward/DFE/fixed-forward-test-DFE/src/forward/FLinearLayerFixedKernel.maxj) and [ForwardPropFixedMAX5CManager.maxj](https://github.com/cyberbotics/optima/blob/main/MLP-forward/DFE/fixed-forward-test-DFE/src/forward/ForwardPropFixedMAX5CManager.maxj). The associated CPU file is here: [fixed-forward-test.cpp](https://github.com/cyberbotics/optima/blob/main/MLP-forward/DFE/fixed-forward-test-CPU/src/fixed-forward-test/fixed-forward-test-DFE.cpp).
 
 ## Resources usage
 In the [Basic design section](#basic-design), a first overview of the resources used is presented, as well as the role of each type on the FPGA. The following graph shows the resources usage for each previous presented optimization result. The corresponding optimization solution is labelled under the graph for clarity.
