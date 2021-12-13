@@ -6,7 +6,7 @@ This page shows the different approaches and solutions to optimize the applicati
 ## Basic design
 The table below shows the time in seconds to execute the forward propagation using the basic adaptation. It shows the results for different number of images. 
 
-The times can be predicted very accurately. The number of ticks is known and has to be set in the manager (see [Engine Interface](https://github.com/cyberbotics/optima/wiki/Forward-Propagation-on-DFE:-Structure#engine-interface)). The FPGAs on Jumax are running at the frequency of 100 MHz by default. This means that the time to execute a program is simply equal to nbTicks / 100 MHz. The theoretical time for the maximal number of images (60'000) is shown in the result tables.
+The times can be predicted very accurately. The number of ticks is known and has to be set in the manager (see [Engine Interface](#engine-interface)). The FPGAs on Jumax are running at the frequency of 100 MHz by default. This means that the time to execute a program is simply equal to nbTicks / 100 MHz. The theoretical time for the maximal number of images (60'000) is shown in the result tables.
 
 <div align="center">
 
