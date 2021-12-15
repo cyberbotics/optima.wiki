@@ -24,9 +24,12 @@ In order to know the order of magnitude of the gain that can be obtained on the 
 ## Robotic simulation using Convolutional Neural Networks
 The following steps show the implementation of a state-of-the-art robotic application in simulation which uses CNN and highlights the difference in performance between CPU and FPGA in this context.
  
+* Implementation of a SOTA robotic application in simulation:
+    * Presentation of the papers
+    * Trajectory planning and dataset collection
+    * CNN architecture and training
+    * Inference in simulation
 * Convolutional Neural Network inference on CPU
-* Implementation of a SOTA robotic application in simulation
-* Convolutional Neural Network: Architecture and Training
-* Performances on CPU
-* Performances on FPGA
+* Convolutional Neural Network inference on FPGA
+* Performance comparison CPU/FPGA
  
