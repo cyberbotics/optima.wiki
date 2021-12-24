@@ -29,7 +29,7 @@ The following steps show the implementation of a state-of-the-art robotic applic
     * [Trajectory planning and dataset collection](https://github.com/cyberbotics/optima/wiki/Autonomous-Car-Simulation#trajectory-planning-and-dataset-collection)
     * [Neural network architecture and training](https://github.com/cyberbotics/optima/wiki/Autonomous-Car-Simulation#neural-network-architecture-and-training)
     * [Inference in simulation](https://github.com/cyberbotics/optima/wiki/Autonomous-Car-Simulation#inference-in-simulation)
-* Convolutional Neural Network inference on CPU
+* [Convolutional Neural Network inference on CPU](https://github.com/cyberbotics/optima/wiki/Convolutional-Neural-Network-Inference-On-CPU)
 * Convolutional Neural Network inference on FPGA
 * Performance comparison CPU/FPGA
  
