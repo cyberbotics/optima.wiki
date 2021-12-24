@@ -1,3 +1,5 @@
+## Goal
+
 ## Literature review
 
 ## Trajectory planning and dataset collection
