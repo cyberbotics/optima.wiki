@@ -24,7 +24,7 @@ In order to know the order of magnitude of the gain that can be obtained on the 
 ## Autonomous car simulation using Convolutional Neural Networks
 The following steps show the implementation of a state-of-the-art robotic application in simulation which uses CNN and highlights the difference in performance between CPU and FPGA in this context.
  
-* [Implementation of a SOTA robotic application in simulation](https://github.com/cyberbotics/optima/wiki/State-Of-The-Art-Car-Simulation)
+* [Implementation of a SOTA robotic application in simulation](https://github.com/cyberbotics/optima/wiki/Autonomous-Car-Simulation)
     * Presentation of the papers
     * Trajectory planning and dataset collection
     * CNN architecture and training
