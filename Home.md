@@ -22,7 +22,7 @@ In order to know the order of magnitude of the gain that can be obtained on the 
     * [MLP Forward Propagation on DFE: Results and Optimization](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-DFE:-Results-and-Optimization)
 
 ## Autonomous car simulation using Convolutional Neural Networks
-The following steps show the implementation of a state-of-the-art robotic application in simulation which uses CNN and highlights the difference in performance between CPU and FPGA in this context.
+The following steps show the implementation of a state-of-the-art robotic application in simulation which uses a Convolutional Neural Network (CNN) and highlights the difference in performance between CPU and FPGA in this context.
  
 * [Implementation of a state-of-the-art robotic application in simulation](https://github.com/cyberbotics/optima/wiki/Autonomous-Car-Simulation)
     * [Literature review](https://github.com/cyberbotics/optima/wiki/Autonomous-Car-Simulation#literature-review)
