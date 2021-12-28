@@ -2,7 +2,7 @@
 Thanks to the [MLP training framework](https://github.com/cyberbotics/optima/wiki/Creation-of-a-MLP-Deep-Learning-Framework-in-CPP), weights and biases for a given simple network can be computed and bottlenecks identified. To have a better idea of its performance and to compare it clearly with the [FPGA implementation](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-DFE:-Results-and-Optimization), only the forward propagation part is first implemented on FPGA. This page describes the tests and results obtained by running only the forward propagation part on CPU. This comparison is still very interesting because forward propagation alone is often used as inference and can be very sensitive to execution time in some networking or robotic applications.
 
 
-## C++ forward propagation test file
+## C++ inference structure
 
 The implementation of the inference is very similar to the training framework. The MNIST dataset is loaded and each image is going through forward propagation with already-trained weights and biases to compute its classification.
 
