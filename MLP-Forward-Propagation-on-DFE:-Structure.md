@@ -194,7 +194,7 @@ ForwardPropBasicMAX5CManager mgr = new ForwardPropBasicMAX5CManager(params);
 ```
 This manager object allows to define the structure and connections between all the kernel blocks.
 
-The first step to perform in the custom manager is to define the kernels for our network. In our case we want two layers, therefore two kernels are declared. Integer values are passed as arguments to the kernels. These java variables allow to set the size of the scalar inputs and the size of the memories on the kernel side. They can be find in the Kernel sections above on this page.  
+The first step to perform in the custom manager is to define the kernels for our network. In our case we want two layers, therefore two kernels are declared. Integer values are passed as arguments to the kernels. These java variables allow to set the size of the scalar inputs and the size of the memories on the kernel side. They can be found in the Kernel sections above on this page.  
 
 ``` java
 private final String KERNEL_NAME1 = "FHIDDENLAYER_KERNEL";
