@@ -37,37 +37,37 @@ The following steps are applied in a Python script to convert a track to a list 
 
 * The car must drive in the right lane of the track. The original waypoints are centered on the road. The first processing is to calculate the normal to these landmarks and apply an offset to them so that they are centered on the right lane. The following picture shows an example of an original trajectory (dashed line) and the one with an offset applied to the right.
 
-<div align=center>
+    <div align=center>
 
-<img src="https://github.com/cyberbotics/optima/blob/main/docs/images/lane_offset.png" alt="lane offset" width="300">
+    <img src="https://github.com/cyberbotics/optima/blob/main/docs/images/lane_offset.png" alt="lane offset" width="300">
 
-</div>
+    </div>
 
     The following figure shows the waypoints of the training track.
 
-<div align=center>
+    <div align=center>
 
-<img src="" alt="waypoints 3D" width="300">
+    <img src="" alt="waypoints 3D" width="300">
 
-</div>
+    </div>
 
 * The next step consists in calculating the angle at each waypoint in the global coordinate system using the atan2 function on the vectors of each joining segments. This list of angles is stored in a text file and will be used as heading information for the simulated car.
 
 * From the angles, the curvature of the track is calculated at each point. Authors from [Trajectory Planning for a Four-Wheel-Steering Vehicle](https://personal.ntu.edu.sg/edwwang/confpapers/wdwicar01.pdf) compute the maximal safe speed for a car given the road friction and the curvature:
 
-<div align=center>
+    <div align=center>
 
-<img src="" alt="maximal speed" width="300">
+    <img src="" alt="maximal speed" width="300">
 
-</div>
+    </div>
 
-Each segment between waypoints gets an associated speed. This list is saved to another text file.
+     Each segment between waypoints gets an associated speed. This list is saved to another text file.
 
-<div align=center>
+    <div align=center>
 
-<img src="" alt="velocity profile" width="300">
+    <img src="" alt="velocity profile" width="300">
 
-</div>
+    </div>
 
 * The car is controlled in a complete open loop, i.e. it has no feedback at runtime. This means that the time spent between each waypoint must be known precisely to avoid any drift in time. In addition, the car is controlled in speed. Using the acceleration of the car and the speed calculated at each segment, the exact time spent between each waypoint is known. The time codes are stored in a text file and will be used by the controller as information to know when to switch to the next speed and heading values.
 
