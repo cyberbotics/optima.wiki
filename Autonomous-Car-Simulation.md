@@ -43,11 +43,11 @@ The following steps are applied in a Python script to convert a track to a list 
 
     </div>
 
-    The following figure shows the waypoints of the training track.
+    The following figure shows the waypoints of the training track. An aerial view of the track is shown in [Dataset collection](#dataset-collection).
 
     <div align=center>
 
-    <img src="" alt="waypoints 3D" width="300">
+    <img src="https://github.com/cyberbotics/optima/blob/main/docs/images/3D_waypoints.png" alt="waypoints 3D" width="400">
 
     </div>
 
@@ -57,7 +57,7 @@ The following steps are applied in a Python script to convert a track to a list 
 
     <div align=center>
 
-    <img src="" alt="maximal speed" width="300">
+    <img src="https://github.com/cyberbotics/optima/blob/main/docs/images/velocity_formula.png" alt="velocity formula" width="100">
 
     </div>
 
