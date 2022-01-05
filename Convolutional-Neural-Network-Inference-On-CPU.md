@@ -89,4 +89,12 @@ The optimized code containing fixed-point representation and multithreading is l
 
 </div>
 
+Explain 4 types of results. (fixed float multi no CNN).
+
+Explain bottlenecks: on jumax bottleneck is the camera. Its impact can be reduced by parallelizing the Webots operations (camera rendering) and CNN computation. This is achieved by splitting the Webots step function in two parts: sending data and receiving data. All operations made in between are parallel to the Webots step processing.
+
+Optimized version: 20ms for camera and 30 for CNN. But when no CNN -> simulation speed is limited by the camera rendering.
+
+On the local machine with GPU this is not the case. the camera processing takes approximately 1ms, which even with no forward prop is not the bottleneck. In fact other functions of the controller (like image normalization) is still slower.
+
 For the comparison with the FPGA results, head to [Performance Comparison CPU | FPGA](https://github.com/cyberbotics/optima/wiki/Performance-Comparison-CPU-%7C-FPGA).
