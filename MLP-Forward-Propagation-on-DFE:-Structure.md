@@ -367,6 +367,6 @@ max_unload(max_engine);
 
 The name of the CPU code is basic-forward-test-DFE.cpp and can be found [here](https://github.com/cyberbotics/optima/blob/main/MLP-forward/DFE/basic-forward-test-CPU/src/basic-forward-test/basic-forward-test-DFE.cpp).
 
-## Results and optimization
+## Optimization and results
 This page is explaining the basic concepts and working principles of the DFE adaptation of the forward propagation. But this basic implementation yields bad results and is not optimized at all. For detailed results and optimization process, head to this page: [Forward Propagation on DFE: Results and Optimization](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-DFE:-Results-and-Optimization).
  
