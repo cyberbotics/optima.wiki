@@ -1,5 +1,5 @@
 ## Goal
-In [Autonomous Car Simulation](https://github.com/cyberbotics/optima/wiki/Autonomous-Car-Simulation), a car was trained to follow a track using the PyTorch framework. The project is not focused on the accuracy of the network but on its execution time. The goal is to show that the speed of the simulation can be improved using FPGAs instead of optimized CPU code. This page explains the key points of the CPU code.
+In [Autonomous Car Simulation](https://github.com/cyberbotics/optima/wiki/Autonomous-Car-Simulation), a car was trained to follow a track using the PyTorch framework. The project is not focused on the accuracy of the network but on its execution time. The goal is to show that the speed of the simulation can be improved using FPGAs instead of optimized CPU code. This page explains the key points of the adaptation of the inference into CPU C++ code.
 
 ## Structure
 Same architecture as MLP framework with CONV and MAXPOOL classes.
