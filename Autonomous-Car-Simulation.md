@@ -133,7 +133,7 @@ The high number of images forces the training to be done in batches of 600 image
 
 </div>
 
-## Inference in simulation
+## Inference results in simulation
 The trained network is tested on a complete unknown track. This testing track in Webots is shown on the following figure.
 
 <div align=center>
