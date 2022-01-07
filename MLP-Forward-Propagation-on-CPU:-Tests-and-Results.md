@@ -2,7 +2,7 @@
 Thanks to the [MLP training framework](https://github.com/cyberbotics/optima/wiki/Creation-of-a-MLP-Deep-Learning-Framework-in-CPP), weights and biases for a given simple network can be computed and bottlenecks identified. To have a better idea of its performance and to compare it clearly with the [FPGA implementation](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-DFE:-Results-and-Optimization), only the forward propagation part is first implemented on FPGA. This page describes the tests and results obtained by running only the forward propagation part on CPU. This comparison is still very interesting because forward propagation alone is often used as inference and can be very sensitive to execution time in some networking or robotic applications.
 
 
-## C++ inference structure
+## Structure
 
 The implementation of the inference is very similar to the training framework. The MNIST dataset is loaded and each image is going through forward propagation with already-trained weights and biases to compute its classification.
 
@@ -12,7 +12,7 @@ As in the training framework, the number of misclassified images is computed and
 
 The complete implementation of the inference can be found in the [C++ code](https://github.com/cyberbotics/optima/blob/main/MLP-forward/CPU/src/float-forward-test-CPU.cpp).
 
-## Multi-thread adaptation
+## Optimization: OpenMP multithreading
 In order to perform a fair comparison between the CPU and FPGA implementations, adapting the application to multi-threading is almost mandatory. Multi-threaded programming allows to parallelize the execution of an application to a given number of threads of the CPU. In our case, parallelizing the execution of the forward propagation of each image is already a good way to optimize the execution time. On a 8-thread CPU, the application could compute the classification of 8 images (maybe a bit less, depending on CPU usage) at the same time.
 
 [OpenMP](https://www.openmp.org/) is a library that allows to perform such adaptation easily. To import it, we simply include the _omp.h_ header file: `#include <omp.h>`.
@@ -25,7 +25,7 @@ Notice the reduction pragma. Because each thread is incrementing the _nb\_test\_
 
 A last thing that needs to be changed for this optimization is the way the synaptic weights and activations are stored. Until now and in the training framework, they were stored in the global Network object. This was not a problem, because each image was computing its result independently and sequentially. But with multi-threading, multiple results are computed at the same time. The activations must now be stored locally in the current scope and output at the end only.
 
-## Fixed-point adaptation 
+## Optimization: fixed-point adaptation 
 One key point to improve the execution time of neural networks inference is to use fixed point variables instead of floating point precision (see also [Forward Propagation on DFE: Results and Optimization](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-DFE:-Results-and-Optimization#fixed-point-implementation)).
 
 The idea is to load floating point inputs, trained weights and biases and to convert them to a lower precision, using the following function: 
@@ -55,7 +55,8 @@ fixed_point_t fixed_mul(fixed_point_t a, fixed_point_t b)
 
 The rest of the code is simply changed from float type to fixed_point_t type. The final implementation of the inference with multi-threading and fixed-point representation can be found in the [C++ code](https://github.com/cyberbotics/optima/blob/main/MLP-forward/CPU/src/fixed-forward-test-CPU.cpp).
 
-## Performance measurement
+## Results
+### Performance measurement
 The classification error result is not very important here. Therefore it is not a problem to load some images that were already used for the training part. This way, up to 60000 images can be loaded from the MNIST training dataset. 
 
 The most important point in these tests is the execution time. The tests are made on different number of images. The performance measurement is the execution time of the complete forward propagation of all loaded images. To measure precisely the time, the following piece of code can be used:
@@ -72,8 +73,6 @@ gettimeofday(&end, NULL);
 elapsed_time = (end.tv_sec - start.tv_sec) + (end.tv_usec - start.tv_usec)*1e-6;
 ```
 The elapsed time is simply the time before the for-loop subtracted from the time after the for-loop.
-
-## Results
 
 ### Fixed point accuracy
 The following table shows the number of misclassified images and the corresponding percentage over the complete set of images when performing forward propagation on the given number of images and given type of variables used (8 and 16 bits fixed-points vs floats).
