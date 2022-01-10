@@ -26,7 +26,7 @@ The optimized code containing fixed-point representation and multithreading is l
 
 ## Results
 
-The following table shows the results obtained by running the autonomous car during 60 seconds of simulation on multiple optimization levels. _Float CNN_ refers to the neural network with no optimization and floating point representation. _Fixed CNN_ refers to the fixed point representation implementation. _Multithreading CNN_ is for the adaptation to multiple parallel threads. Finally, _No CNN_ corresponds to driving the car in open-loop to remove the impact of the CNN computation and identify other limitation factors. Experiences are conducted on Jumax and on a local machine.
+The following table shows the results obtained by running the autonomous car during 60 seconds of simulation on multiple optimization levels. _Float CNN_ refers to the neural network with no optimization and floating point representation. _Fixed CNN_ refers to the fixed point representation implementation. _Multithreading CNN_ is for the adaptation to multiple parallel threads. Finally, _No CNN_ corresponds to driving the car in open-loop to remove the impact of the CNN computation and identify other limitation factors. Experiences are conducted on Jumax and on a local machine. The double AMD CPU is located on Jumax, while the Intel® one is from the local machine.
 
 <div align="center">
 
@@ -103,4 +103,4 @@ Jumax doesn't have any GPU installed which makes the simulation process slower. 
 
 On the local machine with GPU, this is not the case. The camera processing takes about 1 [ms], which, even without forward propagation, is not the bottleneck. Indeed, other controller functions (such as image normalization) are even slower (1.4[ms] according the above table).
 
-For the comparison with the FPGA results, head to [Performance Comparison CPU | FPGA](https://github.com/cyberbotics/optima/wiki/Performance-Comparison-CPU-%7C-FPGA).
+For the comparison with the FPGA results, head to [Performance Comparison CPU | FPGA](https://github.com/cyberbotics/optima/wiki/CNN-Performance-Comparison-CPU-%7C-FPGA).
