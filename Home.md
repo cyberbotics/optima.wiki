@@ -31,5 +31,5 @@ The following steps show the implementation of a state-of-the-art robotic applic
     * [Inference in simulation](https://github.com/cyberbotics/optima/wiki/Autonomous-Car-Simulation#inference-in-simulation)
 * [Convolutional Neural Network inference on CPU](https://github.com/cyberbotics/optima/wiki/Convolutional-Neural-Network-Inference-On-CPU)
 * Convolutional Neural Network inference on FPGA
-* [Performance comparison CPU/FPGA](https://github.com/cyberbotics/optima/wiki/Performance-Comparison-CPU-FPGA)
+* [CNN Performance comparison CPU/FPGA](https://github.com/cyberbotics/optima/wiki/CNN-Performance-Comparison-CPU-FPGA)
  
