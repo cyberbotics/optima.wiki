@@ -1,5 +1,5 @@
 ## Goal
-Implement the neural network computation on FPGA to accelerate controller.
+[Convolutional neural network inference on CPU](https://github.com/cyberbotics/optima/wiki/Convolutional-Neural-Network-Inference-On-CPU) shows the optimization and results of the controller code for the autonomous car presented in [Autonomous car simulation](https://github.com/cyberbotics/optima/wiki/Autonomous-Car-Simulation). This page explains the equivalent code with the CNN inference part executed on a Jumax FPGA. Moreover, it exposes the detailed architecture of the FPGA part.
 
 ## Structure
 ### Manager
