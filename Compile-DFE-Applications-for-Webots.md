@@ -21,10 +21,34 @@ The first step consists in building a shared library from the DFE project.
 
 ### Copy to Webots project
 * Create a _libraries_ folder at the root of the Webots project (at the same level as the _worlds_ or _controllers_ folders).
-* Copy the _my_library_ folder you created in the last section.
+* Copy the _my_library_ folder you created in the last section into this new _libraries_ directory.
 
 ### Modify controller Makefile
+The next step consists in editing the controller Makefile to include the shared library, as well as the MaxelerOS and SLiC libraries.
+
+* Open the Makefile located in your controller folder
+* Add the following elements to the INCLUDE and LIBRARIES variables.
+    ```make
+    INCLUDE = -I../../libraries/my_library/inc/MAX5C/max -I/opt/maxeler/maxeleros/include -I/opt/Software/maxeler/maxcompiler-2018.3.1/include/slic 
+    LIBRARIES = -L../../libraries/cnn_dfe/lib/MAX5C -L/opt/Software/maxeler/maxcompiler-2018.3.1/lib -L/opt/maxeler/maxeleros/lib -lslic -lmaxeleros -lm -lpthread -lcurl -llibrary_name 
+    ```
+* Add a new C flag.
+    ```make
+    CFLAGS = -fPIC
+    ```
 
 ### Create runtime.ini
+When Webots is launched, the path to the shared libraries like libController.so are added to the WEBOTS_LIBRARY_PATH environment variable. To add the new shared library to the path, Webots allows to use a .ini file.
+
+* Add a runtime.ini text file to the controller folder and open it. 
+* Write the following lines inside and save it.
+    ```ini
+    [environment variables with paths]
+    WEBOTS_LIBRARY_PATH = lib:$(WEBOTS_LIBRARY_PATH):../../libraries/cnn_dfe/lib/MAX5C
+    ```
 
 ### Add max CPU code to controller code and build
+You can now merge the CPU code of the DFE application with the one from your Webots controller and build the controller.
+```console
+make -j 8
+```
