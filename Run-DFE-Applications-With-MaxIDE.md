@@ -67,20 +67,10 @@ The CPU source code `SimpleCpuCode.c` in `your-project-name-CPU/src/your-project
 
 In `your-project-name-DFE/src/your-package-name`, delete all the managers, except the `SimpleMAX5CManager.maxj`. You should be left with only 2 files: 1 kernel and 1 manager. You can rename these files as you wish and edit them to write your own kernel and manager.
 
-### Copy your CPU source file
-If your C/C++ source file is located on your local computer, use the following command in a local terminal:
-``` bash
-scp path/to/your/src/file.c user1@jumax:/path/to/your/workspace/your-project-name-CPU/src/your-project-name
-```
-If your C/C++ source file is already located on jumax, use the following command on jumax:
-``` bash
-cp path/to/your/src/file.c /path/to/your/workspace/your-project-name-CPU/src/your-project-name
-```
-
 ### Edit the Makefile
 Open the Makefile located in the `your-project-name-CPU` folder and edit the following elements:
 * If your project is in C++ and not in C, on line 2, change `CC := gcc` to `CC := g++`. On line 11, change `-std=gnu99` to `-std=c++11`.
-* On line 11, you can add any additional flag if you need, like `-O3` for example.
+* On line 11, you can add any additional flag you need, like `-O3` for example.
 * On line 14, change `EXE := simplekernel` to the executable name of your choice.
 * On line 87, there is the definition of the LD_LIBRARY_PATH for run_dfe. This should be changed to <br>
     `run_dfe: export LD_LIBRARY_PATH := $(MAXELEROSDIR)/lib:$(LD_LIBRARY_PATH)`
