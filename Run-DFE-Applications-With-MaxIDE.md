@@ -1,4 +1,4 @@
-The following sections explain how to open a Maxeler project on Jumax, the location of important files, how to build it and run it on a DataFlow Engine.
+The following sections explain how to open or create a Maxeler project on Jumax, the location of important files, how to build it and run it on a DataFlow Engine.
 
 
 ## Import an example project
