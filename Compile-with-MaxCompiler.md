@@ -8,7 +8,7 @@ Maxeler provides a lot of example and exercise projects on Jumax. We will see ho
 * Once done, you can import a project from the Menu bar using _File_>_Import..._
 * Then select _General_>_Existing Projects into Workspace_ and click on _Next >_.
 * Then _Browse_ a root directory: The projects are located in `/opt/Software/maxeler/maxcompiler-2018.3.1/examples/`. For now select the `./maxcompiler-tutorial/examples/` directory and click on _Validate_.
-* MaxIDE will list all the projects from the folder. Click on _Deselect All_ and re-select only the _Tutorial-chap04-example02-simplekernel_ project. Be sure to select the CPU **and** the DFE one. The projects are given in two separate folders containing respectively the CPU code which calls the DFE functions and the DFE files.
+* MaxIDE will list all the projects from the folder. Click on _Deselect All_ and re-select only the _Tutorial-chap04-example02-simplekernel_ project. Be sure to select the CPU **and** the DFE one. The projects are given in two separate folders containing respectively the CPU code, which executes the DFE functions, and the DFE files.
 * Tick the _copy projects into workspace_ box to copy them and allow editing.
 
 Now that the projects are imported, you can open the important files, namely the CPU application, the kernel and the manager.
