@@ -55,17 +55,15 @@ MaxCompiler generates a few interesting files when building a project. They are 
 The following workflow is a potential way to create a new DFE project on MaxIDE. There are certainly others, but this is probably the most effective one and every step should be followed carefully to be able to correctly build and run the application.
 
 ### Copy and rename project
-The idea is to take an example project from MaxCompiler and adapt it to our needs. First copy an existing project into your MaxIDE workspace
-``` bash
-cp -r /opt/Software/maxeler/maxcompiler-2018.3.1/examples/maxcompiler-tutorial/examples/Tutorial-chap05-example01-watches-CPU /path/to/your/workspace
-cp -r /opt/Software/maxeler/maxcompiler-2018.3.1/examples/maxcompiler-tutorial/examples/Tutorial-chap05-example01-watches-DFE /path/to/your/workspace
-```
+The idea is to take an example project from MaxCompiler and adapt it to our needs. First, copy an existing project into your MaxIDE workspace by following this previous sections steps: [Import an example project](#import-an-example-project).
+
 _Note: Your MaxIDE workspace can be changed from the software directly in File>Switch Workspace_
 
-Then edit the name of these folders to the name of your choice. For example `your-project-name-CPU` and `your-project-name-DFE`. Rename also the `simplekernel` folder in the `src` folder of the CPU project to `your-project-name` for example and the `simple` package folder located in the `src` folder of the DFE project to `your-package-name`.
+Then, edit the name of these folders to the name of your choice. For example `your-project-name-CPU` and `your-project-name-DFE`. Rename also the `simplekernel` folder in the `src` folder of the CPU project to `your-project-name` for example and the `simple` package folder located in the `src` folder of the DFE project to `your-package-name`. These operations can directly be performed in the left panel of MaxIDE.
+
+The CPU source code `SimpleCpuCode.c` in `your-project-name-CPU/src/your-project-name` can be renamed to any name of your choice, like `CpuSourceCode.c`.
 
 ### Delete unnecessary files
-If you already have a personal source file (C or C++), delete the `SimpleCpuCode.c` file in `your-project-name-CPU/src/your-project-name`. If not you can rename and modify this one.
 
 In `your-project-name-DFE/src/your-package-name`, delete all the managers, except the `SimpleMAX5CManager.maxj`. You should be left with only 2 files: 1 kernel and 1 manager. You can rename these files as you wish and edit them to write your own kernel and manager.
 
