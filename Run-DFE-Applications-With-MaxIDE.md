@@ -35,7 +35,14 @@ Running the program compiles the CPU application using gcc. On the Jumax machine
     `run_dfe: export LD_LIBRARY_PATH := $(MAXELEROSDIR)/lib:$(LD_LIBRARY_PATH)`
 * On line 89, there is the definition of the LD_LIBRARY_PATH for run_sim. This should be changed to <br>
     `run_sim: export LD_LIBRARY_PATH := $(MAXCOMPILERDIR)/lib/maxeleros-sim/lib:$(LD_LIBRARY_PATH)`
-* This way we just append the maxcompiler path to LD_LIBRARY_PATH instead of overwriting it.
+
+This way we just append the maxcompiler path to LD_LIBRARY_PATH instead of overwriting it.
+
+The original Makefile is also missing two environment variables to find the correct MaxelerOS directory:
+* Copy the following line above line 89:<br>
+    `run_sim: export MAXELEROSDIR=$(MAXCOMPILERDIR)/lib/maxeleros-sim`
+* Copy the following line above line 87:<br>
+    `run_dfe: export MAXELEROSDIR=/opt/maxeler/maxeleros`
 
 ## Resulting files 
 MaxCompiler generates a few interesting files when building a project. They are mainly located in `/Tutorial-chap04-example02-simplekernel-DFE/builds/Tutorial/Simple_MAX5C_DFE_SIM/results`.
@@ -44,7 +51,7 @@ MaxCompiler generates a few interesting files when building a project. They are 
 * **Simple-SimpleKernel-original.pxg** shows you the graph of your kernel implementation. It gives you an illustrative view of the dataflow through the DFE.
 * **Simple-SimpleKernel-final-simulation.pxg** shows you the graph of your kernel implementation but after optimization and scheduling by MaxCompiler. 
 
-## Create new project 
+## Create a new project 
 The following workflow is a potential way to create a new DFE project on MaxIDE. There are certainly others, but this is probably the most effective one and every step should be followed carefully to be able to correctly build and run the application.
 
 ### Copy and rename project
