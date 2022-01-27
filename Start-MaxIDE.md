@@ -13,4 +13,4 @@ These are essential modules so it is recommended to load them at the start of a 
 Finally to launch MaxIDE, execute `maxide` on the jumax machine.
 
 For more information on how a DFE application should be programmed, see the following page: [Basics of DFE Applications](https://github.com/cyberbotics/optima/wiki/Basics-of-DFE-Applications)<br> 
-For more information on how to build and run an accelerated application using MaxCompiler on MaxIDE, see the following page: [Compile with MaxCompiler](https://github.com/cyberbotics/optima/wiki/Compile-with-MaxCompiler)
+For more information on how to build and run an accelerated application using MaxCompiler on MaxIDE, see the following page: [Run DFE Applications With MaxIDE](https://github.com/cyberbotics/optima/wiki/Run-DFE-Applications-With-MaxIDE)
