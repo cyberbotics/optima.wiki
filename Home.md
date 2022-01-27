@@ -10,7 +10,7 @@ The following pages explain how to access to the JUMAX machine, how to compile a
 The following pages explain the basics of accelerated applications, how to start the Maxeler IDE to code DFE applications (MaxIDE), and how to compile them using MaxCompiler.
 * [Basics of DFE Applications](https://github.com/cyberbotics/optima/wiki/Basics-of-DFE-Applications) 
 * [Start MaxIDE](https://github.com/cyberbotics/optima/wiki/Start-MaxIDE)
-* [Compile with MaxCompiler](https://github.com/cyberbotics/optima/wiki/Compile-with-MaxCompiler)
+* [Run DFE Applications with MaxIDE](https://github.com/cyberbotics/optima/wiki/Run-DFE-Applications-With-MaxIDE)
 
 ## Accelerated Multilayers Perceptrons
 In order to know the order of magnitude of the gain that can be obtained on the Jumax FPGAs, the following workflow is applied:
