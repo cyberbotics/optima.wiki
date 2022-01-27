@@ -30,8 +30,8 @@ Programming Data Flow Engines](https://indico-jsc.fz-juelich.de/event/78/session
 So how are DFE applications programmed? In fact, it is not that hard: they are made of kernels (.maxj files), a manager (.maxj file) and a CPU application code (in C for example).
 
 The kernels define functions that will run on DFEs. Programming kernels is very close to java but they use DFE specific variables. In kernels, basic arithmetic functions can be used, as well as loops or conditionals. For an example of kernel, head to this page: [A Basic Kernel](http://home.etf.rs/~vm/os/vlsi/razno/maxcompiler-tutorial%20(3).pdf#page=50).<br>
-The Manager constructs the kernels and connects kernel variables to CPU and memory. For an example of manager, head to this page: [Configuring a Manager](http://home.etf.rs/~vm/os/vlsi/razno/maxcompiler-tutorial%20(3).pdf#page=51).<br>
-The CPU program can directly call kernel functions (dataflow implementations) in case the corresponding .max files are linked. For an example of a CPU application in C, go to this page: [Simple CPU application](http://home.etf.rs/~vm/os/vlsi/razno/maxcompiler-tutorial%20(3).pdf#page=60)
+The Manager configures the kernels, connects them together and links the stream from and to the CPU. For an example of manager, head to this page: [Configuring a Manager](http://home.etf.rs/~vm/os/vlsi/razno/maxcompiler-tutorial%20(3).pdf#page=51).<br>
+The CPU program can directly call a dataflow implementation in case the corresponding .max files is linked. For an example of a CPU application in C, go to this page: [Simple CPU application](http://home.etf.rs/~vm/os/vlsi/razno/maxcompiler-tutorial%20(3).pdf#page=60)
 
 A more detailed overview of the programming process can be found in this [MaxCompiler tutorial](http://home.etf.rs/~vm/os/vlsi/razno/maxcompiler-tutorial%20(3).pdf).
 
