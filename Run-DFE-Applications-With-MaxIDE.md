@@ -26,8 +26,20 @@ To run the application, the DFE part must first be built. There are 2 build type
 
 To build the DFE part, simply select the DFE folder in the left panel and click on the _Build_ button in the toolbar. You can use the little arrow to choose to either build in SIM or in DFE mode.
 
+<div align=center>
+
+<img src="https://github.com/cyberbotics/optima/blob/main/docs/images/build_dfe_maxide.png" alt="build button" width="700">
+
+</div>
+
 ### Run
 Once the build is complete, you can run the program by selecting the CPU folder in the left panel and clicking on the _Run_ button in the toolbar. Again, using the little arrow, you can choose to run either in SIM or DFE mode.
+
+<div align=center>
+
+<img src="https://github.com/cyberbotics/optima/blob/main/docs/images/run_cpu_maxide.png" alt="Run button" width="700">
+
+</div>
 
 Running the program compiles the CPU application using gcc. On the Jumax machine, gcc 11 is used and requires the libstdc++.so library in version 29. But this library is not up-to-date in the path given by the Makefile. To solve this problem, the Makefile can be edited the following way: 
 * Open the Makefile in the _Tutorial-chap04-example02-simplekernel-CPU_ folder.
@@ -45,6 +57,8 @@ The original Makefile is also missing two environment variables to find the corr
     `run_dfe: export MAXELEROSDIR=/opt/maxeler/maxeleros`
 
 ## Resulting files 
+<img align="right" src="https://github.com/cyberbotics/optima/blob/main/docs/images/results_dfe_maxide.png" alt="in and out" width="300">
+
 MaxCompiler generates a few interesting files when building a project. They are mainly located in `/Tutorial-chap04-example02-simplekernel-DFE/builds/Tutorial/Simple_MAX5C_DFE_SIM/results`.
 * **Simple.max** is the .max file created from the kernel and manager. For more information on its utility, see the following page: [Basics of DFE Applications](https://github.com/cyberbotics/optima/wiki/Basics-of-DFE-Applications#dfe-architecture)
 * **Simple.h** is the header file of the corresponding .max file.
@@ -58,6 +72,8 @@ The following workflow is a potential way to create a new DFE project on MaxIDE.
 The idea is to take an example project from MaxCompiler and adapt it to our needs. First, copy an existing project into your MaxIDE workspace by following this previous sections steps: [Import an example project](#import-an-example-project).
 
 _Note: Your MaxIDE workspace can be changed from the software directly in File>Switch Workspace_
+
+<img align="right" src="https://github.com/cyberbotics/optima/blob/main/docs/images/rename_proj_maxide.png" alt="in and out" width="280">
 
 Then, edit the name of these folders to the name of your choice. For example `your-project-name-CPU` and `your-project-name-DFE`. Rename also the `simplekernel` folder in the `src` folder of the CPU project to `your-project-name` for example and the `simple` package folder located in the `src` folder of the DFE project to `your-package-name`. These operations can directly be performed in the left panel of MaxIDE.
 
@@ -89,13 +105,25 @@ To add a new kernel or manager, you can just duplicate the existing ones and edi
 ### Build with multiple managers
 When building a DFE project using the `Build` button, MaxCompiler is compiling all the files contained in the `src` folder. Therefore, all managers and kernels code should be correct and contain no error. But despite the fact that all files are compiled, only one manager is actually built with its associated kernels.
 
-To select the manager to build, there is a `properties` file in the `/your-project-name-DFE/.dfeprojectproperties/sim` and `/your-project-name-DFE/.dfeprojectproperties/dfe` folders. Each folder corresponds to the manager to be built using the respective SIM or DFE build button on MaxIDE.
+To choose the manager to build, select your DFE project in the left panel. Click on the blue button in the tool bar, called _MaxFile Generation Parameters_ to open the configuration window. You can edit the preference for each mode (DFE and simulation) separately.
 
-In the `properties` file you must choose the manager to be built and the name of your resulting max file.
+<div align=center>
 
-The built .max files can be found in the `/your-project-name-DFE/builds/YOUR_MAX_FILE_NAME_MAX5C_DFE` or `/your-project-name-DFE/builds/YOUR_MAX_FILE_NAME_MAX5C_DFE_SIM` folders depending on the option you chose.
+<img src="https://github.com/cyberbotics/optima/blob/main/docs/images/build_config_maxide.png" alt="Build config button" width="700">
 
-### Run with multiple .max files
+</div>
+
+The following picture on the right shows a configuration example to build the _YourMAX5CManager_ in simulation mode. The resulting .max file name can also be chosen.
+
+<div align=center>
+
+<br> | <br>
+:-------------------------:|:-------------------------:
+<img src="https://github.com/cyberbotics/optima/blob/main/docs/images/build_config2_maxide.png" alt="Build config window1" width="400">  |  <img src="https://github.com/cyberbotics/optima/blob/main/docs/images/build_config3_maxide.png" alt="Build config window2" width="400">
+
+</div>
+
+### Select .max files for CPU execution
 To use one or multiple .max files in a CPU project, you must tell it where to find them and which ones to load. To do that, right-click on `your-project-name-CPU` in MaxIDE and choose `Manage Maxfiles`. In this pop-up window, choose the Maxfiles you want to use in your C/C++ code. 
 
 One important thing to notice is that if you select your max file from the first frame, it will select the DFE **and** SIM max files from the corresponding manager. You should only choose the max files corresponding to the nature of your execution (sim or dfe) in the bottom frame.
