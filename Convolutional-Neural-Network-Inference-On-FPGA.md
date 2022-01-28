@@ -1,12 +1,46 @@
 ## Goal
-[Convolutional neural network inference on CPU](https://github.com/cyberbotics/optima/wiki/Convolutional-Neural-Network-Inference-On-CPU) shows the optimization and results of the controller code for the autonomous car presented in [Autonomous car simulation](https://github.com/cyberbotics/optima/wiki/Autonomous-Car-Simulation). This page explains the equivalent code with the CNN inference part executed on a Jumax FPGA. Moreover, it exposes the detailed architecture of the FPGA part.
+[Convolutional neural network inference on CPU](https://github.com/cyberbotics/optima/wiki/Convolutional-Neural-Network-Inference-On-CPU) shows the optimization and results of the controller code for the self-driving car presented in [Autonomous car simulation](https://github.com/cyberbotics/optima/wiki/Autonomous-Car-Simulation). This page exposes the implementation and detailed architecture of the CNN inference part executed on a Jumax FPGA.
 
 ## Structure
 ### Manager
-Show the detailed diagram of the kernels forming the neural network and describe it. Explain presence of Transpose layers.
+
+<img align="right" src="https://github.com/cyberbotics/optima/blob/main/docs/images/cnn_manager_diagram.png" alt="CNN manager structure" width="350">
+
+[MLP Forward Propagation on DFE: Structure - Manager](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-DFE:-Structure#manager) explains how to create a manager containing multiple kernels and how to create the stream links with the CPU. In addition to these components, Large Memory (LMEM) must be used for the CNN application, because parameters of the network must be kept on the DFE between inference computations. In other words, they need to be loaded in the LMEM before starting the car so that they can be used at each step of the simulation directly on the chip. A dedicated engine interface allows to create a SLiC function accessible from the CPU code just for writing the LMEM. The size of the data stream and the address where to write the first element must be specified.
+
+```java
+private static EngineInterface interfaceWrite(String name) {
+  InterfaceParam sizeInBytes = size * FIXEDPT_TYPE.sizeInBytes();
+  ei.setLMemLinear("cpu2lmem", start * FIXEDPT_TYPE.sizeInBytes(), sizeInBytes);
+  return ei;}
+``` 
+
+The figure on the right shows the disposition of the kernels with their respective output stream dimensions. This corresponds to the architecture of the neural network presented in [Autonomous Car Simulation - Neural network architecture](https://github.com/cyberbotics/optima/wiki/Autonomous-Car-Simulation#neural-network-architecture-and-training). The input stream is the image from the front camera of the car. The output stream has two values: the steering and the speed to apply to the car.
+
+One particularity is the Transpose kernel. Convolution kernels (described in the next section) are parallelized on output channels, meaning that their output and the ones from the Max-Pooling kernels are vectors containing data from each output channels. To be correctly processed by the following Convolutional kernel the stream must be transposed to the initial disposition between them.
 
 ### Convolution kernel
-Show the detailed diagram of the kernel and describe it. Explain order of operations with 'layer' diagram + choice of structure (no memory duplication mandatory because of fully streaming architecture with no LMEM writing).
+<img align="right" src="https://github.com/cyberbotics/optima/blob/main/docs/images/conv_kernel_diagram.png" alt="Convolution order" width="500">
+
+The convolution kernels are responsible to perform a dot product between filters (also called kernels) and the channels of the input. There are multiple ways and orders in which the computations can be done. The diagram on the right shows the order of operations in the convolution kernel. Multiple different filters must be applied to the same input to produce multiple output channels. Here, we perform the dot products in the numerical order shown on the figure instead of the more "classic" way (1->5->9->2->6->10->...). The weights vector is transposed accordingly on CPU before the loading into the LMEM. 
+
+This choice is motivated by the parallelization possibilities. It is clear that the input stream must be stored in the fast memory (FMEM), as it must be multiplied by several different weights from the LMEM (see the same green input in the diagram). By applying this specific order of convolutions, the same input can be multiplied by different weights at the same clock cycle without having to read the FMEM multiple times. This is very important because a large number of read ports on a memory duplicates it and would use too many resources on the chip.
+
+<img align="left" src="https://github.com/cyberbotics/optima/blob/main/docs/images/conv_kernel_schema.png" alt="Convolution order" width="500">
+
+The kernel is relatively simple. There are two input streams: the input from the previous layer and the weights from the LMEM. To apply a 2D convolution to a linear stream, the [MaxCompiler documentation](http://home.etf.rs/~vm/os/vlsi/razno/maxcompiler-tutorial%20(3).pdf#page=98) suggests to use offsets to navigate in the past and future values of the stream.
+
+```java
+DFEVector<DFEVar> inputWindow = windowVec.newInstance(this);
+int i = 0;
+for ( int x = -1; x <= 1; x++) {
+  for ( int y = -1; y <= 1; y++) {
+    inputWindow[i++] <== stream.offset(inPort, x * width + y);
+  }
+}
+```
+
+The current channel is stored in the FMEM until all filters have been convolved with it. Once this is the case, the next channel enters the pipeline and is, in turn, saved in memory. The results of the convolutions made on each pixel is stored in the memory to be added for each input channel. Once all operations have been performed for a given pixel, the bias value is also added and the output is activated, letting the value continue to the next layer of the network.
 
 ### Max-pooling kernel
 Show the detailed diagram of the kernel and describe it.
