@@ -49,7 +49,14 @@ The current channel is stored in the FMEM until all filters have been convolved 
 The max-pooling kernels all have a filter of size 2×2, which must be applied to all channels of the input. The filter allows the input to be down-sampled, keeping only the maximum value pixel contained in the filter. As with convolutions, an offset is used to recover the future values of the stream and obtain the 2 by 2 window. Using java conditions, the maximum value can be sent to the output. With the help of a chain counter and controlled outputs, the values are only passed to the next layer when the filter is applied to the correct pixel locations.
 
 ### Linear layer kernel
-Show the detailed diagram of the kernel and describe it. Explain what has changed from MLP toy example.
+A very detailed design of a linear layer kernel is presented in [MLP Forward Propagation on DFE: Structure](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-DFE:-Structure). For this application, the kernel can be significantly simplified. The weights are only applied to a single image, so they don't need to be stored in memory. The latency between 2 dot products is only 1. And finally only the activation is set as output stream.
+
+<div align=center>
+
+<img src="https://github.com/cyberbotics/optima/blob/main/docs/images/linear_kernel_diagram.png" alt="linear layer diagram" width="500">
+
+</div>
+
 
 ### Large Memory
 Weights must be kept on board between runs to avoid loading time at each step. Use of LMEM.
