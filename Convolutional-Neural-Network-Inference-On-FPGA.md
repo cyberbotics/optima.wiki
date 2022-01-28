@@ -55,16 +55,18 @@ Show the detailed diagram of the kernel and describe it. Explain what has change
 Weights must be kept on board between runs to avoid loading time at each step. Use of LMEM.
 
 ### CPU code
-Simulation code with LMEM loading, bias memory mapping, and DFE computation.
+Controller code with LMEM loading, bias memory mapping, and DFE computation.
 
 ## Optimization
 ### Convolution kernel
 Explain how dot products are parallelized. 
 
+### Max-pooling kernel
+
 ### Transpose kernel
 Explain why it becomes important when parallelizing.
 
-### Linear Layer kernel
+### Linear layer kernel
 Show the detailed diagram of the kernel and describe it. Simply multiple dot products
 
 ## Results
