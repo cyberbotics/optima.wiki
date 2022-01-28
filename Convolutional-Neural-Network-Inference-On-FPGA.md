@@ -4,7 +4,7 @@
 ## Structure
 ### Manager
 
-<img align="right" src="https://github.com/cyberbotics/optima/blob/main/docs/images/cnn_manager_diagram.png" alt="CNN manager structure" width="350">
+<img align="right" src="https://github.com/cyberbotics/optima/blob/main/docs/images/cnn_manager_diagram.png" alt="CNN manager structure" width="300">
 
 [MLP Forward Propagation on DFE: Structure - Manager](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-DFE:-Structure#manager) explains how to create a manager containing multiple kernels and how to create the stream links with the CPU. In addition to these components, Large Memory (LMEM) must be used for the CNN application, because parameters of the network must be kept on the DFE between inference computations. In other words, they need to be loaded in the LMEM before starting the car so that they can be used at each step of the simulation directly on the chip. A dedicated engine interface allows to create a SLiC function accessible from the CPU code just for writing the LMEM. The size of the data stream and the address where to write the first element must be specified.
 
