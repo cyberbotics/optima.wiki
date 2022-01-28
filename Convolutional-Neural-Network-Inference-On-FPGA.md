@@ -57,10 +57,23 @@ A very detailed design of a linear layer kernel is presented in [MLP Forward Pro
 
 </div>
 
+### Large Memory (LMEM)
+As mentioned above, weights must be kept on the FPGA between runs to avoid the loading time offset at each simulation step. The large memory is kept on the chip between pipeline runs. Weights are written sequentially to the LMEM once at the start of the simulation. The following diagram shows the linear mapping of the weights to the LMEM addresses.
 
-### Large Memory
-Weights must be kept on board between runs to avoid loading time at each step. Use of LMEM.
+<div align=center>
 
+<img src="https://github.com/cyberbotics/optima/blob/main/docs/images/lmem_disposition.png" alt="lmem linear mapping" width="600">
+
+</div>
+
+In the engine interface of the manager, the different streams from the LMEM to the different kernels are defined. To set a stream, two parameters are necessary: the address of the first value and the length of the stream.
+```java
+ei.setLMemLinear("weightsConv1", zero, size1);
+ei.setLMemLinear("weightsConv2", size1, size2);
+ei.setLMemLinear("weightsConv3", size1 + size2, size3);
+ei.setLMemLinear("weightsLinear1", size1 + size2 + size3, size4);
+ei.setLMemLinear("weightsLinear2", size1 + size2 + size3 + size4, size5);
+```
 ### CPU code
 Controller code with LMEM loading, bias memory mapping, and DFE computation.
 
