@@ -43,9 +43,12 @@ for ( int x = -1; x <= 1; x++) {
 The current channel is stored in the FMEM until all filters have been convolved with it. Once this is the case, the next channel enters the pipeline and is, in turn, saved in memory. The results of the convolutions made on each pixel is stored in the memory to be added for each input channel. Once all operations have been performed for a given pixel, the bias value is also added and the output is activated, letting the value continue to the next layer of the network.
 
 ### Max-pooling kernel
-Show the detailed diagram of the kernel and describe it.
 
-### Linear Layer kernel
+<img align="right" src="https://github.com/cyberbotics/optima/blob/main/docs/images/pool_kernel_diagram.png" alt="Pooling kernel diagram" width="200">
+
+The max-pooling kernels all have a filter of size 2×2, which must be applied to all channels of the input. The filter allows the input to be down-sampled, keeping only the maximum value pixel contained in the filter. As with convolutions, an offset is used to recover the future values of the stream and obtain the 2 by 2 window. Using java conditions, the maximum value can be sent to the output. With the help of a chain counter and controlled outputs, the values are only passed to the next layer when the filter is applied to the correct pixel locations.
+
+### Linear layer kernel
 Show the detailed diagram of the kernel and describe it. Explain what has changed from MLP toy example.
 
 ### Large Memory
