@@ -52,3 +52,6 @@ You can now merge the CPU code of the DFE application with the one from your Web
 ```console
 make -j 8
 ```
+
+### Start Webots
+The process to start Webots headless on Jumax is explained [here](https://github.com/cyberbotics/optima/wiki/Start-Webots).
