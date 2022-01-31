@@ -30,7 +30,7 @@ The next step consists in editing the controller Makefile to include the shared 
 * Add the following elements to the INCLUDE and LIBRARIES variables.
     ```make
     INCLUDE = -I../../libraries/my_library/inc/MAX5C/max -I/opt/maxeler/maxeleros/include -I/opt/Software/maxeler/maxcompiler-2018.3.1/include/slic 
-    LIBRARIES = -L../../libraries/cnn_dfe/lib/MAX5C -L/opt/Software/maxeler/maxcompiler-2018.3.1/lib -L/opt/maxeler/maxeleros/lib -lslic -lmaxeleros -lm -lpthread -lcurl -llibrary_name 
+    LIBRARIES = -L../../libraries/my_library/lib/MAX5C -L/opt/Software/maxeler/maxcompiler-2018.3.1/lib -L/opt/maxeler/maxeleros/lib -lslic -lmaxeleros -lm -lpthread -lcurl -llibrary_name 
     ```
 * Add a new C flag.
     ```make
@@ -44,7 +44,7 @@ When Webots is launched, the path to the shared libraries like libController.so 
 * Write the following lines inside and save it.
     ```ini
     [environment variables with paths]
-    WEBOTS_LIBRARY_PATH = lib:$(WEBOTS_LIBRARY_PATH):../../libraries/cnn_dfe/lib/MAX5C
+    WEBOTS_LIBRARY_PATH = lib:$(WEBOTS_LIBRARY_PATH):../../libraries/my_library/lib/MAX5C
     ```
 
 ### Add max CPU code to controller code and build
