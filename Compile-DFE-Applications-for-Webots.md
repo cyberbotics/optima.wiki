@@ -23,7 +23,7 @@ The first step consists in building a shared library from the DFE project.
 * Create a _libraries_ folder at the root of the Webots project (at the same level as the _worlds_ or _controllers_ folders).
 * Copy the _my_library_ folder you created in the last section into this new _libraries_ directory.
 
-### Modify controller Makefile
+### Modify the controller Makefile
 The next step consists in editing the controller Makefile to include the shared library, as well as the MaxelerOS and SLiC libraries.
 
 * Open the Makefile located in your controller folder
