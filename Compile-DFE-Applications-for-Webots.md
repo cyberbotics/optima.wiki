@@ -8,7 +8,7 @@ The first step consists in building a shared library from the DFE project.
 <img align="right" src="https://github.com/cyberbotics/optima/blob/main/docs/images/my_library_maxide.png" alt="shared lib folder" width="280">
 
 * First, duplicate the CPU folder (the one named your-project-name-CPU) in the left panel of MaxIDE. Name it according to the desired library name.
-* Delete the `src` folder.
+* Delete every files and folders, except the Makefile, the includes, as well as additional data that you may have added yourself.
 * Select the .max files to be compiled in the library by right-clicking on the _my\_library_ directory in the left panel and click on Manage MaxFiles, as shown in [Select .max files for CPU execution](https://github.com/cyberbotics/optima/wiki/Run-DFE-Applications-With-MaxIDE#select-max-files-for-cpu-execution). Be sure to select the DFE files and not the SIM files.
 * Open the Makefile and choose a name for the shared library on line 14: <br> `EXE := library_name`
 * Edit line 15 to correctly generate the .so file (parenthesis are missing around EXE): <br> `SONAME := lib$(shell echo $(EXE) | tr '[:upper:]' '[:lower:]').so`
