@@ -75,7 +75,22 @@ ei.setLMemLinear("weightsLinear1", size1 + size2 + size3, size4);
 ei.setLMemLinear("weightsLinear2", size1 + size2 + size3 + size4, size5);
 ```
 ### CPU code
-Controller code with LMEM loading, bias memory mapping, and DFE computation.
+<img align="right" src="https://github.com/cyberbotics/optima/blob/main/docs/images/cpu_code_diagram.png" alt="CPU code diagram" width="200">
+
+The CPU code is complementary to the DFE part. It is responsible for executing the controller code as well as calling SLiC functions to execute FPGA code.
+
+At the start of the simulation, the camera is enabled and a driver object, useful to apply speed and steering values to the car, is initialized. Then, the parameters of the CNN are loaded from the corresponding text files. Weights for convolution layers are transposed to fit the order of operation of the FPGA design. Parameters are written to the LMEM using the SLiC interface created in the manager.
+
+```cpp
+ConvNetwork_writeLMem_actions_t memoryActions;
+memoryActions.param_start = 0;
+memoryActions.param_size = fWeights.size();
+memoryActions.instream_fromcpu = fWeights.data();
+
+ConvNetwork_writeLMem_run(max_engine, &memoryActions);
+```
+
+At each simulation step, a new image is retrieved from the front camera and normalized using the mean and standard deviation values taken from the training part. The image, as well as the bias values are set as new SLiC actions. These actions are transferred to the DFE for computation and the output value of the network is retrieved in a vector of size 2. Both values are scaled back to normal and applied to the car for driving. 
 
 ## Optimization
 ### Convolution kernel
