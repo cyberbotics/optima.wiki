@@ -40,7 +40,7 @@ for ( int x = -1; x <= 1; x++) {
 }
 ```
 
-The current channel is stored in the FMEM until all filters have been convolved with it. Once this is the case, the next channel enters the pipeline and is, in turn, saved in memory. The results of the convolutions made on each pixel is stored in the memory to be added for each input channel. Once all operations have been performed for a given pixel, the bias value is also added and the output is activated, letting the value continue to the next layer of the network.
+The current channel is stored in the FMEM until all filters have been convolved with it. Once this is the case, the next channel enters the pipeline and is, in turn, saved in memory. The results of the convolutions made on each pixel is stored in the memory with another stream offset to be added for each input channel. Once all operations have been performed for a given pixel, the bias value is also added and the output is activated, letting the value continue to the next layer of the network.
 
 ### Max-pooling kernel
 
