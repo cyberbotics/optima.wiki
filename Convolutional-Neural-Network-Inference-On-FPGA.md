@@ -77,7 +77,7 @@ ei.setLMemLinear("weightsLinear2", size1 + size2 + size3 + size4, size5);
 ### CPU code
 <img align="right" src="https://github.com/cyberbotics/optima/blob/main/docs/images/cpu_code_diagram.png" alt="CPU code diagram" width="200">
 
-The CPU code is complementary to the DFE part. It is responsible for executing the controller code as well as calling SLiC functions to execute FPGA code.
+The CPU code is complementary to the DFE part. It is responsible for executing the car controller code as well as calling SLiC functions to execute FPGA computation.
 
 At the start of the simulation, the camera is enabled and a driver object, useful to apply speed and steering values to the car, is initialized. Then, the parameters of the CNN are loaded from the corresponding text files. Weights for convolution layers are transposed to fit the order of operation of the FPGA design. Parameters are written to the LMEM using the SLiC interface created in the manager.
 
