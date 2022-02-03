@@ -90,11 +90,27 @@ memoryActions.instream_fromcpu = fWeights.data();
 ConvNetwork_writeLMem_run(max_engine, &memoryActions);
 ```
 
-At each simulation step, a new image is retrieved from the front camera and normalized using the mean and standard deviation values taken from the training part. The image, as well as the bias values are set as new SLiC actions. These actions are transferred to the DFE for computation and the output value of the network is retrieved in a vector of size 2. Both values are scaled back to normal and applied to the car for driving. 
+At each simulation step, a new image is retrieved from the front camera and normalized using the mean and standard deviation values taken from the training part. The image, as well as the bias values, are set as new SLiC actions. These actions are transferred to the DFE for computation and the output value of the network is retrieved in a vector of size 2. Both values are scaled back to normal and applied to the car for driving. 
 
 ## Optimization
 ### Convolution kernel
-Explain how dot products are parallelized. 
+<img align="right" src="https://github.com/cyberbotics/optima/blob/main/docs/images/conv_kernel_opti.png" alt="Convolution parallelization illustration" width="500">
+
+To reduce the number of ticks during which the convolution kernels run, operations must be parallelized. As described in the [convolution layer structure](#convolution-kernel), operation are performed in the following order: 
+
+1. width
+2. height
+3. output channels
+4. input channels
+
+This structure allows to use the same input pixel for multiple dot products over different output channels during one clock cycle. In the example on the right, the number of output channels is equal to 4 and the parallelization factor is 2. The order of the calculations is as follows.
+
+* Tick n: both red pixels are virtually the same because grey input channels are the same for all filters. The 3x3 region around the red pixel is multiplied by filters 1 and 2 at the **same** clock cycle.
+* Tick n+1: yellow pixels are the same as the red ones. The 3x3 region around the yellow pixel is multiplied by filters 3 and 4 at the same tick.
+* Tick n+2: purple pixels correspond to the next pixel on the input channel. The 3x3 region around the purple pixel is multiplied by filters 1 and 2 at the **same** clock cycle.
+* Tick n+3: green pixels are the same as the purple ones. The 3x3 region around the green pixel is multiplied by filters 3 and 4 at the same tick.
+
+This acceleration divides the execution time by the number of filters applied at the same time at each clock cycle. The maximal parallelization obtained on Jumax is 16 output channels at the same time. A higher parallelization leads to high congestion and timing failure at compilation time.
 
 ### Max-pooling kernel
 
