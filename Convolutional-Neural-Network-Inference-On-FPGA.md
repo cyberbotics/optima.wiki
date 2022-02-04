@@ -113,11 +113,24 @@ This structure allows to use the same input pixel for multiple dot products over
 This acceleration divides the execution time by the number of filters applied at the same time at each clock cycle. The maximal parallelization obtained on Jumax is 16 output channels at the same time. A higher parallelization leads to high congestion and timing failure at compilation time.
 
 ### Max-pooling kernel
+After the convolution layers have been optimized, the max-pooling kernels must be slightly adapted to the new input stream structure. Indeed, without convolution optimization, each output channel is fully computed and output before moving to the next channel. When the parallelization coefficient is greater than 1 for convolutions, the output is made of vectors that each contain a number of output channels equal to this coefficient.
+
+<img align="left" src="https://github.com/cyberbotics/optima/blob/main/docs/images/pool_kernel_opti.png" alt="Max-pooling parallelization illustration" width="200">
+
+The input stream can be visualized in the figure on the left. Each color panel represents a vector containing the parallelized output channels of the previous convolutional layer. The numbers indicate the index of the individual output channels. The corresponding data stream and order are shown above the three-dimensional representation. In this example, the previous convolution kernel has a parallelization coefficient of 4.
+
+Knowing the new structure of the input stream, the windowing process using stream offsets must be adapted to take into account the vector size in order to compare the correct values for the maximum calculation.
+
+In addition to these modifications to the kernel, the pooling operation can also be accelerated. At each clock cycle, multiple inputs enter the pipeline and their corresponding window and maximal value are computed and released to the next layer.
 
 ### Transpose kernel
-Explain why it becomes important when parallelizing.
+<img align="right" src="https://github.com/cyberbotics/optima/blob/main/docs/images/trans_kernel_diag.png" alt="Max-pooling parallelization illustration" width="300">
+
+Convolution layers take streams containing all input channels consecutively as input. Therefore, the stream exiting the max-pooling layer must be transposed to match the correct order. As seen in the last section, the stream has an order that depends on the convolution parallelization factor. With the help of this coefficient, the transpose kernel writes all the input streams to memory during the first few ticks. Once all the data is written, the memory is read using an address counter with correct offsets to recreate the transposed script.
+
+These operations and visualization of input and output streams are shown in the diagram on the right.
 
 ### Linear layer kernel
-Show the detailed diagram of the kernel and describe it. Simply multiple dot products
+Linear layers are simply parallelized with input vectors. Instead of performing only one multiplication every tick, a vector of inputs and weights is propagated into the pipeline and the dot product between both vectors is performed at each tick.
 
 ## Results
