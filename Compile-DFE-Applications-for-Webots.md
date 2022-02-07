@@ -17,7 +17,7 @@ The first step consists in building a shared library from the DFE project.
     cd your_workspace_path/my_library
     make create_so
     ```
-* The _my_library_ directory now contains all necessary files.
+* The _my_library_ directory now contains all necessary files (see figure on the right).
 
 ### Copy to Webots project
 * Create a _libraries_ folder at the root of the Webots project (at the same level as the _worlds_ or _controllers_ folders).
