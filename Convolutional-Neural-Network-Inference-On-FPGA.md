@@ -92,6 +92,8 @@ ConvNetwork_writeLMem_run(max_engine, &memoryActions);
 
 At each simulation step, a new image is retrieved from the front camera and normalized using the mean and standard deviation values taken from the training part. The image, as well as the bias values, are set as new SLiC actions. These actions are transferred to the DFE for computation and the output value of the network is retrieved in a vector of size 2. Both values are scaled back to normal and applied to the car for driving. 
 
+Two ways to parallelize the FPGA computation: with Webots or with the image processing -> choose the slowest of the two. Impossible to do the three at the same time or else the steering and speed values are applied 2 simulation steps later, which is introducing too much latency for the car to drive accurately on the road. Add schema for visualization (no numbers here). 
+
 ## Optimization
 ### Convolution kernel
 <img align="right" src="https://github.com/cyberbotics/optima/blob/main/docs/images/conv_kernel_opti.png" alt="Convolution parallelization illustration" width="500">
@@ -138,8 +140,6 @@ Recall trade-off timing / congestion / frequency / optimization.
 Good choice is 16-4-1-16-4-1-16-4-1-64-1. -> higher on pool conv and linear gives too high congestion to meet timing on LMEM. On its side the stream frequency can be taken up to 200MHz.
 
 ## Results
-Two ways to parallelize the FPGA computation: with Webots or with the image processing -> choose the slowest of the two. Impossible to do the three at the same time or else the steering and speed values are applied 2 simulation steps later, which is introducing too much latency for the car to drive accurately on the road. Add schema for visualization (no numbers here). 
-
 No GPU available on Jumax which means that the rendering is very slow (see CPU version). The improvement made on FPGA is not visible because the controller waits for the Webots process to be finished. Which means that the main bottleneck is the camera rendering.
 
 Show results on jumax with 2 parallelization possibilities (table with step time, img processing and rendering). Show table of expected results with GPU (same columns) as for Jumax. Code with img processing // on Github.
