@@ -133,4 +133,13 @@ These operations and visualization of input and output streams are shown in the 
 ### Linear layer kernel
 Linear layers are simply parallelized with input vectors. Instead of performing only one multiplication every tick, a vector of inputs and weights is propagated into the pipeline and the dot product between both vectors is performed at each tick.
 
+## Optimal Parameters
+Recall trade-off timing / congestion / frequency / optimization. 
+Good choice is 16-4-1-16-4-1-16-4-1-64-1. -> higher on pool conv and linear gives too high congestion to meet timing on LMEM. On its side the stream frequency can be taken up to 200MHz.
+
 ## Results
+Two ways to parallelize the FPGA computation: with Webots or with the image processing -> choose the slowest of the two. Impossible to do the three at the same time or else the steering and speed values are applied 2 simulation steps later, which is introducing too much latency for the car to drive accurately on the road. Add schema for visualization (no numbers here). 
+
+No GPU available on Jumax which means that the rendering is very slow (see CPU version). The improvement made on FPGA is not visible because the controller waits for the Webots process to be finished. Which means that the main bottleneck is the camera rendering.
+
+Show results on jumax with 2 parallelization possibilities (table with step time, img processing and rendering). Show table of expected results with GPU (same columns) as for Jumax. Code with img processing // on Github.
