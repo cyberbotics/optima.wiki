@@ -133,7 +133,7 @@ These operations and visualization of input and output streams are shown in the 
 ### Linear layer kernel
 Linear layers are simply parallelized with input vectors. Instead of performing only one multiplication every tick, a vector of inputs and weights is propagated into the pipeline and the dot product between both vectors is performed at each tick.
 
-## Optimal Parameters
+### Optimal parameters
 Recall trade-off timing / congestion / frequency / optimization. 
 Good choice is 16-4-1-16-4-1-16-4-1-64-1. -> higher on pool conv and linear gives too high congestion to meet timing on LMEM. On its side the stream frequency can be taken up to 200MHz.
 
