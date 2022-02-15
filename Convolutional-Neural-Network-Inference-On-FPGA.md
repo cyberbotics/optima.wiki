@@ -96,7 +96,7 @@ At each simulation step, a new image is retrieved from the front camera and norm
 ### Convolution kernel
 <img align="right" src="https://github.com/cyberbotics/optima/blob/main/docs/images/conv_kernel_opti.png" alt="Convolution parallelization illustration" width="500">
 
-To reduce the number of ticks during which the convolution kernels run, operations must be parallelized. As described in the [convolution layer structure](#convolution-kernel), operations are performed in the following order: 
+To reduce the number of ticks during which the convolution kernels run, operations must be parallelized. As described in the [convolution layer structure](#convolution-kernel), operations are performed over all dimensions in the following order: 
 
 1. width
 2. height
@@ -105,12 +105,12 @@ To reduce the number of ticks during which the convolution kernels run, operatio
 
 This structure allows using the same input pixel for multiple dot products over different output channels during one clock cycle. In the example on the right, the number of output channels is equal to 4 and the parallelization factor is 2. The order of the calculations is as follows.
 
-* Tick n: both red pixels are virtually the same because grey input channels are the same for all filters. The 3x3 region around the red pixel is multiplied by filters 1 and 2 at the **same** clock cycle.
-* Tick n+1: yellow pixels are the same as the red ones. The 3x3 region around the yellow pixel is multiplied by filters 3 and 4 at the same tick.
-* Tick n+2: purple pixels correspond to the next pixel on the input channel. The 3x3 region around the purple pixel is multiplied by filters 1 and 2 at the **same** clock cycle.
-* Tick n+3: green pixels are the same as the purple ones. The 3x3 region around the green pixel is multiplied by filters 3 and 4 at the same tick.
+* Tick n: both red pixels are virtually the same because grey input channels are the same for all filters. It enters the pipeline and is written to the FMEM. The 3x3 region around the red pixel is multiplied by filters 1 and 2 at the **same** clock cycle.
+* Tick n + 1: purple pixels correspond to the next pixel on the input channel. It enters the pipeline and is also written to the FMEM. The 3x3 region around the purple pixel is multiplied by filters 1 and 2 at the **same** clock cycle.
+* Tick n + width*height: Once the two filters have passed over the complete input channel, the same process is applied for the next two filters. Yellow pixels are the same as the red ones. It is read at the memory address where the red pixel was written. The 3x3 region around the yellow pixel is multiplied by filters 3 and 4 at the same tick.
+* Tick n + width*height + 1: green pixels are the same as the purple ones. It is read at the memory address where the purple pixel was written. The 3x3 region around the green pixel is multiplied by filters 3 and 4 at the same tick.
 
-This acceleration divides the execution time by the number of filters applied at the same time at each clock cycle. The maximal parallelization obtained on Jumax is 16 output channels at the same time. A higher parallelization leads to high congestion and timing failure at compilation time.
+This acceleration divides the execution time by the number of filters applied at the same time at each clock cycle. In this example the number of ticks is therefore divided by two.
 
 ### Max-pooling kernel
 After the convolution layers have been optimized, the max-pooling kernels must be slightly adapted to the new input stream structure. Indeed, without convolution optimization, each output channel is fully computed and output before moving to the next channel. When the parallelization coefficient is greater than 1 for convolutions, the output is made of vectors that each contain several output channels equal to this coefficient.
@@ -153,6 +153,8 @@ DFE is running the set of actions. A _wait_ function can be placed anywhere in t
 Unfortunately, it is impossible to execute the three processes at the same time, because the steering and speed values resulting from a given camera image would be applied 2 simulation steps later. This would introduce too much latency for the car to drive accurately on the road. The optimal strategy is to run the faster process between image normalization and Webots step update sequentially with the CNN and the slower one in parallel.
 
 ### Optimal parameters
+The maximal parallelization obtained on Jumax is 16 output channels at the same time. A higher parallelization leads to high congestion and timing failure at compilation time.
+
 Recall trade-off timing / congestion / frequency / optimization. 
 Good choice is 16-4-1-16-4-1-16-4-1-64-1. -> higher on pool conv and linear gives too high congestion to meet timing on LMEM. On its side the stream frequency can be taken up to 200MHz.
 
