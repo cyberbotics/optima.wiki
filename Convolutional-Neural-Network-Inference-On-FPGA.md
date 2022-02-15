@@ -92,8 +92,6 @@ ConvNetwork_writeLMem_run(max_engine, &memoryActions);
 
 At each simulation step, a new image is retrieved from the front camera and normalized using the mean and standard deviation values taken from the training part. The image, as well as the bias values, are set as new SLiC actions. These actions are transferred to the DFE for computation and the output value of the network is retrieved in a vector of size 2. Both values are scaled back to normal and applied to the car for driving. 
 
-Two ways to parallelize the FPGA computation: with Webots or with the image processing -> choose the slowest of the two. Impossible to do the three at the same time or else the steering and speed values are applied 2 simulation steps later, which is introducing too much latency for the car to drive accurately on the road. Add schema for visualization (no numbers here). 
-
 ## Optimization
 ### Convolution kernel
 <img align="right" src="https://github.com/cyberbotics/optima/blob/main/docs/images/conv_kernel_opti.png" alt="Convolution parallelization illustration" width="500">
@@ -136,6 +134,23 @@ The usage of these kernels is not very dramatic regarding the performance. Their
 
 ### Linear layer kernel
 Linear layers are simply parallelized with input vectors. Instead of performing only one multiplication every tick, a vector of inputs and weights is propagated into the pipeline and the dot product between both vectors is performed at each tick.
+
+### CPU code
+There are two ways to accelerate one loop of the simulation, shown in the table below.
+First, the image processing, as well as the CNN evaluation, can be parallelized with the simulation step. This is achieved by splitting the Webots robot step function into two parts to execute both image normalization and CNN execution sequentially while Webots performs a step update (see [this PR](https://github.com/cyberbotics/webots/pull/4107)) for more information.
+
+<div align=center>
+
+Simulation step parallelization |  Image normalization parallelization
+:-------------------------:|:-------------------------:
+<img src="https://github.com/cyberbotics/optima/blob/main/docs/images/parallelization_sim1.png" alt="step parallelization" width="270">  |  <img src="https://github.com/cyberbotics/optima/blob/main/docs/images/parallelization_sim2.png" alt="normalization parallelization" width="297">
+
+</div>
+
+In addition to this type of parallelization, the SLiC API allows another way of optimization. The CNN evaluation can be executed in non-blocking mode. This means that once the FPGA process is started, the CPU continues to execute code while the
+DFE is running the set of actions. A _wait_ function can be placed anywhere in the code to re-synchronize the CPU and DFE when the latter process is terminated. Using this non-blocking mode, the normalization of the image can be performed in parallel with the sequential execution of the simulation step and the CNN evaluation. 
+
+Unfortunately, it is impossible to execute the three processes at the same time, because the steering and speed values resulting from a given camera image would be applied 2 simulation steps later. This would introduce too much latency for the car to drive accurately on the road. The optimal strategy is to run the faster process between image normalization and Webots step update sequentially with the CNN and the slower one in parallel.
 
 ### Optimal parameters
 Recall trade-off timing / congestion / frequency / optimization. 
