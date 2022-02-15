@@ -128,9 +128,11 @@ In addition to these modifications to the kernel, the pooling operation can also
 ### Transpose kernel
 <img align="right" src="https://github.com/cyberbotics/optima/blob/main/docs/images/trans_kernel_diag.png" alt="Max-pooling parallelization illustration" width="300">
 
-Convolution layers take streams containing all input channels consecutively as input. Therefore, the stream exiting the max-pooling layer must be transposed to match the correct order. As seen in the last section, the stream has an order that depends on the convolution parallelization factor. With the help of this coefficient, the transpose kernel writes all the input streams to memory during the first few ticks. Once all the data is written, the memory is read using an address counter with correct offsets to recreate the transposed script.
+Convolution layers take streams containing all input channels consecutively as input. Therefore, the stream exiting the max-pooling layer must be transposed to match the correct order. As seen in the last section, the stream has an order that depends on the convolution parallelization factor. With the help of this coefficient, the transpose kernel writes all the input streams to memory during the first few ticks. Once all the data is written, the memory is read using an address counter with correct offsets to recreate the transposed stream.
 
 These operations and visualization of input and output streams are shown in the diagram on the right.
+
+The usage of these kernels is not very dramatic regarding the performance. In fact, their execution can mostly be done in parallel with the previous pooling layer and with the next convolution layer. This asynchronous behavior reduces a lot their impact on the final execution time.
 
 ### Linear layer kernel
 Linear layers are simply parallelized with input vectors. Instead of performing only one multiplication every tick, a vector of inputs and weights is propagated into the pipeline and the dot product between both vectors is performed at each tick.
