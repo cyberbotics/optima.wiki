@@ -153,10 +153,69 @@ DFE is running the set of actions. A _wait_ function can be placed anywhere in t
 Unfortunately, it is impossible to execute the three processes at the same time, because the steering and speed values resulting from a given camera image would be applied 2 simulation steps later. This would introduce too much latency for the car to drive accurately on the road. The optimal strategy is to run the faster process between image normalization and Webots step update sequentially with the CNN and the slower one in parallel.
 
 ### Optimal parameters
-The maximal parallelization obtained on Jumax is 16 output channels at the same time. A higher parallelization leads to high congestion and timing failure at compilation time.
+Optimal parameters englobe parallelism inside kernels but also clock frequency. A good trade-off between both must be found. Sometimes reducing parallelism inside kernels implies lower congestion and allows a higher frequency. In other cases, increasing parallelism can be better than using some additional MHz of frequency. 
 
-Recall trade-off timing / congestion / frequency / optimization. 
-Good choice is 16-4-1-16-4-1-16-4-1-64-1. -> higher on pool conv and linear gives too high congestion to meet timing on LMEM. On its side the stream frequency can be taken up to 200MHz.
+Compared to the (MLP example)[https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-DFE:-Results-and-Optimization], this application uses LMEM which also has its own clock. Its default frequency is 272.5 MHz. Convolutional kernels are requesting a considerable amount of weights per tick and take a large amount of on-chip logic when parallelized. Consequently, it can happen that the LMEM controller fails to meet timing at high parallelism. The LMEM frequency can be adjusted in consequence.
+
+The following table shows the optimal choice of parallelism for each kernel, as well as the selected clock frequencies.
+
+<div align="center">
+
+<table>
+    <thead>
+        <tr>
+            <th>Parameter</th>            
+            <th>Value</th>
+        </tr>
+    </thead>
+    <tbody>      
+        <tr>
+            <td>CONV1</td>
+            <td>16</td>
+        </tr>
+        <tr>
+            <td>POOL1</td>
+            <td>4</td>
+        </tr>
+        <tr>
+            <td>CONV2</td>
+            <td>16</td>
+        </tr>
+        <tr>
+            <td>POOL2</td>
+            <td>4</td>
+        </tr>
+        <tr>
+            <td>CONV3</td>
+            <td>16</td>
+        </tr>
+        <tr>
+            <td>POOL3</td>
+            <td>4</td>
+        </tr>
+        <tr>
+            <td>LINEAR1</td>
+            <td>64</td>
+        </tr>
+        <tr>
+            <td>LINEAR2</td>
+            <td>1</td>
+        </tr>
+        <tr>
+            <td>Stream Frequency</td>
+            <td>X MHz</td>
+        </tr>
+        <tr>
+            <td>LMEM Frequency</td>
+            <td>X MHz</td>
+        </tr>
+    </tbody>
+</table>
+
+</div>
+
+
+Using a higher parallelization factor on each type of layer results in very high congestion, implying timing failures at low frequency already. LMEM frequency is taken down to X MHz to meet timing, while the stream frequency can be set up to X MHz to still meet timing and obtain the fastest execution time.
 
 ## Results
 No GPU available on Jumax which means that the rendering is very slow (see CPU version). The improvement made on FPGA is not visible because the controller waits for the Webots process to be finished. Which means that the main bottleneck is the camera rendering.
