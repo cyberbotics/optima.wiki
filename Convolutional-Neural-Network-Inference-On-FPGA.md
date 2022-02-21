@@ -137,7 +137,7 @@ Linear layers are simply parallelized with input vectors. Instead of performing 
 
 ### CPU code
 There are two ways to accelerate one loop of the simulation, shown in the table below.
-First, the image processing, as well as the CNN evaluation, can be parallelized with the simulation step. This is achieved by splitting the Webots robot step function into two parts to execute both image normalization and CNN execution sequentially while Webots performs a step update (see [this PR](https://github.com/cyberbotics/webots/pull/4107)) for more information.
+First, the image processing, as well as the CNN evaluation, can be parallelized with the simulation step. This is achieved by splitting the Webots robot step function into two parts to execute both image normalization and CNN execution sequentially while Webots performs a step update (see [this PR](https://github.com/cyberbotics/webots/pull/4107) for more information).
 
 <div align=center>
 
