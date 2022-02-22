@@ -166,56 +166,68 @@ The following table shows the optimal choice of parallelism for each kernel, as 
         <tr>
             <th>Parameter</th>            
             <th>Value</th>
+            <th>SLR</th>
         </tr>
     </thead>
     <tbody>      
         <tr>
             <td>CONV1</td>
             <td>16</td>
+            <td>A</td>
         </tr>
         <tr>
             <td>POOL1</td>
             <td>4</td>
+            <td>A</td>
         </tr>
         <tr>
             <td>CONV2</td>
             <td>16</td>
+            <td>B</td>
         </tr>
         <tr>
             <td>POOL2</td>
             <td>4</td>
+            <td>B</td>
         </tr>
         <tr>
             <td>CONV3</td>
             <td>16</td>
+            <td>C</td>
         </tr>
         <tr>
             <td>POOL3</td>
             <td>4</td>
+            <td>C</td>
         </tr>
         <tr>
             <td>LINEAR1</td>
             <td>64</td>
+            <td>C</td>
         </tr>
         <tr>
             <td>LINEAR2</td>
             <td>1</td>
+            <td>C</td>
         </tr>
         <tr>
             <td>Stream Frequency</td>
             <td>X MHz</td>
+            <td></td>
         </tr>
         <tr>
             <td>LMEM Frequency</td>
             <td>X MHz</td>
+            <td></td>
         </tr>
     </tbody>
 </table>
 
 </div>
 
-
 Using a higher parallelization factor on each type of layer results in very high congestion, implying timing failures at low frequency already. LMEM frequency is taken down to X MHz to meet timing, while the stream frequency can be set up to X MHz to still meet timing and obtain the fastest execution time.
+
+At high stream frequencies (above 200MHz), the compilation process ends successfully, indicating that timing was met, but may still output wrong results at runtime. The Xilinx FPGA in a Jumax DFE is made of three Super Logic Regions (SLRs). These regions are like three FPGAs "glued" together. The crossing connections are still very fast but not as much as the routing connections within an SLR. This is why, by default, the compiler assigns all kernels to an SLR region before using the two others. Unfortunately, this leads to high congestion of some regions on the chip that fails to meet timing at runtime, which is not caught by the compiler. To counter this problem, the kernels can be forced to be assigned to specific regions. The table above lists the respective SLR for each kernel.
 
 ## Results
 No GPU available on Jumax which means that the rendering is very slow (see CPU version). The improvement made on FPGA is not visible because the controller waits for the Webots process to be finished. Which means that the main bottleneck is the camera rendering.
