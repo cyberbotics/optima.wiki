@@ -2,21 +2,21 @@
 In [Autonomous Car Simulation](https://github.com/cyberbotics/optima/wiki/Autonomous-Car-Simulation), a car was trained to follow a track using the PyTorch framework. The project is not focused on the accuracy of the network but on its execution time and more particularly its impact on the simulation speed. The goal is to show that the speed of the simulation can be improved using FPGAs instead of optimized CPU code. This page explains the key points of the adaptation of the inference into CPU C++ code. The optimized car controller code is located [here](https://github.com/cyberbotics/optima/blob/main/CNN-autonomous-car/controllers/CNN_autonomous_car_cpu_fixed/CNN_autonomous_car_cpu_fixed.cpp). 
 
 ## Structure
-The basic structure is taken from the [MLP framework](https://github.com/cyberbotics/optima/wiki/Creation-of-a-MLP-Deep-Learning-Framework-in-CPP) presented in the first part of the project. In addition to the Network, LinearLayer and Neuron classes, three new ones are defined, namely ConvLayer, Kernel and MaxPoolLayer:
+The basic structure is taken from the [MLP framework](https://github.com/cyberbotics/optima/wiki/Creation-of-a-MLP-Deep-Learning-Framework-in-CPP) presented in the first part of the project. In addition to the Network, LinearLayer, and Neuron classes, three new ones are defined, namely ConvLayer, Kernel, and MaxPoolLayer:
 
 * **ConvLayer**: A ConvLayer object represents a convolutional layer of the network. It is made of a nb_kernels member, which represents the number of kernels (output channels) in the layer, of a kernel_size member, which contains the width/height of the kernels, and of a vector of Kernel objects.
 * **Kernel**: A Kernel object represents a kernel of the convolutional layer it belongs to. It stores the weights, the biases, and the number of channels of the kernel, corresponding to the input channels of the layer.
-* **MaxPoolLayer**: A MaxPoolLayer object represents a max pooling layer of the network. It stores information about the size of the input, as well as the filter size.
+* **MaxPoolLayer**: A MaxPoolLayer object represents a max-pooling layer of the network. It stores information about the size of the input, as well as the filter size.
 
 The Network object is initialized with the architecture provided in the autonomous car paper. The parameters (weights and bias) are loaded from the respective text files into the Neuron and Kernel objects.
 
-At each time step of the simulation, the front camera image is read, normalized using the mean and standard deviation values computed by the training script and passed through the forward propagation to compute the velocity and direction. These output values are applied to the car for driving.
+At each time step of the simulation, the front camera image is read, normalized using the mean and standard deviation values computed by the training script, and passed through the forward propagation to compute the velocity and direction. These output values are applied to the car for driving.
 
 ## Optimization: fixed-point representation
-As explained in the [MLP optimization section](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-CPU:-Tests-and-Results#optimization-fixed-point-adaptation), code execution can be optimized using fixed point number representation. With 16 fractional bits the precision is high enough to still drive the car accurately on the track.
+As explained in the [MLP optimization section](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-CPU:-Tests-and-Results#optimization-fixed-point-adaptation), code execution can be optimized using fixed-point number representation. With 16 fractional bits, the precision is high enough to still drive the car accurately on the track.
 
 ## Optimization: OpenMP multithreading
-Multithreading is a bit trickier than for the [MLP example](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-CPU:-Tests-and-Results#optimization-openmp-multithreading), as there is only a single image going through the forward propagation during a step of simulation. Some parts of the network can still be parallelized.
+Multithreading is a bit trickier than for the [MLP example](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-CPU:-Tests-and-Results#optimization-openmp-multithreading), as there is only a single image going through the forward propagation during a step of the simulation. Some parts of the network can still be parallelized.
 
 For convolution layers, the operations on different output channels are independent and can be done in parallel. For linear layers, the operations can be parallelized on output neurons, but the process is very limited as the threads are trying to access the same resources at the same time. Even on Jumax, using more than 6 threads becomes sub-optimal because of the memory access overhead.
 
@@ -26,7 +26,7 @@ The optimized controller code containing fixed-point representation and multithr
 
 ## Results
 
-The following table shows the results obtained by running the autonomous car during 60 seconds of simulation on multiple optimization levels. _Float CNN_ refers to the neural network with no optimization and floating point representation. _Fixed CNN_ refers to the fixed point representation implementation. _Multithreading CNN_ is for the adaptation to multiple parallel threads. Finally, _No CNN_ corresponds to driving the car in open-loop to remove the impact of the CNN computation and identify other limitation factors. Experiences are conducted on Jumax and on a local machine. The double AMD CPU is located on Jumax, while the Intel® one is from the local machine. Webots is running headless on Jumax.
+The following table shows the results obtained by running the autonomous car during 60 seconds of simulation on multiple optimization levels. _Float CNN_ refers to the neural network with no optimization and floating-point representation. _Fixed CNN_ refers to the fixed point representation implementation. _Multithreading CNN_ is for the adaptation to multiple parallel threads. Finally, _No CNN_ corresponds to driving the car in an open-loop to remove the impact of the CNN computation and identify other limiting factors. Experiences are conducted on Jumax and on a local machine. The double AMD CPU is located on Jumax, while the Intel® one is from the local machine. Webots is running headless on Jumax.
 
 <div align="center">
 
