@@ -96,7 +96,7 @@ At each simulation step, a new image is retrieved from the front camera and norm
 ### Convolution kernel
 <img align="right" src="https://github.com/cyberbotics/optima/blob/main/docs/images/conv_kernel_opti.png" alt="Convolution parallelization illustration" width="500">
 
-To reduce the number of ticks during which the convolution kernels run, operations must be parallelized. As described in the [convolution layer structure](#convolution-kernel), operations are performed over all dimensions in the following order: 
+To reduce the number of ticks during which the convolution kernels run, operations must be parallelized. As described in the [convolution layer structure](#convolution-kernel), operations are performed overall dimensions in the following order: 
 
 1. width
 2. height
@@ -110,7 +110,7 @@ This structure allows using the same input pixel for multiple dot products over 
 * Tick n + width*height: Once the two filters have passed over the complete input channel, the same process is applied for the next two filters. Yellow pixels are the same as the red ones. It is read at the memory address where the red pixel was written. The 3x3 region around the yellow pixel is multiplied by filters 3 and 4 at the same tick.
 * Tick n + width*height + 1: green pixels are the same as the purple ones. It is read at the memory address where the purple pixel was written. The 3x3 region around the green pixel is multiplied by filters 3 and 4 at the same tick.
 
-This acceleration divides the execution time by the number of filters applied at the same time at each clock cycle. In this example the number of ticks is therefore divided by two.
+This acceleration divides the execution time by the number of filters applied at the same time at each clock cycle. In this example, the number of ticks is therefore divided by two.
 
 ### Max-pooling kernel
 After the convolution layers have been optimized, the max-pooling kernels must be slightly adapted to the new input stream structure. Indeed, without convolution optimization, each output channel is fully computed and output before moving to the next channel. When the parallelization coefficient is greater than 1 for convolutions, the output is made of vectors that each contain several output channels equal to this coefficient.
@@ -155,7 +155,7 @@ Unfortunately, it is impossible to execute the three processes at the same time,
 ### Optimal parameters
 Optimal parameters englobe parallelism inside kernels but also clock frequency. A good trade-off between both must be found. Sometimes reducing parallelism inside kernels implies lower congestion and allows a higher frequency. In other cases, increasing parallelism can be better than using some additional MHz of frequency. 
 
-Compared to the (MLP example)[https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-DFE:-Results-and-Optimization], this application uses LMEM which also has its own clock. Its default frequency is 272.5 MHz. Convolutional kernels are requesting a considerable amount of weights per tick and take a large amount of on-chip logic when parallelized. Consequently, it can happen that the LMEM controller fails to meet timing at high parallelism. The LMEM frequency can be adjusted in consequence.
+Compared to the (MLP example)[https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-DFE:-Results-and-Optimization], this application uses LMEM which also has its own clock. Its default frequency is 272.5 MHz. Convolutional kernels are requesting a considerable amount of weights per tick and take a large amount of on-chip logic when parallelized. Consequently, the LMEM controller may fail to meet timing at high parallelism. The LMEM frequency can be adjusted in consequence.
 
 The following table shows the optimal choice of parallelism for each kernel, as well as the selected clock frequencies.
 
@@ -230,6 +230,64 @@ Using a higher parallelization factor on each type of layer results in very high
 At high stream frequencies (above 200MHz), the compilation process ends successfully, indicating that timing was met, but may still output wrong results at runtime. The Xilinx FPGA in a Jumax DFE is made of three Super Logic Regions (SLRs). These regions are like three FPGAs "glued" together. The crossing connections are still very fast but not as much as the routing connections within an SLR. This is why, by default, the compiler assigns all kernels to an SLR region before using the two others. Unfortunately, this leads to high congestion of some regions on the chip that fails to meet timing at runtime, which is not caught by the compiler. To counter this problem, the kernels can be forced to be assigned to specific regions. The table above lists the respective SLR for each kernel.
 
 ## Results
-No GPU available on Jumax which means that the rendering is very slow (see CPU version). The improvement made on FPGA is not visible because the controller waits for the Webots process to be finished. Which means that the main bottleneck is the camera rendering.
+The following table shows the results of the FPGA design for 3 different optimization stages. The first one, called _No parallelism_, has parallelization coefficients set to 1 and a clock frequency of 100MHz. The second, _Full parallelism_, corresponds to the optimal parallelization parameters described in the previous section. The clock frequency is still kept at the default value (100 MHz). Finally, the last optimization consists in applying the highest achievable frequency, namely X MHz.
 
-Show results on jumax with 2 parallelization possibilities (table with step time, img processing and rendering). Show table of expected results with GPU (same columns) as for Jumax. Code with img processing // on Github.
+<div align="center">
+
+<table>
+    <thead>
+        <tr>
+            <th></th>            
+            <th>CNN DFE</th>
+            <th>Sim rendering</th>
+            <th>Image normalization</th>
+            <th>Sim step 1</th>
+            <th>Sim step 2</th>
+            <th>Sim step GPU</th>
+            <th>Sim speed (GPU)</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>No parallelism</td>            
+            <td>176ms</td>
+            <td>22ms</td>
+            <td>1.7ms</td>
+            <td>177.7ms</td>
+            <td>198ms</td>
+            <td>177ms</td>
+            <td>0.16x</td>
+        </tr>        
+        <tr>
+            <td>Full parallelism</td>
+            <td>9.7ms</td>
+            <td>22ms</td>
+            <td>1.7ms</td>
+            <td>22ms</td>
+            <td>31.7ms</td>
+            <td>10.7ms</td>
+            <td>2.80x</td>
+        </tr>
+        <tr>
+            <td>Parallelism + X MHz</td>
+            <td>5.5ms</td>
+            <td>22ms</td>
+            <td>1.7ms</td>
+            <td>22ms</td>
+            <td>27.5ms</td>
+            <td>6.5ms</td>
+            <td>4.61x</td>
+        </tr>
+    </tbody>
+</table>
+
+</div>
+
+As highlighted in [Convolutional Neural Network Inference On CPU - Results](https://github.com/cyberbotics/optima/wiki/Convolutional-Neural-Network-Inference-On-CPU#results), no GPU is available on Jumax which means that the rendering is very slow. The improvement on the CNN inference, given by the FPGA, has practically no impact because the controller waits for the Webots rendering to be finished.
+
+From this observation, the table shows 3 different results. The real step times when using the parallelizations of the control loop, measured on Jumax. _Sim step 1_ is the sequential execution of image normalization with CNN computation, while _Sim step 2_ is the sequential execution of Webots rendering with the CNN part.
+
+_Sim step GPU_ shows the execution time of one step if a standard GPU was available. In this case, the rendering time is predicted to take around 1ms, which is equivalent to the result obtained on the local machine with GPU in [Convolutional Neural Network Inference On CPU - Results](https://github.com/cyberbotics/optima/wiki/Convolutional-Neural-Network-Inference-On-CPU#results). In this scenario, the rendering takes less time than the image normalization. Therefore, it becomes more efficient to execute the image processing part in parallel with the CNN inference and the Webots rendering.
+
+Finally, the corresponding simulation speed (ratio between simulated time and real time) is listed. The timestep of the simulation is set to 30ms, as for the CPU performance evaluation. The ratio can be estimated by dividing the timestep by the execution time of the controller loop.
+
