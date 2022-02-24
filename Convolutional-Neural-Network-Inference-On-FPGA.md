@@ -136,21 +136,23 @@ The usage of these kernels is not very dramatic regarding the performance. Their
 Linear layers are simply parallelized with input vectors. Instead of performing only one multiplication every tick, a vector of inputs and weights is propagated into the pipeline and the dot product between both vectors is performed at each tick.
 
 ### CPU code
-There are two ways to accelerate one loop of the simulation, shown in the table below.
+There are three ways to accelerate one loop of the simulation, shown in the table below.
 First, the image processing, as well as the CNN evaluation, can be parallelized with the simulation step. This is achieved by splitting the Webots robot step function into two parts to execute both image normalization and CNN execution sequentially while Webots performs a step update (see [this PR](https://github.com/cyberbotics/webots/pull/4107) for more information).
 
 <div align=center>
 
-Simulation step parallelization |  Image normalization parallelization
-:-------------------------:|:-------------------------:
-<img src="https://github.com/cyberbotics/optima/blob/main/docs/images/parallelization_sim1.png" alt="step parallelization" width="270">  |  <img src="https://github.com/cyberbotics/optima/blob/main/docs/images/parallelization_sim2.png" alt="normalization parallelization" width="297">
+Simulation step parallelization |  Image normalization parallelization | CNN inference parallelization
+:-------------------------:|:-------------------------:|:-------------------------:
+<img src="https://github.com/cyberbotics/optima/blob/main/docs/images/parallelization_sim1.png" alt="step parallelization" width="270">  |  <img src="https://github.com/cyberbotics/optima/blob/main/docs/images/parallelization_sim2.png" alt="normalization parallelization" width="297"> | <img src="https://github.com/cyberbotics/optima/blob/main/docs/images/parallelization_sim3.png" alt="CNN inference parallelization" width="280">
 
 </div>
 
 In addition to this type of parallelization, the SLiC API allows another way of optimization. The CNN evaluation can be executed in non-blocking mode. This means that once the FPGA process is started, the CPU continues to execute code while the
 DFE is running the set of actions. A _wait_ function can be placed anywhere in the code to re-synchronize the CPU and DFE when the latter process is terminated. Using this non-blocking mode, the normalization of the image can be performed in parallel with the sequential execution of the simulation step and the CNN evaluation. 
 
-Unfortunately, it is impossible to execute the three processes at the same time, because the steering and speed values resulting from a given camera image would be applied 2 simulation steps later. This would introduce too much latency for the car to drive accurately on the road. The optimal strategy is to run the faster process between image normalization and Webots step update sequentially with the CNN and the slower one in parallel.
+Moreover, the non-blocking mode also allows a third parallelization mode. indeed, the CNN inference can be performed in parallel with the sequential execution of the simulation step and the image normalization.
+
+Unfortunately, it is impossible to execute the three processes at the same time, because the steering and speed values resulting from a given camera image would be applied 2 simulation steps later. This would introduce too much latency for the car to drive accurately on the road. The optimal strategy is to run the slower process alone in parallel with the two others to obtain the best performance possible.
 
 ### Optimal parameters
 Optimal parameters englobe parallelism inside kernels but also clock frequency. A good trade-off between both must be found. Sometimes reducing parallelism inside kernels implies lower congestion and allows a higher frequency. In other cases, increasing parallelism can be better than using some additional MHz of frequency. 
@@ -241,9 +243,10 @@ The following table shows the results of the FPGA design for 3 different optimiz
             <th>CNN DFE</th>
             <th>Sim rendering</th>
             <th>Image normalization</th>
-            <th>Sim step 1</th>
-            <th>Sim step 2</th>
-            <th>Sim step GPU</th>
+            <th>Loop optimization 1</th>
+            <th>Loop optimization 2</th>
+            <th>Loop optimization 3</th>
+            <th>Best performance GPU</th>
             <th>Sim speed (GPU)</th>
         </tr>
     </thead>
@@ -255,8 +258,9 @@ The following table shows the results of the FPGA design for 3 different optimiz
             <td>1.7ms</td>
             <td>177.7ms</td>
             <td>198ms</td>
-            <td>177ms</td>
-            <td>0.16x</td>
+            <td>176ms</td>
+            <td>176ms</td>
+            <td>0.17x</td>
         </tr>        
         <tr>
             <td>Full parallelism</td>
@@ -265,8 +269,9 @@ The following table shows the results of the FPGA design for 3 different optimiz
             <td>1.7ms</td>
             <td>22ms</td>
             <td>31.7ms</td>
-            <td>10.7ms</td>
-            <td>2.80x</td>
+            <td>23.7ms</td>
+            <td>9.7ms</td>
+            <td>3.09x</td>
         </tr>
         <tr>
             <td>Parallelism + X MHz</td>
@@ -275,8 +280,9 @@ The following table shows the results of the FPGA design for 3 different optimiz
             <td>1.7ms</td>
             <td>22ms</td>
             <td>27.5ms</td>
-            <td>6.5ms</td>
-            <td>4.61x</td>
+            <td>23.7ms</td>
+            <td>5.5ms</td>
+            <td>5.45x</td>
         </tr>
     </tbody>
 </table>
@@ -285,9 +291,9 @@ The following table shows the results of the FPGA design for 3 different optimiz
 
 As highlighted in [Convolutional Neural Network Inference On CPU - Results](https://github.com/cyberbotics/optima/wiki/Convolutional-Neural-Network-Inference-On-CPU#results), no GPU is available on Jumax which means that the rendering is very slow. The improvement on the CNN inference, given by the FPGA, has practically no impact because the controller waits for the Webots rendering to be finished.
 
-From this observation, the table shows 3 different results. The real step times when using the parallelizations of the control loop, measured on Jumax. _Sim step 1_ is the sequential execution of image normalization with CNN computation, while _Sim step 2_ is the sequential execution of Webots rendering with the CNN part.
+From this observation, the results obtained and observed on Jumax are first listed in the _Loop optimization_ columns. Modes 1 to 3 refer to the different ways to parallelize the controller loop, described in [Optimization - CPU code](#cpu-code-1). The listed times are measured on Jumax and correspond to the average real time to execute one loop of the controller.
 
-_Sim step GPU_ shows the execution time of one step if a standard GPU was available. In this case, the rendering time is predicted to take around 1ms, which is equivalent to the result obtained on the local machine with GPU in [Convolutional Neural Network Inference On CPU - Results](https://github.com/cyberbotics/optima/wiki/Convolutional-Neural-Network-Inference-On-CPU#results). In this scenario, the rendering takes less time than the image normalization. Therefore, it becomes more efficient to execute the image processing part in parallel with the CNN inference and the Webots rendering.
+_Best performance GPU_ shows the execution time of one step if a standard GPU was available. In this case, the rendering time is predicted to take around 1ms, which is equivalent to the result obtained on the local machine with GPU in [Convolutional Neural Network Inference On CPU - Results](https://github.com/cyberbotics/optima/wiki/Convolutional-Neural-Network-Inference-On-CPU#results). In this scenario, the CNN inference takes more time than the sequential execution of image normalization and simulation rendering. Therefore, the CNN computation becomes the only bottleneck, and control loop parallelization mode 3 is the most efficient strategy.
 
 Finally, the corresponding simulation speed (ratio between simulated time and real time) is listed. The timestep of the simulation is set to 30ms, as for the CPU performance evaluation. The ratio can be estimated by dividing the timestep by the execution time of the controller loop.
 
