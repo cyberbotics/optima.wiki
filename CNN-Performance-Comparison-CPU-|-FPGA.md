@@ -10,3 +10,76 @@ As seen on the FPGA page, two additional optimizations of the controller loop ar
 
 The following results are not actually observed on Jumax. The CNN inference time, as well as the normalization time, are measured on Jumax but the rendering part is not real. The optimization on FPGA is focused on CNN inference, and the very slow rendering of Webots completely masks the performance gain obtained. This is why, the results are a prediction of that could be achieved if a GPU was available on Jumax. The results are not real, but can still be accurately predicted based on the previous statements and results obtained on a local machine with GPU.
 
+### Results obtained on Jumax
+<div align="center">
+
+<table>
+    <thead>
+        <tr>
+            <th>Device</th>            
+            <th>CNN inference</th>
+            <th>Webots rendering</th>
+            <th>Image normalization</th>
+            <th>Best loop execution time</th>
+            <th>Sim speed</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>CPU</td>            
+            <td>27.6ms</td>
+            <td>22ms</td>
+            <td>1.7ms</td>
+            <td>29.3ms</td>
+            <td>1.02x</td>
+        </tr>        
+        <tr>
+            <td>FPGA</td>
+            <td>5.5ms</td>
+            <td>22ms</td>
+            <td>1.7ms</td>
+            <td>22ms</td>
+            <td>1.33x</td>
+        </tr>
+    </tbody>
+</table>
+
+</div>
+
+
+### Predicted results with GPU on Jumax
+<div align="center">
+
+<table>
+    <thead>
+        <tr>
+            <th>Device</th>            
+            <th>CNN inference</th>
+            <th>Webots rendering</th>
+            <th>Image normalization</th>
+            <th>Best loop execution time</th>
+            <th>Sim speed</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>CPU</td>            
+            <td>27.6ms</td>
+            <td>1ms</td>
+            <td>1.7ms</td>
+            <td>29.3ms</td>
+            <td>1.02x</td>
+        </tr>        
+        <tr>
+            <td>FPGA</td>
+            <td>5.5ms</td>
+            <td>1ms</td>
+            <td>1.7ms</td>
+            <td>5.5ms</td>
+            <td>5.32x</td>
+        </tr>
+    </tbody>
+</table>
+
+</div>
+
