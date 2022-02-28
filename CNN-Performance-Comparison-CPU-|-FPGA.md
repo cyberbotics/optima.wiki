@@ -4,7 +4,7 @@ First, it is important to understand how Webots handles the execution of control
 
 In this project, the execution time is the central result, making the optimization of the controller loop particularly important. As seen in the respective pages, the rendering part can be quiet slow. This becomes a true problem if the controller is slow too. In this case, the sequential execution of the two processes can cause the simulation speed ratio to drop considerably. This problem has been addressed by splitting the step function in two parts to perform the Webots update in parallel with the controller execution.
 
-The CNN inference is slower than the rendering, even on a machine without GPU like Jumax. The parallelization of both process is making the CNN the only bottleneck of the simulation.
+The CNN inference on CPU is slower than the rendering, even on a machine without GPU like Jumax. The parallelization of both process is making the CNN the only bottleneck of the simulation.
 
 As seen on the FPGA page, two additional optimizations of the controller loop are possible thanks to the non-blocking execution on the FPGA chip. The Webots rendering and the image normalization can be executed sequentially, while the CNN inference is computed in parallel. This becomes particularly interesting when the rendering is accelerated by a GPU. In this case, the rendering time added to the normalization time is still smaller than the CNN inference, making it the only bottleneck.
 
