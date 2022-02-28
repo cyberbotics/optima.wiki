@@ -76,10 +76,18 @@ The following results are not actually observed on Jumax. The CNN inference time
             <td>1ms</td>
             <td>1.7ms</td>
             <td>5.5ms</td>
-            <td>5.32x</td>
+            <td>5.45x</td>
         </tr>
     </tbody>
 </table>
 
 </div>
 
+### Comparison of simulation speed ratio between CPU and FPGA with and without GPU
+<div align=center>
+
+<img src="https://github.com/cyberbotics/optima/blob/main/docs/images/fpga_cpu_compare.png" alt="graph comparison fpga and cpu" width="500">
+
+</div>
+
+The above tables and graph show the importance of the GPU. Without GPU, the gain achieved on FPGA is masked by the camera rendering. The final result is a gain of 5.01 in the CNN inference computation, which translates to a gain of 5.34 in simulation speed.
