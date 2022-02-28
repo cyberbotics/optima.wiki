@@ -214,12 +214,12 @@ The following table shows the optimal choice of parallelism for each kernel, as 
         </tr>
         <tr>
             <td>Stream Frequency</td>
-            <td>X MHz</td>
+            <td>230 MHz</td>
             <td></td>
         </tr>
         <tr>
             <td>LMEM Frequency</td>
-            <td>X MHz</td>
+            <td>240 MHz</td>
             <td></td>
         </tr>
     </tbody>
