@@ -28,7 +28,7 @@ The following results are not actually observed on Jumax. The CNN inference time
         <tr>
             <td>CPU</td>            
             <td>27.6ms</td>
-            <td>22ms</td>
+            <td>22.8ms</td>
             <td>1.7ms</td>
             <td>29.3ms</td>
             <td>1.02x</td>
@@ -36,10 +36,10 @@ The following results are not actually observed on Jumax. The CNN inference time
         <tr>
             <td>FPGA</td>
             <td>5.5ms</td>
-            <td>22ms</td>
+            <td>22.8ms</td>
             <td>1.7ms</td>
-            <td>22ms</td>
-            <td>1.33x</td>
+            <td>22.8ms</td>
+            <td>1.29x</td>
         </tr>
     </tbody>
 </table>
