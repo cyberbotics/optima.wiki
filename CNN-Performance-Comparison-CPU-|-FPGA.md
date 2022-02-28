@@ -8,7 +8,7 @@ The CNN inference on CPU is slower than the rendering, even on a machine without
 
 As seen on the FPGA page, two additional optimizations of the controller loop are possible thanks to the non-blocking execution on the FPGA chip. The Webots rendering and the image normalization can be executed sequentially, while the CNN inference is computed in parallel. This becomes particularly interesting when the rendering is accelerated by a GPU. In this case, the rendering time added to the normalization time is still smaller than the CNN inference, making it the only bottleneck.
 
-The following results are not actually observed on Jumax. The CNN inference time, as well as the normalization time, are measured on Jumax but the rendering part is not real. The optimization on FPGA is focused on CNN inference, and the very slow rendering of Webots completely masks the performance gain obtained. This is why, the results are a prediction of that could be achieved if a GPU was available on Jumax. The results are not real, but can still be accurately predicted based on the previous statements and results obtained on a local machine with GPU.
+The following first table shows the results measured and observed on Jumax without GPU. The optimization on FPGA is focused on CNN inference, and the very slow rendering of Webots completely masks the performance gain obtained. The results of the second table are a prediction of what could be achieved if a GPU was available on Jumax. The results are not real, but can still be accurately predicted based on the previous statements and results obtained on a local machine with GPU.
 
 ### Results obtained on Jumax
 <div align="center">
