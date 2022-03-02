@@ -12,6 +12,7 @@
 * [Start MaxIDE](/cyberbotics/optima/wiki/Start-MaxIDE)
 * [Run DFE Applications with MaxIDE](/cyberbotics/optima/wiki/Run-DFE-Applications-With-MaxIDE)
 * [Compile DFE Applications for Webots](/cyberbotics/optima/wiki/Compile-DFE-Applications-for-Webots)
+* [Compilation Debug and Additional Tips](/cyberbotics/optima/wiki/Compilation-Debug-and-Additional-Tips)
 
 ***
 
