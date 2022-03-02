@@ -12,7 +12,7 @@ The following pages explain the basics of accelerated applications, how to start
 * [Start MaxIDE](https://github.com/cyberbotics/optima/wiki/Start-MaxIDE)
 * [Run DFE Applications with MaxIDE](https://github.com/cyberbotics/optima/wiki/Run-DFE-Applications-With-MaxIDE)
 * [Compile DFE Applications for Webots](https://github.com/cyberbotics/optima/wiki/Compile-DFE-Applications-for-Webots)
-* [Compilation Debug and Additional Tips](https://github.com/cyberbotics/optima/wiki/Compilation-Debug-and-Additional-Tips)
+* [Compilation Debug and Timing Improvement](https://github.com/cyberbotics/optima/wiki/Compilation-Debug-and-Timing-Improvement)
 
 ## Accelerated Multilayers Perceptrons
 In order to know the order of magnitude of the gain that can be obtained on the Jumax FPGAs, the following workflow is applied:
