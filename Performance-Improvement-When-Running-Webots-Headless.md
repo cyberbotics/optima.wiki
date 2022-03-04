@@ -1,6 +1,6 @@
 Running Webots on a remote computer with a GUI displayed locally may slow down the simulation speed, compared to running headless. To show the difference in performance, we run a simple simulation getting camera images every timestep in both configurations. See [Start Webots](https://github.com/cyberbotics/optima/wiki/Start-Webots) to know more about the two different ways of starting Webots.
 
-The simulation duration is 60 seconds (real time) and we compare the real elapsed time and the simulated elapsed time. The simulation is run in fast mode. The numbers given in the table below represent the ratio of simulated time over real time for different camera image resolutions.
+The simulation duration is 60 seconds (real time) and we compare the real elapsed time and the simulated elapsed time. The simulation is run in fast mode. The numbers given in the table below represent the ratio of simulated time over real time for different camera image resolutions. No GPU is available on Jumax, thus the rendering is relatively slow.
 
 <div align="center">
 
