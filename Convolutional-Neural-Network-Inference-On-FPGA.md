@@ -114,6 +114,8 @@ This structure allows using the same input pixel for multiple dot products over 
 
 This acceleration divides the execution time by the number of filters applied at the same time at each clock cycle. In this example, the number of ticks is therefore divided by two.
 
+The fully-optimized convolution kernel code is located in the [source files of the shared library](/cyberbotics/optima/blob/main/CNN-autonomous-car/libraries/cnn_dfe/src/convnetwork/ConvolutionKernel.maxj).
+
 ### Max-pooling kernel
 After the convolution layers have been optimized, the max-pooling kernels must be slightly adapted to the new input stream structure. Indeed, without convolution optimization, each output channel is fully computed and output before moving to the next channel. When the parallelization coefficient is greater than 1 for convolutions, the output is made of vectors that each contain several output channels equal to this coefficient.
 
@@ -125,6 +127,8 @@ Knowing the new structure of the input stream, the windowing process using strea
 
 In addition to these modifications to the kernel, the pooling operation can also be accelerated. At each clock cycle, multiple inputs enter the pipeline and their corresponding window and maximal value are computed and released to the next layer.
 
+The fully-optimized max-pooling kernel code is located in the [source files of the shared library](/cyberbotics/optima/blob/main/CNN-autonomous-car/libraries/cnn_dfe/src/convnetwork/MaxPoolKernel.maxj).
+
 ### Transpose kernel
 <img align="right" src="https://github.com/cyberbotics/optima/blob/main/docs/images/trans_kernel_diag.png" alt="Max-pooling parallelization illustration" width="300">
 
@@ -134,8 +138,12 @@ These operations and visualization of input and output streams are shown in the 
 
 The usage of these kernels is not very dramatic regarding the performance. Their execution can mostly be done in parallel with the previous pooling layer and with the next convolution layer. This asynchronous behavior reduces a lot of their impact on the final execution time.
 
+The transpose kernel code is located in the [source files of the shared library](/cyberbotics/optima/blob/main/CNN-autonomous-car/libraries/cnn_dfe/src/utils/TransposeKernel.maxj).
+
 ### Linear layer kernel
 Linear layers are simply parallelized with input vectors. Instead of performing only one multiplication every tick, a vector of inputs and weights is propagated into the pipeline and the dot product between both vectors is performed at each tick.
+
+The fully-optimized linear layer kernel code is located in the [source files of the shared library](/cyberbotics/optima/blob/main/CNN-autonomous-car/libraries/cnn_dfe/src/convnetwork/LinearLayerKernel.maxj).
 
 ### CPU code
 There are three ways to accelerate one loop of the simulation, shown in the table below.
@@ -155,6 +163,8 @@ DFE is running the set of actions. A _wait_ function can be placed anywhere in t
 Moreover, the non-blocking mode also allows a third parallelization mode. indeed, the CNN inference can be performed in parallel with the sequential execution of the simulation step and the image normalization.
 
 Unfortunately, it is impossible to execute the three processes at the same time, because the steering and speed values resulting from a given camera image would be applied 2 simulation steps later. This would introduce too much latency for the car to drive accurately on the road. The optimal strategy is to run the slower process alone in parallel with the two others to obtain the best performance possible.
+
+The fpga car controller code is located in the [controller folder](/cyberbotics/optima/blob/main/CNN-autonomous-car/controllers/CNN_autonomous_car_fpga/CNN_autonomous_car_fpga.cpp).
 
 ### Optimal parameters
 Optimal parameters englobe parallelism inside kernels but also clock frequency. A good trade-off between both must be found. Sometimes reducing parallelism inside kernels implies lower congestion and allows a higher frequency. In other cases, increasing parallelism can be better than using some additional MHz of frequency. 
