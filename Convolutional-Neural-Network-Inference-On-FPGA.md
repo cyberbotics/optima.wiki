@@ -19,6 +19,8 @@ The figure on the right shows the disposition of the kernels with their respecti
 
 One particularity is the Transpose kernel. Convolution kernels (described in the next section) are parallelized on output channels, meaning that their output and the ones from the Max-Pooling kernels are vectors containing data from each output channel. To be correctly processed by the following Convolutional kernel the stream must be transposed to the initial disposition between them.
 
+The complete manager code is located in the [source files of the shared library](/cyberbotics/optima/blob/main/CNN-autonomous-car/libraries/cnn_dfe/src/convnetwork/ConvNetworkMAX5CManager.maxj).
+
 ### Convolution kernel
 <img align="right" src="https://github.com/cyberbotics/optima/blob/main/docs/images/conv_kernel_diagram.png" alt="Convolution order" width="500">
 
