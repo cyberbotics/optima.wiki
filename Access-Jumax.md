@@ -15,8 +15,10 @@ the username that is given to you in a second email
 now.
 
 7. Click on _Manage SSH-keys_
-    <img src="https://github.com/cyberbotics/optima/blob/main/docs/images/wiki1.png" alt="Manage_SSH-Keys" width="1000"/>
 
+<div align=center>
+    <img src="https://github.com/cyberbotics/optima/blob/main/docs/images/wiki1.png" alt="Manage-SSH-Keys" width="1000"/>
+</div>
 
 8. Open a new terminal and enter the following command:
 `ssh-keygen -a 100 -t ed25519 -f ~/.ssh/id_ed25519`
@@ -32,8 +34,9 @@ the `~/.ssh/id_ed25519.epub` file.
     Replace _your_ip_address_ by yours shown in the blue field (<span style="color:red">2</span>). Also edit the end of the line so that it contains your own
 public key. Finally validate your choice with the _Start upload of SSH-Keys_ button.
 
-    <img src="https://github.com/cyberbotics/optima/blob/main/docs/images/wiki2.png" alt="Manage_SSH-Keys" width="700"/>
-
+<div align=center>
+    <img src="https://github.com/cyberbotics/optima/blob/main/docs/images/ssh_upload_keys.png" alt="Upload_SSH-Keys" width="700"/>
+</div>
 
 10. The upload of the key can take up to 15 minutes. It is possible that you can’t connect to jumax
 directly even if you see the key on your account. For further information on the use and necessity of
