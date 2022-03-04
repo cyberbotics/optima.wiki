@@ -66,28 +66,22 @@ MaxCompiler generates a few interesting files when building a project. They are 
 * **Simple-SimpleKernel-final-simulation.pxg** shows you the graph of your kernel implementation but after optimization and scheduling by MaxCompiler. 
 
 ## Create a new project 
-The following workflow is a potential way to create a new DFE project on MaxIDE. There are certainly others, but this is probably the most effective one and every step should be followed carefully to be able to correctly build and run the application.
+The following workflow is the most effective way to create a new DFE project on MaxIDE. Every step should be followed carefully to be able to correctly build and run the application.
 
-### Copy and rename project
-The idea is to take an example project from MaxCompiler and adapt it to our needs. First, copy an existing project into your MaxIDE workspace by following this previous sections steps: [Import an example project](#import-an-example-project).
+### Create CPU and DFE projects with the wizard
+<img align="right" src="https://github.com/cyberbotics/optima/blob/main/docs/images/maxide_wizard.png" alt="in and out" width="350">
 
-_Note: Your MaxIDE workspace can be changed from the software directly in File>Switch Workspace_
+As seen in the last section, DFE projects are made of two parts: the CPU code and the DFE maxj files. MaxIDE contains a wizard that allows the creation of new projects.
 
-<img align="right" src="https://github.com/cyberbotics/optima/blob/main/docs/images/rename_proj_maxide.png" alt="in and out" width="280">
+To create a new empty CPU project, click on _New>Empty C Slic Project_ in the toolbar. Choose a name for your project.
 
-Then, edit the name of these folders to the name of your choice. For example `your-project-name-CPU` and `your-project-name-DFE`. Rename also the `simplekernel` folder in the `src` folder of the CPU project to `your-project-name` for example and the `simple` package folder located in the `src` folder of the DFE project to `your-package-name`. These operations can directly be performed in the left panel of MaxIDE.
-
-The CPU source code `SimpleCpuCode.c` in `your-project-name-CPU/src/your-project-name` can be renamed to any name of your choice, like `CpuSourceCode.c`.
-
-### Delete unnecessary files
-
-In `your-project-name-DFE/src/your-package-name`, delete all the managers, except the `SimpleMAX5CManager.maxj`. You should be left with only 2 files: 1 kernel and 1 manager. You can rename these files as you wish and edit them to write your own kernel and manager.
+To create a new empty DFE project, click on _New>Empty Maxj Project_ in the toolbar. Choose a name for your project, as well as for the main package.
 
 ### Edit the Makefile
 Open the Makefile located in the `your-project-name-CPU` folder and edit the following elements:
 * If your project is in C++ and not in C, on line 2, change `CC := gcc` to `CC := g++`. On line 11, change `-std=gnu99` to `-std=c++11`.
 * On line 11, you can add any additional flag you need, like `-O3` for example.
-* On line 14, change `EXE := simplekernel` to the executable name of your choice.
+* On line 14, change `EXE := [...]` to the executable name of your choice.
 * On line 87, there is the definition of the LD_LIBRARY_PATH for run_dfe. This should be changed to <br>
     `run_dfe: export LD_LIBRARY_PATH := $(MAXELEROSDIR)/lib:$(LD_LIBRARY_PATH)`
 * On line 89, there is the definition of the LD_LIBRARY_PATH for run_sim. This should be changed to <br>
