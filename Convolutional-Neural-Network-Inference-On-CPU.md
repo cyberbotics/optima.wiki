@@ -12,6 +12,8 @@ The Network object is initialized with the architecture provided in the autonomo
 
 At each time step of the simulation, the front camera image is read, normalized using the mean and standard deviation values computed by the training script, and passed through the forward propagation to compute the velocity and direction. These output values are applied to the car for driving.
 
+The floating point controller code containing is located [here](https://github.com/cyberbotics/optima/blob/main/CNN-autonomous-car/controllers/CNN_autonomous_car_cpu_float/CNN_autonomous_car_cpu_float.cpp).
+
 ## Optimization: fixed-point representation
 As explained in the [MLP optimization section](https://github.com/cyberbotics/optima/wiki/MLP-Forward-Propagation-on-CPU:-Tests-and-Results#optimization-fixed-point-adaptation), code execution can be optimized using fixed-point number representation. With 16 fractional bits, the precision is high enough to still drive the car accurately on the track.
 
