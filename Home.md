@@ -4,7 +4,6 @@ The following pages explain how to access to the JUMAX machine, how to compile a
 * [How to Access Jumax](https://github.com/cyberbotics/optima/wiki/Access-Jumax)
 * [How to Compile Webots on Jumax](https://github.com/cyberbotics/optima/wiki/Compile-Webots-on-Jumax)
 * [How to Start Webots](https://github.com/cyberbotics/optima/wiki/Start-Webots)
-* [Performance Improvement When Running Webots Headless](https://github.com/cyberbotics/optima/wiki/Performance-Improvement-When-Running-Webots-Headless)
 
 ## MaxIDE and MaxCompiler 
 The following pages explain the basics of accelerated applications, how to start the Maxeler IDE to code DFE applications (MaxIDE), and how to compile them using MaxCompiler.
