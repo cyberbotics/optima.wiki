@@ -10,7 +10,7 @@
 and 125:
     <img src="https://github.com/cyberbotics/optima/blob/main/docs/images/wiki3.png" alt="Commented-lines" width="700"/>
 
-4. Compile Webots using : `make -j10`
+4. Compile Webots using : `make -j30`
 
 5. Add the 2 following lines to your `~/.bash_profile` file so you don’t have to load the modules each
 time you connect to Jumax:
