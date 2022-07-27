@@ -17,7 +17,9 @@
 
 5. Compile Webots using : `make -j30`
 
-6. **ONLY FOR WEBOTS R2022b AND ABOVE**: Compile generic resources:     
+6. **ONLY FOR WEBOTS R2022b AND ABOVE**: 
+
+    Compile generic resources:     
     ```bash
     cd resources/projects
     make release -j30
