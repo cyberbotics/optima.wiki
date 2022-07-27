@@ -5,6 +5,7 @@
     ``` bash
     git clone --recurse-submodules https://github.com/cyberbotics/webots.git
     cd webots
+    export WEBOTS_HOME=$(pwd) 
     ```
 3. To only compile Webots without the sample projects, open the _Makefile_ and comment the lines executing the compilation of `resources` and `projects` folders.
     <img src="https://github.com/cyberbotics/optima/blob/main/docs/images/makefile_comments.png" alt="Commented-lines" width="600"/>
