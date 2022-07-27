@@ -24,11 +24,11 @@
     cd ../..
     ```
 
-6. Add the 2 following lines to your `~/.bash_profile` file so you don’t have to load the modules each
+7. Add the 2 following lines to your `~/.bash_profile` file so you don’t have to load the modules each
 time you connect to Jumax:
     ``` bash
     export WEBOTS_HOME=path/to/cloned/webots/folder
     module load GCC libGLU libjpeg-turbo
     ```
-7. To launch Webots, head to the following page: [How to Start Webots](https://github.com/cyberbotics/optima/wiki/Start-Webots)
+8. To launch Webots, head to the following page: [How to Start Webots](https://github.com/cyberbotics/optima/wiki/Start-Webots)
 
