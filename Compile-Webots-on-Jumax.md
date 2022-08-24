@@ -24,7 +24,11 @@
     ```bash
     cd resources/projects
     make release -j30
-    cd ../..
+    cd $WEBOTS_HOME
+
+    cd projects/default/libraries/vehicle
+    make release -j30
+    cd $WEBOTS_HOME
     ```
 
 7. Add the 2 following lines to your `~/.bash_profile` file so you don’t have to load the modules each
