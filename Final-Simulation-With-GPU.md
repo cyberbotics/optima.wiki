@@ -8,26 +8,10 @@ This page shows the results obtained on the car simulation after installing a GP
 4. Open [autonomous_car_test.wbt](https://github.com/cyberbotics/optima/blob/main/CNN-autonomous-car/worlds/autonomous_car_test.wbt).
 5. Select the `<extern>` controller for the car. This way the controller running remotely on jumax-cpu will be able to connect to the instance of Webots.
 6. In a new terminal, [connect to jumax-cpu through SSH](https://github.com/cyberbotics/optima/wiki/Access-Jumax).
-7. Browse to the location of the FPGA controller:
+7. To start the extern controller, use the `webots-controller` launcher. The IP address of jumaxbuild1 is `192.168.17.100` and the controller connects to the Webots instance through TCP.
     ```
-    cd optima/CNN-autonomous-car/controllers/CNN_autonomous_car_fpga
+    $WEBOTS_HOME/webots-controller --protocol=tcp --ip-address=192.168.17.100 ~/optima/CNN-autonomous-car/controllers/CNN_autonomous_car_fpga/CNN_autonomous_car_fpga 2
     ```
-8. Add the libController library to `LD_LIBRARY_PATH` with
-    ```
-    export LD_LIBRARY_PATH=${WEBOTS_HOME}/lib/controller${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
-    ```
-9. In general, custom libraries should be added to a `runtime.ini` file. In the case of extern controllers, they should be added to `LD_LIBRARY_PATH`:
-    ```
-    export LD_LIBRARY_PATH=$PWD/../../libraries/cnn_dfe/lib/MAX5C/${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
-    ```
-10. Now that the controller has access to all the libraries, it just needs to know where to find the Webots instance. To do this, the `WEBOTS_CONTROLLER_URL` parameter must be defined. The IP address of jumaxbuild1 is `192.168.17.100`:
-    ```
-    export WEBOTS_CONTROLLER_URL=tcp://192.168.17.100:1234
-    ```
-11. You can now start the controller in mode 2:
-    ```
-    ./CNN_autonomous_car_fpga 2
-    ```
-12. Once the weights are loaded on the FPGA, the simulation should be able to run at a ratio of 4 to 5 in fast mode.
+8. Once the weights are loaded on the FPGA, the simulation should be able to run at a ratio of 4 to 5 in fast mode.
 
 ## Results
