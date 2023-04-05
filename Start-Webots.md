@@ -19,7 +19,7 @@ Webots needs a X11 connection to a X-server to run. So there are 2 options to st
     4. Then, you can start a new virtual display using `vncserver` command in the terminal. It will start Webots headless at the same time.
     5. The logs generated are saved in `.vnc/jumaxbuild1:DISPLAY#.log`
     6. To see the list of existing displays, use the following: `vncserver -list`. To kill an existing display: `vncserver -kill :DISPLAY#`
-    7. Repeat steps `iv.` to `vi.` to start Webots.
+    7. Repeat steps `iv.` to `vi.` to start Webots multiple times.
 
     VirtualGL is used to start webots with GPU acceleration. Please note that `GCC`, `libGLU` and `VirtualGL` modules must be loaded.    
 
