@@ -4,7 +4,7 @@ This page shows the results obtained on the car simulation after installing a GP
 ## Run the car simulation with remote controller
 1. [Connect to jumaxbuild1 through SSH](https://github.com/cyberbotics/optima/wiki/Access-Jumax).
 2. [Compile Webots from sources](https://github.com/cyberbotics/optima/wiki/Compile-Webots-on-Jumax) (master branch). Be sure to compile the generic resources (which include the driver library) correctly so that the following steps can be performed without problems.
-3. [Start Webots headless](https://github.com/cyberbotics/optima/wiki/Start-Webots).
+3. [Start Webots with GUI](https://github.com/cyberbotics/optima/wiki/Start-Webots).
 4. Open [autonomous_car_test.wbt](https://github.com/cyberbotics/optima/blob/main/CNN-autonomous-car/worlds/autonomous_car_test.wbt).
 5. Select the `<extern>` controller for the car. This way the controller running remotely on jumax-cpu will be able to connect to the instance of Webots.
 6. In a new terminal, [connect to jumax-cpu through SSH](https://github.com/cyberbotics/optima/wiki/Access-Jumax).
