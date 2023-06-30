@@ -10,7 +10,7 @@ This page shows the results obtained on the car simulation after installing a GP
 6. In a new terminal, [connect to jumax-cpu through SSH](https://github.com/cyberbotics/optima/wiki/Access-Jumax).
 7. To start the extern controller, use the `webots-controller` launcher. The IP address of jumaxbuild1 is `192.168.17.100` and the controller connects to the Webots instance through TCP.
     ```
-    $WEBOTS_HOME/webots-controller --protocol=tcp --ip-address=192.168.17.100 ~/optima/CNN-autonomous-car/controllers/CNN_autonomous_car_fpga/CNN_autonomous_car_fpga 2
+    $WEBOTS_HOME/webots-controller --protocol=tcp --ip-address=192.168.18.3 ~/optima/CNN-autonomous-car/controllers/CNN_autonomous_car_fpga/CNN_autonomous_car_fpga 2
     ```
 8. Once the weights are loaded on the FPGA, the simulation should be able to run at a ratio of 4 to 5 in fast mode.
 
