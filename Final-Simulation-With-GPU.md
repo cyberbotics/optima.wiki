@@ -8,7 +8,7 @@ This page shows the results obtained on the car simulation after installing a GP
 4. Open [autonomous_car_test.wbt](https://github.com/cyberbotics/optima/blob/main/CNN-autonomous-car/worlds/autonomous_car_test.wbt).
 5. Select the `<extern>` controller for the car. This way the controller running remotely on jumax-cpu will be able to connect to the instance of Webots.
 6. In a new terminal, [connect to jumax-cpu through SSH](https://github.com/cyberbotics/optima/wiki/Access-Jumax).
-7. To start the extern controller, use the `webots-controller` launcher. The IP address of jumaxbuild1 is `192.168.17.100` and the controller connects to the Webots instance through TCP.
+7. To start the extern controller, use the `webots-controller` launcher. The IP address of jumaxbuild1 is `192.168.18.3` and the controller connects to the Webots instance through TCP.
     ```
     $WEBOTS_HOME/webots-controller --protocol=tcp --ip-address=192.168.18.3 ~/optima/CNN-autonomous-car/controllers/CNN_autonomous_car_fpga/CNN_autonomous_car_fpga 2
     ```
