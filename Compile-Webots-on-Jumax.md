@@ -16,7 +16,7 @@
 
     4.2. Replace the Linux Makefile at `dependencies/Makefile.linux` by the one [in this repository](/cyberbotics/optima/blob/main/scripts/Makefile.linux) to automatically install the correct version of Qt6 when compiling Webots. This custom Makefile also installs the version 5.0.1 of Assimp to work on Jumax.
 
-5. Compile Webots using : `make -j30`
+5. Compile Webots using : `make release -j30`. Do not compile in debug mode to avoid any performance issue.
 
 6. **ONLY FOR WEBOTS R2022b AND ABOVE**: 
 
