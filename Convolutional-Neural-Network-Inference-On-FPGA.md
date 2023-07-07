@@ -164,7 +164,7 @@ Moreover, the non-blocking mode also allows a third parallelization mode. indeed
 
 Unfortunately, it is impossible to execute the three processes at the same time, because the steering and speed values resulting from a given camera image would be applied 2 simulation steps later. This would introduce too much latency for the car to drive accurately on the road. The optimal strategy is to run the slower process alone in parallel with the two others to obtain the best performance possible.
 
-The fpga car controller code is located in the [controller folder](/cyberbotics/optima/blob/main/CNN-autonomous-car/controllers/CNN_autonomous_car_fpga/CNN_autonomous_car_fpga.cpp).
+The FPGA car controller code is located in the [controller folder](/cyberbotics/optima/blob/main/CNN-autonomous-car/controllers/CNN_autonomous_car_fpga/CNN_autonomous_car_fpga.cpp). The parallelization mode can be defined using an input argument.
 
 ### Optimal parameters
 Optimal parameters englobe parallelism inside kernels but also clock frequency. A good trade-off between both must be found. Sometimes reducing parallelism inside kernels implies lower congestion and allows a higher frequency. In other cases, increasing parallelism can be better than using some additional MHz of frequency. 
