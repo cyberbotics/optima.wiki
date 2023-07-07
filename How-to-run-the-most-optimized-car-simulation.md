@@ -1,4 +1,4 @@
-This page explains step-by-step how to start the most optimized autonomous car controller on jumax-cpu to execute CNN inference on FPGA. Webots is running on jumaxbuild1 to take advantage of the GPU. Both processes communicate through a TCP connection. The detailed results are listed and explained in [Deliverable 2]().
+This page explains step-by-step how to start the most optimized autonomous car controller on jumax-cpu to execute CNN inference on FPGA. Webots is running on jumaxbuild1 to take advantage of the GPU. Both processes communicate through a TCP connection. The detailed results are listed and explained in [Deliverable 2: CNN performance comparison CPU/FPGA](https://github.com/cyberbotics/optima/wiki/Deliverable-2:-CNN-performance-comparison-CPU-FPGA).
 
 ## Run the car simulation with a remote controller
 1. [Connect to jumaxbuild1 through SSH](https://github.com/cyberbotics/optima/wiki/Access-Jumax).
