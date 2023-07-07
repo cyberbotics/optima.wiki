@@ -34,4 +34,5 @@ The following steps show the implementation of a state-of-the-art robotic applic
 * [Convolutional Neural Network inference on FPGA](https://github.com/cyberbotics/optima/wiki/Convolutional-Neural-Network-Inference-On-FPGA)
 * [Deliverable 1: CNN performance comparison CPU/FPGA](https://github.com/cyberbotics/optima/wiki/Deliverable-1:-CNN-Performance-Comparison-CPU-%7C-FPGA)
 * [Final simulation with GPU](https://github.com/cyberbotics/optima/wiki/Final-Simulation-With-GPU)
+* [How To Run the Most Optimized Car Simulation](https://github.com/cyberbotics/optima/wiki/How-To-Run-The-Most-Optimized-Car-Simulation)
  
