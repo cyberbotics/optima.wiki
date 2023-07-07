@@ -243,7 +243,7 @@ Using a higher parallelization factor on each type of layer results in very high
 
 At high stream frequencies (above 200MHz), the compilation process ends successfully, indicating that timing was met, but may still output wrong results at runtime. The Xilinx FPGA in a Jumax DFE is made of three Super Logic Regions (SLRs). These regions are like three FPGAs "glued" together. The crossing connections are still very fast but not as much as the routing connections within an SLR. This is why, by default, the compiler assigns all kernels to an SLR region before using the two others. Unfortunately, this leads to high congestion of some regions on the chip that fails to meet timing at runtime, which is not caught by the compiler. To counter this problem, the kernels can be forced to be assigned to specific regions. The table above lists the respective SLR for each kernel.
 
-## Results
+## Results (Deliverable 1)
 The following table shows the results of the FPGA design for 3 different optimization stages. The first one, called _No parallelism_, has parallelization coefficients set to 1 and a clock frequency of 100MHz. The second, _Full parallelism_, corresponds to the optimal parallelization parameters described in the previous section. The clock frequency is still kept at the default value (100 MHz). Finally, the last optimization consists in applying the highest achievable frequency, namely 230 MHz.
 
 <div align="center">
