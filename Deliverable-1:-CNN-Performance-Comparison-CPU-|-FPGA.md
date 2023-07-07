@@ -86,7 +86,7 @@ The following first table shows the results measured and observed on Jumax witho
 ### Comparison of simulation speed ratio between CPU and FPGA with and without GPU
 <div align=center>
 
-<img src="https://github.com/cyberbotics/optima/blob/main/docs/images/fpga_cpu_compare.png" alt="graph comparison fpga and cpu" width="500">
+<img src="https://github.com/cyberbotics/optima/blob/main/docs/images/graph_gpu_impact.png" alt="graph comparison fpga and cpu" width="500">
 
 </div>
 
