@@ -25,15 +25,18 @@ The launcher is called `webots-controller` and its full documentation can be fou
 With the current setup, Webots can be [initiated in headless mode](https://github.com/cyberbotics/optima/wiki/Start-Webots) on `jumaxbuild1`, while the `webots-controller` launcher can be utilized on `jumax-cpu` to execute the [autonomous car controller](https://github.com/cyberbotics/optima/blob/main/CNN-autonomous-car/controllers/CNN_autonomous_car_fpga/CNN_autonomous_car_fpga.cpp). The communication between the controller and the simulation occurs seamlessly via TCP, enabling the transfer of information such as sensor values and motor commands.
 
 ## `jumax-cpu` - `jumaxbuild1` interface
-At each timestep of the simulation, Webots is rendering the camera image and sending it to the controller, while the motor commands computed by the controller are transfered to Webots to simulate the next step. More information on the controller architecture can be found in [the next section](#controller-structure) and in the [detailed controller code of the FPGA implementation](https://github.com/cyberbotics/optima/wiki/Convolutional-Neural-Network-Inference-On-FPGA#cpu-code-1).
+During each simulation timestep, Webots renders the camera image and transmits it to the controller. Meanwhile, the controller computes motor commands, which are then transferred to Webots to simulate the subsequent step. More information about the controller architecture can be found in [the upcoming section](#controller-structure) and in the [detailed controller code for the FPGA implementation](https://github.com/cyberbotics/optima/wiki/Convolutional-Neural-Network-Inference-On-FPGA#cpu-code-1).
 
-The image size is 320 x 80 x 3, each made of floating point values coded over 4 Bytes. This means the size of images to be transfered is around 307kB. It is important to have a very fast connection between both machines to avoid any delay that would create a new bottleneck on the performance. The initial Ethernet connection was under 1 Gbit/s which lead to a latency over 5 milliseconds. The Webots rendering and physics computiation takes around 1ms and the neural network around 5ms. This means that over 4 milliseconds, the connection becomes too slow.
+The image size is 320 x 80 x 3, with each pixel represented by floating-point values encoded over 4 Bytes. Consequently, the size of the transferred images is approximately 307 kB. Maintaining a fast connection between the two machines is crucial to avoid any delays that might create new performance bottlenecks. Initially, the Ethernet connection was limited to less than 1 Gbit/s, resulting in a latency exceeding 5 milliseconds. Webots' rendering and physics computation take about 1 to 2 ms, while the neural network requires around 5 ms. Therefore, over 3 to 4 milliseconds, the overall Webots time becomes bigger than the controller one, which means the connection is too slow and should be improved.
 
-People at the Supercomputer Center have implemented and configured a new interface of 100 Gbit/s. The latency is now under a millisecond (including the initial offset), removing the connection bottleneck.
+To address this issue, the team at the Supercomputer Center implemented and configured a new 100 Gbit/s interface, significantly reducing latency to below a millisecond (including the initial offset). This upgrade eliminated the connection bottleneck.
 
-In the process of reducing the interface latency, the CPU performance of jumaxbuild1 and jumax-cpu were increased. This change improved the whole project code execution, including the FPGA interface and therefore the Neural network computation. This explains why results provided in the next sections are slightly better than presented in the first deliverable.
+Moreover, efforts were made to enhance the CPU performance of `jumaxbuild1` and `jumax-cpu` during the process of reducing interface latency. This improvement positively affected the execution of the entire project's code, including the FPGA interface and neural network computations. As a result, the subsequent sections' results are slightly superior to those presented in the initial deliverable.
 
-FIGURE OF REMOTE CONNECTION
+<div align=center>
+<img src="https://github.com/cyberbotics/optima/assets/61198661/8832666b-c4cd-42cd-9c37-71d74c4d0e04" alt="jumax-connection" width="600">
+</div>
+
 
 ## Controller structure
 as already detailed, there are three possible controller architecture possible. To be as fair as possible we chose the one that is possible in both. We want to limit as much as possible difference in controller optimization between the FPGA and CPU version. So we choose this architecture:
