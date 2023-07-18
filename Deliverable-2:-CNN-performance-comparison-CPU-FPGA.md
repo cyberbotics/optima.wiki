@@ -55,7 +55,7 @@ The code between `step-begin` and `step-end` is executed in parallel with the We
 Furthermore, this architecture enables us to achieve minimal latency between the captured image and the resulting motor commands, maximizing the responsiveness of the system. By using the configuration with non-blocking CNN on FPGA, the latency between image collection and the corresponding motor commands increases to 2 steps. This minimal latency allows for a slight increase in the simulation timestep without causing the car to crash. Consequently, the final ratio is increased, which does not impact the difference between CPU and FPGA as both are improved. However, this adjustment proves beneficial in optimizing the simulation's speed for faster execution.
 
 ## Further controller optimization
-_TODO_
+Image normalization
 
 ## Results
 _TODO_
