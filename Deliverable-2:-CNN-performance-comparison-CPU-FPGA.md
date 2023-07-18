@@ -39,13 +39,22 @@ Moreover, efforts were made to enhance the CPU performance of `jumaxbuild1` and 
 
 
 ## Controller structure
-as already detailed, there are three possible controller architecture possible. To be as fair as possible we chose the one that is possible in both. We want to limit as much as possible difference in controller optimization between the FPGA and CPU version. So we choose this architecture:
+The provided [detailed controller code for FPGA implementation](https://github.com/cyberbotics/optima/wiki/Convolutional-Neural-Network-Inference-On-FPGA#cpu-code-1) outlines three possible controller architectures. Each architecture employs a distinct approach to parallelize the three main operations: Webots rendering, image normalization, and CNN computation. The complete controller code is provided for each architecture.
 
-FIGURE OF CONTROLLER ARCHITECTURE 
+For this deliverable, we have opted to focus on a single architecture to ensure a fair comparison between the pure CPU integration and the FPGA version. Our goal is to minimize inconsistencies in controller optimization between the FPGA and CPU versions. Achieving parallel execution of the CNN computation alongside other operations on the CPU is not as straightforward as it is when using FPGAs. Implementing such parallelization would introduce additional unfair disadvantages in the comparison. 
 
-Also this allows to get as low latency as possible between the image captured and the resulting motor commands to apply. If we use the config with non blocking CNN on FPGA, the latency is increased to 2 steps. This allows to increase a little the timestep of the simulation without crashing the car. The final ratio is therefore increased, which doesn't impact the difference between CPU and FPGA because they are both improved, but can be useful to get the simulation to run as fast as possible.
+Based on the results presented in Deliverable 1, the optimal structure for the FPGA implementation is the one that sequentially executes Webots and image normalization, while performing the CNN computation in parallel. However, achieving the same level of parallelization on the CPU version is not as straightforward. Therefore, we have chosen the following architecture instead:
 
-## Controller optimization choice
+<div align=center>
+<img src="https://github.com/cyberbotics/optima/assets/61198661/249ae35f-c773-4068-823e-f1da2f757609" alt="step parallelization" width="400">
+</div>
+<br>
+
+The code between `step-begin` and `step-end` is executed in parallel with the Webots simulation step. At the `step-begin` stage, motor commands are sent to Webots, which computes the next position of the car and generates a new camera image. Meanwhile, the controller normalizes the previous image and utilizes the FPGA chips to compute speed and steering values using the neural network. Finally, at `step-end` data is received from Webots, and both threads are re-synchronized.
+
+Furthermore, this architecture enables us to achieve minimal latency between the captured image and the resulting motor commands, maximizing the responsiveness of the system. By using the configuration with non-blocking CNN on FPGA, the latency between image collection and the corresponding motor commands increases to 2 steps. This minimal latency allows for a slight increase in the simulation timestep without causing the car to crash. Consequently, the final ratio is increased, which does not impact the difference between CPU and FPGA as both are improved. However, this adjustment proves beneficial in optimizing the simulation's speed for faster execution.
+
+## Further controller optimization
 _TODO_
 
 ## Results
