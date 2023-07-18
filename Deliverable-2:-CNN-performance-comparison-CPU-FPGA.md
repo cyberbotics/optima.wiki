@@ -55,10 +55,126 @@ The code between `step-begin` and `step-end` is executed in parallel with the We
 Furthermore, this architecture enables us to achieve minimal latency between the captured image and the resulting motor commands, maximizing the responsiveness of the system. By using the configuration with non-blocking CNN on FPGA, the latency between image collection and the corresponding motor commands increases to 2 steps. This minimal latency allows for a slight increase in the simulation timestep without causing the car to crash. Consequently, the final ratio is increased, which does not impact the difference between CPU and FPGA as both are improved. However, this adjustment proves beneficial in optimizing the simulation's speed for faster execution.
 
 ## Further controller optimization
-Image normalization
+In the current setup, we can anticipate the expected results based on the nature of the operations involved. Since both parallel operations re-synchronize at the end of each loop, the operation with the longest duration becomes the bottleneck.
+
+With the recent improvements made to Webots rendering, thanks to GPU acceleration and an accelerated TCP interface, its execution speed has significantly increased. Consequently, the sequential computation of image normalization and neural network inference becomes the longest part of the process. However, there is potential for further optimization in image normalization, particularly in the initial version of the controller where multithreading is not utilized.
+
+To address this, we can use OpenMP to normalize multiple pixels simultaneously.
+
+``` cpp
+omp_set_num_threads(8);
+#pragma omp parallel for
+  for (int i = 0; i < inputSize; i++) {
+    int segment = (i / (inputSize / 3));
+    int idx = 4 * ((floor((i - segment * (inputSize / 3)) / 320)) * 320 + (i - segment * (inputSize / 3)) % 320) + (2 - segment);
+    float pxValue = inputChar[idx];
+    float mean, std;
+    
+    // Different mean and std between channels
+    if (segment == 0) {
+      mean = INPUT_MEANS[0];
+      std = INPUT_STDS[0];
+    } else if (segment == 1) {
+      mean = INPUT_MEANS[1];
+      std = INPUT_STDS[1];
+    } else {
+      mean = INPUT_MEANS[2];
+      std = INPUT_STDS[2];
+    }
+
+    inputFixed[i] = float_to_fixedpt((pxValue - mean) / std);
+}
+```
+
+The final optimized versions of the controllers for CPU and FPGA can be found at the following locations:
+
+* [CPU Version](https://github.com/cyberbotics/optima/blob/main/CNN-autonomous-car/controllers/CNN_autonomous_car_cpu_fixed/CNN_autonomous_car_cpu_fixed.cpp)
+* [FPGA Version](https://github.com/cyberbotics/optima/blob/main/CNN-autonomous-car/controllers/CNN_autonomous_car_fpga_optimized/CNN_autonomous_car_fpga_optimized.cpp)
+
+The simulation timestep can be increased up to 38 millisecond and the car is still correctly driving on the track.
 
 ## Results
-_TODO_
+In the initial deliverable, the following results were obtained:
+
+<div align="center">
+
+<table>
+    <thead>
+        <tr>
+            <th>Device</th>            
+            <th>CNN inference</th>
+            <th>Webots rendering</th>
+            <th>Image normalization</th>
+            <th>One step execution time</th>
+            <th>Sim speed</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>CPU</td>            
+            <td>27.6ms</td>
+            <td>22.8ms</td>
+            <td>1.7ms</td>
+            <td>29.3ms</td>
+            <td>1.02x</td>
+        </tr>        
+        <tr>
+            <td>FPGA</td>
+            <td>5.5ms</td>
+            <td>22.8ms</td>
+            <td>1.7ms</td>
+            <td>22.8ms</td>
+            <td>1.29x</td>
+        </tr>
+    </tbody>
+</table>
+
+</div>
+
+After implementing the optimization steps discussed earlier, the new measured results are as follows:
+
+<div align="center">
+
+<table>
+    <thead>
+        <tr>
+            <th>Device</th>            
+            <th>CNN inference</th>
+            <th>Webots rendering</th>
+            <th>Image normalization</th>
+            <th>One step execution time</th>
+            <th>Sim speed</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>CPU</td>            
+            <td>17.3ms</td>
+            <td>2.1ms</td>
+            <td>0.3ms</td>
+            <td>17.9ms</td>
+            <td>2.11x</td>
+        </tr>        
+        <tr>
+            <td>FPGA</td>
+            <td>4.8ms</td>
+            <td>2.1ms</td>
+            <td>0.3ms</td>
+            <td>5.3ms</td>
+            <td>7.16x</td>
+        </tr>
+    </tbody>
+</table>
+
+</div>
+
+In the initial measurements, the CPU version showed a CNN inference time of 27.6ms, which was significantly reduced to 17.3ms after optimizations. This is a clear benefit of the performance upgrade of the `jumax-cpu` processor, making the inference process faster and more efficient. The Webots rendering time was reduced from 22.8ms to 2.1ms, showcasing the benefits of GPU acceleration and an accelerated TCP interface. The image normalization time was also optimized, decreasing from 1.7ms to 0.3ms. Overall, these improvements led to a reduced one-step execution time of 17.9ms, compared to the original 29.3ms. The simulation speed for the CPU version increased from 1.02x to 2.11x, more than doubling the previous performance.
+
+Similarly, the FPGA version saw enhancements in performance. The CNN inference time improved from 5.5ms to 4.8ms, also benefiting from the `jumax-cpu` CPU upgrade. The Webots rendering and image normalization times also dropped at 2.1ms and 0.3ms, respectively. The one-step execution time therefore decreased from 22.8ms to 5.3ms. Consequently, the simulation speed for the FPGA version increased from 1.29x to 7.16x, representing a substantial performance boost.
+
+One important observation to note is that the sum of CNN inference and image normalization times does not precisely match the step duration. This difference is due to the overhead introduced by the `step-begin` and `step-end` functions. These functions involve information transfer between Webots and the controller over the TCP interface, which is not completely parallelized. Consequently, a small overhead of approximately 0.2 to 0.3ms should be taken into account when considering the overall step duration.
+
+Overall, the FPGA simulation runs 3.4 times faster than the CPU one.
 
 ## Final discussion - limitations
 * fair comparison: config are not always same (remote vs local, multithreading vs not, operation order in controller)
