@@ -1,4 +1,4 @@
-1. On the remote computer, load the _GCC_, _libGLU_ and _libjpeg-turbo_ modules:
+1. On jumaxbuild1, load the _GCC_, _libGLU_ and _libjpeg-turbo_ modules:
 `module load GCC libGLU libjpeg-turbo`
 
 2. Clone the webots repository:
