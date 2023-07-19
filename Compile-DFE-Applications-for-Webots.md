@@ -38,13 +38,14 @@ The next step consists in editing the controller Makefile to include the shared 
     ```
 
 ### Create runtime.ini
-When Webots is launched, the path to the shared libraries like libController.so are added to the WEBOTS_LIBRARY_PATH environment variable. To add the new shared library to the path, Webots allows to use a .ini file.
+When Webots is launched, the path to the shared libraries like `libController.so` are added to the `WEBOTS_LIBRARY_PATH` environment variable. To add the new shared library to the path, Webots allows to use a .ini file. Note that if the controller is run as extern, `WEBOTS_LIBRARY_PATH` is replaced by `LD_LIBRARY_PATH`.
 
-* Add a runtime.ini text file to the controller folder and open it. 
+* Add a `runtime.ini` text file to the controller folder and open it. 
 * Write the following lines inside and save it.
     ```ini
     [environment variables with paths]
-    WEBOTS_LIBRARY_PATH = lib:$(WEBOTS_LIBRARY_PATH):../../libraries/my_library/lib/MAX5C
+    WEBOTS_LIBRARY_PATH = lib:$(WEBOTS_LIBRARY_PATH):../../libraries/my_library/lib/MAX5C ;for intern controller execution
+    LD_LIBRARY_PATH = ../../libraries/cnn_dfe/lib/MAX5C:$(LD_LIBRARY_PATH) ;for extern controller execution
     ```
 
 ### Add max CPU code to controller code and build
