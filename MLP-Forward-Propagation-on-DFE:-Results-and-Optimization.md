@@ -270,7 +270,7 @@ Before increasing further the size of input and output vectors, one of the main 
 The first solution consists in loop tiling. This process aims at accessing to weights in a tile manner. This means that instead of computing dot products one after another, the latency counter is replaced by a larger counter representing the size of the tile (tile offset) we access. To facilitate the access on the kernel side, the weights are already reorganized on the CPU side (see the C++ code here: [tile-forward-test.cpp](https://github.com/cyberbotics/optima/blob/main/MLP-forward/DFE/tile-forward-test-CPU/src/tile-forward-test/tile-forward-test-DFE.cpp)).
 
 <div align=center>
- <img src="https://github.com/cyberbotics/optima/blob/main/docs/images/TileAccess.png  " alt="Tile Access" width="500"/><br>
+ <img src="https://github.com/cyberbotics/optima/blob/main/docs/images/TileAccess.png" alt="Tile Access" width="500"/><br>
 Basic schema of the weights memory access using loop-tiling. <br> The grey arrows show the previous linear access and the red ones the new reading direction in a tile. <br> This figure shows 3 different blocks of size <i>tile offset</i> accessed sequentially.
 
 </div>
