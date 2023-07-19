@@ -678,7 +678,7 @@ The big initialization offset is usually not a problem for DFE applications. In 
 All the previous implementations are parallelizing the operations in a single pipeline, taking advantage of logic availability to perform multiple simultaneous operations on a single input vector during one single clock cycle. This idea can be extended even further by replicating the pipeline multiple times to use more available logic on the engine. The complete pipeline can be replicated to perform all the previously described operations on other inputs at the same time.
 
 <div align=center>
- <img src="https://github.com/cyberbotics/optima/blob/main/docs/images/SchemaStreamRepl.png  " alt="Stream Replication" width="500"/><br>
+ <img src="https://github.com/cyberbotics/optima/blob/main/docs/images/SchemaStreamRepl.png" alt="Stream Replication" width="500"/><br>
 Schema of the input splitting and the parallel processing of each part of the stream using replication of the operation pipeline.
 
 </div>
