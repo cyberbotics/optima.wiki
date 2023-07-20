@@ -16,7 +16,7 @@ Webots runs on `jumaxbuild1`, while the neural network controller uses FPGAs on 
 
 ## `webots-controller` launcher
 
-The configuration involving two machines requires the use of an external controller, which establishes a TCP connection to Webots. To facilitate this setup, certain environment variables must be specified on jumax-cpu. These variables define the path to the controller library and provide information about the remote machine, such as its IP address, the protocol to use, the port number of the Webots instance, and the name of the robot to connect to.
+The configuration involving two machines requires the use of an external controller, which establishes a TCP connection to Webots. To facilitate this setup, certain environment variables must be specified on `jumax-cpu`. These variables define the path to the controller library and provide information about the remote machine, such as its IP address, the protocol to use, the port number of the Webots instance, and the name of the robot to connect to.
 
 In previous versions of Webots, manually configuring these variables was a complicated and time-consuming process. To simplify this setup, we have developed a launcher that automatically defines all the necessary environment variables based on the provided parameters and controller type. This launcher greatly simplifies the configuration process and makes the integration of the external controller with Webots much more efficient.
 
