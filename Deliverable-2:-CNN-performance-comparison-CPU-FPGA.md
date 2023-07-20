@@ -12,7 +12,7 @@ The installation of the GPU on the `jumaxbuild1` machine was the obvious first s
 
 As a result of this installation, the rendering time in Webots was effectively reduced from approximately 22ms (see [Results obtained on Jumax](https://github.com/cyberbotics/optima/wiki/Deliverable-1:-CNN-Performance-Comparison-CPU-%7C-FPGA#results-obtained-on-jumax)) to just around 1ms. This significant reduction in rendering time allows for a much faster and smoother execution of the controller.
 
-Webots runs on `jumaxbuild1`, while the neural network controller uses FPGAs on jumax-cpu. This setup maximizes performance by using the GPU for faster rendering in Webots and making the most of the FPGAs for efficient execution of the neural network controller. This forces the use of the [extern controller feature](https://cyberbotics.com/doc/guide/running-extern-robot-controllers#launcher) of Webots, allowing robot controllers to be executed on a different machine than the simulator.
+Webots runs on `jumaxbuild1`, while the neural network controller uses FPGAs on `jumax-cpu`. This setup maximizes performance by using the GPU for faster rendering in Webots and making the most of the FPGAs for efficient execution of the neural network controller. This forces the use of the [extern controller feature](https://cyberbotics.com/doc/guide/running-extern-robot-controllers#launcher) of Webots, allowing robot controllers to be executed on a different machine than the simulator.
 
 ## `webots-controller` launcher
 
