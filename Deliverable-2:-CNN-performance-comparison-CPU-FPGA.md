@@ -12,7 +12,7 @@ The installation of the GPU on the `jumaxbuild1` machine was the obvious first s
 
 As a result of this installation, the rendering time in Webots was effectively reduced from approximately 22ms (see [Results obtained on Jumax](https://github.com/cyberbotics/optima/wiki/Deliverable-1:-CNN-Performance-Comparison-CPU-%7C-FPGA#results-obtained-on-jumax)) to just around 1ms. This significant reduction in rendering time allows for a much faster and smoother execution of the controller.
 
-Webots runs on `jumaxbuild1`, while the neural network controller uses FPGAs on `jumax-cpu`. This setup maximizes performance by using the GPU for faster rendering in Webots and making the most of the FPGAs for efficient execution of the neural network controller. This forces the use of the [extern controller feature](https://cyberbotics.com/doc/guide/running-extern-robot-controllers#launcher) of Webots, allowing robot controllers to be executed on a different machine than the simulator.
+Webots runs on `jumaxbuild1`, while the controller is executed on `jumax-cpu`, with the CNN inference either on the CPU or on FPGAs. This setup maximizes performance by using the GPU for faster rendering in Webots and making the most of the CPU/FPGAs for efficient execution of the neural network controller. This forces the use of the [extern controller feature](https://cyberbotics.com/doc/guide/running-extern-robot-controllers#launcher) of Webots, allowing robot controllers to be executed on a different machine than the simulator.
 
 ## `webots-controller` launcher
 
@@ -22,7 +22,7 @@ In previous versions of Webots, manually configuring these variables was a compl
 
 The launcher is called `webots-controller` and its full documentation can be found [here](https://cyberbotics.com/doc/guide/running-extern-robot-controllers#launcher).
 
-With the current setup, Webots can be [launched in headless mode](https://github.com/cyberbotics/optima/wiki/Start-Webots) on `jumaxbuild1`, while the `webots-controller` launcher can be used on `jumax-cpu` to run the [autonomous car controller](https://github.com/cyberbotics/optima/blob/main/CNN-autonomous-car/controllers/CNN_autonomous_car_fpga/CNN_autonomous_car_fpga.cpp). The communication between the controller and the simulation is seamless via TCP, allowing the transfer of information such as sensor values and motor commands.
+With the current setup, Webots can be [launched in headless mode](https://github.com/cyberbotics/optima/wiki/Start-Webots) on `jumaxbuild1`, while the `webots-controller` launcher can be used on `jumax-cpu` to run the autonomous car controller: [FPGA version](https://github.com/cyberbotics/optima/blob/main/CNN-autonomous-car/controllers/CNN_autonomous_car_fpga/CNN_autonomous_car_fpga.cpp) or [C++/CPU version](https://github.com/cyberbotics/optima/blob/main/CNN-autonomous-car/controllers/CNN_autonomous_car_cpu_fixed/CNN_autonomous_car_cpu_fixed.cpp). The communication between the controller and the simulation is seamless via TCP, allowing the transfer of information such as sensor values and motor commands.
 
 ## `jumax-cpu` - `jumaxbuild1` interface
 During each simulation time-step, Webots renders the camera image and transmits it to the controller. Meanwhile, the controller computes motor commands, which are then transferred to Webots to simulate the next step. More information about the controller architecture can be found in [the upcoming section](#controller-structure) and in the [detailed controller code for the FPGA implementation](https://github.com/cyberbotics/optima/wiki/Convolutional-Neural-Network-Inference-On-FPGA#cpu-code-1).
@@ -37,9 +37,8 @@ Moreover, efforts were made to enhance the CPU performance of `jumaxbuild1` and 
 <img src="https://github.com/cyberbotics/optima/assets/61198661/8832666b-c4cd-42cd-9c37-71d74c4d0e04" alt="jumax-connection" width="600">
 </div>
 
-
 ## Controller structure
-The provided [detailed controller code for FPGA implementation](https://github.com/cyberbotics/optima/wiki/Convolutional-Neural-Network-Inference-On-FPGA#cpu-code-1) outlines three possible controller architectures. Each architecture uses a distinct approach to parallelize the three main operations: Webots rendering, image normalization, and CNN computation. The complete controller code is provided for each architecture.
+The provided [description of the controller code for FPGA implementation](https://github.com/cyberbotics/optima/wiki/Convolutional-Neural-Network-Inference-On-FPGA#cpu-code-1) outlines three possible controller architectures. Each architecture uses a distinct approach to parallelize the three main operations: Webots rendering, image normalization, and CNN computation. The complete controller code is provided for each architecture.
 
 For this deliverable, we have chosen to focus on a single architecture to ensure a fair comparison between the pure CPU integration and the FPGA version. Our goal is to minimize inconsistencies in controller optimization between the FPGA and CPU versions. Achieving parallel execution of the CNN computation alongside other operations on the CPU is not as straightforward as it is when using FPGAs. Implementing such parallelization would introduce additional unfair disadvantages in the comparison. 
 
@@ -57,7 +56,7 @@ Furthermore, this architecture allows us to achieve minimal latency between the 
 ## Further controller optimization
 In the current setup, we can anticipate the expected results based on the nature of the operations involved. Since both parallel operations re-synchronize at the end of each loop, the operation with the longest duration becomes the bottleneck.
 
-With the recent improvements made to Webots rendering, thanks to GPU acceleration and an accelerated TCP interface, its execution speed has significantly increased. Consequently, the sequential computation of image normalization and neural network inference becomes the longest part of the process. However, there is potential for further optimization in image normalization, particularly in the initial version of the controller where multithreading is not used.
+With the recent improvements made to Webots rendering, thanks to GPU acceleration and an accelerated TCP interface, its execution speed has significantly increased. Consequently, the sequential computation of image normalization and neural network inference becomes the longest part of the process. However, there is potential for further optimization in image normalization, particularly in the initial version of the controller where multi-threading is not used.
 
 To address this, we can use OpenMP to normalize multiple pixels simultaneously.
 
@@ -88,7 +87,7 @@ omp_set_num_threads(8);
 
 The final optimized versions of the controllers for CPU and FPGA can be found at the following locations:
 
-* [CPU Version](https://github.com/cyberbotics/optima/blob/main/CNN-autonomous-car/controllers/CNN_autonomous_car_cpu_fixed/CNN_autonomous_car_cpu_fixed.cpp)
+* [CPU/C++ Version](https://github.com/cyberbotics/optima/blob/main/CNN-autonomous-car/controllers/CNN_autonomous_car_cpu_fixed/CNN_autonomous_car_cpu_fixed.cpp)
 * [FPGA Version](https://github.com/cyberbotics/optima/blob/main/CNN-autonomous-car/controllers/CNN_autonomous_car_fpga_optimized/CNN_autonomous_car_fpga_optimized.cpp)
 
 The simulation timestep can be increased up to 38 milliseconds and the car still drives correctly on the track.
